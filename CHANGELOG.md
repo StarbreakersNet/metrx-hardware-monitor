@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- On Linux, the Memory card of the Data page shows the swap activity, in pages read from and written to the swap per second
+
 ### Changed
 
 - systeminformation upgraded from 6.0.0-beta.21 to 6.0.0-rc.5

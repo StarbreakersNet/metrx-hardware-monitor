@@ -256,7 +256,9 @@
           "dirty": "Dirty",
           "swaptotal": "Swap total",
           "swapused": "Swap used",
-          "swapfree": "Swap free"
+          "swapfree": "Swap free",
+          "swapin_sec": "Swap in (pages/s)",
+          "swapout_sec": "Swap out (pages/s)"
         },
         "time": {
           "current": "Date and time",
