@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- On Linux, the Memory card of the Data page shows the swap activity, in pages read from and written to the swap per second
+
+### Changed
+
+- systeminformation upgraded from 6.0.0-beta.21 to 6.0.0-rc.5
+
+### Fixed
+
+- On Windows, the RAM tile and the memory values of the Data page stayed frozen at their value when Metrx started: they now follow the memory in use, like the Task Manager (#110)
+
 ## [2.1.0-beta.3] - 2026-11-14
 
 ### Fixed

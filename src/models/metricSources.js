@@ -171,6 +171,8 @@ export const STAT_SOURCES = [
       field("swaptotal", "bytes"),
       field("swapused", "bytes"),
       field("swapfree", "bytes"),
+      field("swapin_sec", "number"),
+      field("swapout_sec", "number"),
     ],
   },
   {

@@ -256,7 +256,9 @@
           "dirty": "Pages modifiées",
           "swaptotal": "Swap total",
           "swapused": "Swap utilisé",
-          "swapfree": "Swap libre"
+          "swapfree": "Swap libre",
+          "swapin_sec": "Pages lues depuis le swap (/s)",
+          "swapout_sec": "Pages écrites dans le swap (/s)"
         },
         "time": {
           "current": "Date et heure",
