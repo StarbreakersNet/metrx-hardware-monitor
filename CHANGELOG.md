@@ -13,11 +13,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
-- systeminformation upgraded from 6.0.0-beta.21 to 6.0.0-rc.5
+- systeminformation upgraded from 6.0.0-beta.21 to 6.0.0-rc.8
 
 ### Fixed
 
 - On Windows, the RAM tile and the memory values of the Data page stayed frozen at their value when Metrx started: they now follow the memory in use, like the Task Manager (#110)
+- On Windows, the CPU socket was shown as "FP6" for any processor, because of a systeminformation bug fixed in 6.0.0-rc.8 (#108)
 
 ## [2.1.0-beta.3] - 2026-11-14
 

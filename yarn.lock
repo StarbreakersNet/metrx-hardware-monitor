@@ -3712,7 +3712,7 @@ __metadata:
     prettier: "npm:^3.9.10"
     release-it: "npm:^21.1.2"
     sass: "npm:^1.107.1"
-    systeminformation: "npm:6.0.0-rc.5"
+    systeminformation: "npm:6.0.0-rc.8"
     tailwindcss: "npm:^4.3.4"
     vite: "npm:^8.3.5"
     vite-plugin-vue-devtools: "npm:^8.2.1"
@@ -4624,12 +4624,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"systeminformation@npm:6.0.0-rc.5":
-  version: 6.0.0-rc.5
-  resolution: "systeminformation@npm:6.0.0-rc.5"
+"systeminformation@npm:6.0.0-rc.8":
+  version: 6.0.0-rc.8
+  resolution: "systeminformation@npm:6.0.0-rc.8"
   bin:
     systeminformation: dist/cli.js
-  checksum: 10c0/30f8161037da30e6cabf5cff114ea38fe50a1b9d345e477a9e738a2fcac6b33afa102adbe139bd8505cf5e0a2fb90897f2e353cd8a5fff1c41138e15a575db52
+  checksum: 10c0/fe03ebe194f93a2f9e8517d8b0a62c728c69c01ba39de719a4a07b1eaa4bdce446dfa4e7ae02ce03fc298fa246f34e1ece09d0f7c9b2ad71f67b6f700ce13787
   conditions: (os=darwin | os=linux | os=win32 | os=freebsd | os=openbsd | os=netbsd | os=sunos | os=android)
   languageName: node
   linkType: hard
