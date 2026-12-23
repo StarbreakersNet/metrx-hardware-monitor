@@ -106,15 +106,9 @@ jobs:
 
       # tagMatch : release-it doit partir de la même dernière version que next-version.js, et non du
       # tag le plus proche, qui peut être plus ancien après la fusion d'un hotfix dans main.
-      # requireCleanWorkingDir : les notes réunies et .github/release-version, dont le changement
-      # déclenche publish-release.yml, vont dans le même commit
+      # requireCleanWorkingDir : l'étape précédente a pu modifier le CHANGELOG
       - name: Prepare CHANGELOG
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          echo "$VERSION" > .github/release-version
-          git add .github/release-version
-          yarn release-it "$VERSION" --ci --no-git.requireCleanWorkingDir --git.tagMatch="$LATEST"
+        run: yarn release-it "$VERSION" --ci --no-git.requireCleanWorkingDir --git.tagMatch="$LATEST"
         env:
           VERSION: ${{ steps.version.outputs.version }}
           LATEST: ${{ steps.version.outputs.latest }}
@@ -139,11 +133,34 @@ jobs:
           path: ${{ runner.temp }}/notes.md
           overwrite: true
 
-      # --force : relancer le workflow refait une release préparée mais pas encore fusionnée
+      # Commit créé par l'API : GitHub signe lui-même ceux de github-actions[bot], alors qu'un commit
+      # poussé avec git ne serait pas signé. Relancer le workflow refait une release préparée mais pas
+      # encore fusionnée, d'où « force ».
+      # Le changement de .github/release-version déclenche publish-release.yml à la fusion
       - name: Push release branch
         if: ${{ !inputs.dry_run }}
-        run: git push --force origin "HEAD:refs/heads/release/$VERSION"
+        run: |
+          API="repos/$GITHUB_REPOSITORY/git"
+          REF="heads/release/$VERSION"
+          PARENT=$(git rev-parse HEAD)
+
+          TREE=$(jq -n --arg base "$PARENT" --arg version "$VERSION" --rawfile changelog CHANGELOG.md '{
+            base_tree: $base,
+            tree: [
+              { path: "CHANGELOG.md", mode: "100644", type: "blob", content: $changelog },
+              { path: ".github/release-version", mode: "100644", type: "blob", content: ($version + "\n") }
+            ]
+          }' | gh api "$API/trees" --input - --jq .sha)
+
+          COMMIT=$(gh api "$API/commits" -f message="chore(release): $VERSION" -f tree="$TREE" -f "parents[]=$PARENT" --jq .sha)
+
+          if gh api "$API/ref/$REF" --silent 2> /dev/null; then
+            gh api -X PATCH "$API/refs/$REF" -f sha="$COMMIT" -F force=true --silent
+          else
+            gh api "$API/refs" -f ref="refs/$REF" -f sha="$COMMIT" --silent
+          fi
         env:
+          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
 
   tests:

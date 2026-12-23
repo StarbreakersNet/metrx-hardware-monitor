@@ -1,8 +1,8 @@
 {
   "$schema": "./node_modules/release-it/schema/release-it.json",
   "git": {
-    "commitMessage": "chore(release): ${version}",
     "tagName": "${version}",
+    "commit": false,
     "tag": false,
     "push": false
   },
