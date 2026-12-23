@@ -4,7 +4,8 @@
     "commitMessage": "docs(changelog): Prepare the ${version} release notes",
     "tagName": "${version}",
     "tagAnnotation": "Metrx ${version}",
-    "requireBranch": ["main", "hotfix/*"]
+    "requireBranch": ["main", "hotfix/*"],
+    "pushArgs": ["--follow-tags", "--atomic"]
   },
   "npm": false,
   "github": {

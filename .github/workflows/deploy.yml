@@ -1,9 +1,13 @@
+# Compile et publie la version d'un tag. Sert quand les installeurs n'ont pas été compilés avant le
+# tag : `yarn release` sur une branche hotfix/*, ou release.yml s'il ne peut pas réutiliser les siens.
 name: Build & release
 
 on:
   push:
     tags:
       - "*.*.*"
+  # Lancé sur un tag, par release.yml ou à la main
+  workflow_dispatch:
 
 jobs:
   prepare_build:
@@ -19,6 +23,12 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0 # Nécessaire pour accéder aux tags
+
+      - name: Check tag
+        if: github.ref_type != 'tag'
+        run: |
+          echo "::error::Ce workflow se lance sur le tag d'une version. Pour préparer une release : Actions > Release."
+          exit 1
 
       - name: Extract version from tag
         id: set-version
@@ -56,7 +66,7 @@ jobs:
           echo "should_release=$SHOULD_RELEASE" >> $GITHUB_OUTPUT
 
       # Les notes de release sont tirées de la première section numérotée du CHANGELOG :
-      # elle doit être celle de la version du tag (voir README > Releases, `yarn release`)
+      # elle doit être celle de la version du tag (voir README > Releases)
       - name: Check CHANGELOG entry
         if: steps.set-release-info.outputs.should_release == 'true'
         run: |
@@ -64,7 +74,7 @@ jobs:
           LATEST=$(grep -m1 -oE '^## \[[0-9][^]]*\]' CHANGELOG.md || true)
 
           if [ "$LATEST" != "## [$VERSION]" ]; then
-            echo "::error::La dernière section du CHANGELOG est « ${LATEST:-aucune} » au lieu de « ## [$VERSION] ». Préparer la release avec « yarn release $VERSION », puis replacer le tag."
+            echo "::error::La dernière section du CHANGELOG est « ${LATEST:-aucune} » au lieu de « ## [$VERSION] ». Supprimer le tag, puis préparer la release avec le workflow Release (voir README > Releases)."
             exit 1
           fi
 
@@ -75,151 +85,19 @@ jobs:
             exit 1
           fi
 
-      - name: Extract release notes from CHANGELOG file
-        uses: ffurrer2/extract-release-notes@v3
-        with:
-          changelog_file: CHANGELOG.md
-          release_notes_file: release-notes.md
-
-      - name: Upload release-notes.md
-        uses: actions/upload-artifact@v7
-        with:
-          name: release-notes
-          path: release-notes.md
-
   # Même job « Lint & tests » que sur les pull requests (ci.yml), sur le code du tag
   tests:
     name: Tests
     uses: ./.github/workflows/ci.yml
 
   build:
-    name: Build ${{ matrix.platform }}
+    name: Build
     # Les builds par OS ne démarrent que si le lint et les tests réussissent
     needs: [prepare_build, tests]
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: windows
-            os: windows-latest
-            target: x86_64-pc-windows-msvc
-          - platform: macos
-            os: macos-latest
-            target: aarch64-apple-darwin
-          # Ubuntu 22.04 : la plus ancienne base supportée, pour que l'AppImage et le .deb
-          # fonctionnent aussi sur les distributions moins récentes (glibc)
-          - platform: linux
-            os: ubuntu-22.04
-            target: x86_64-unknown-linux-gnu
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Install Linux dependencies
-        if: matrix.platform == 'linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-
-      - name: Enable Corepack
-        run: corepack enable
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
-
-      - name: Cache Rust build
-        uses: swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri -> target
-          key: ${{ matrix.target }}
-
-      - name: Update package.json version
-        run: yarn version ${{ needs.prepare_build.outputs.version }}
-
-      - name: Install dependency
-        run: yarn install --immutable
-
-      # Le sidecar (Bun) est compilé automatiquement par `beforeBuildCommand` (voir tauri.conf.json).
-      # Une étape par cas, qui ne reçoit que les secrets dont elle a besoin : Tauri considère une
-      # variable vide comme définie (il tenterait par exemple de notariser avec un Team ID vide).
-      - name: Build & package with Tauri
-        if: matrix.platform != 'macos'
-        run: yarn tauri build --target ${{ matrix.target }} --config src-tauri/tauri.release.conf.json
-        env:
-          # Signature des mises à jour
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          # Signature Windows : à brancher ici une fois le fournisseur choisi (voir README)
-
-      # macOS : signature (mêmes secrets que la version Electron) et notarisation. La notarisation
-      # nécessite un abonnement Apple Developer Program actif : pour publier une version signée mais
-      # non notarisée, créer la variable de dépôt MACOS_NOTARIZE=false
-      # (Settings > Secrets and variables > Actions > Variables).
-      - name: Build, sign & notarize with Tauri
-        if: matrix.platform == 'macos' && vars.MACOS_NOTARIZE != 'false'
-        run: yarn tauri build --target ${{ matrix.target }} --config src-tauri/tauri.release.conf.json
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          APPLE_CERTIFICATE: ${{ secrets.CSC_LINK }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-
-      - name: Build & sign with Tauri (not notarized)
-        if: matrix.platform == 'macos' && vars.MACOS_NOTARIZE == 'false'
-        run: yarn tauri build --target ${{ matrix.target }} --config src-tauri/tauri.release.conf.json
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          APPLE_CERTIFICATE: ${{ secrets.CSC_LINK }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-
-      # Lance le sidecar compilé pour cet OS : la release n'est pas publiée s'il ne répond pas
-      - name: Check sidecar
-        shell: bash
-        timeout-minutes: 3
-        run: node .github/scripts/check-sidecar.js src-tauri/binaries/metrx-metrics-${{ matrix.target }}${{ matrix.platform == 'windows' && '.exe' || '' }}
-
-      - name: Collect artefacts
-        shell: bash
-        run: |
-          BUNDLE=src-tauri/target/${{ matrix.target }}/release/bundle
-          VERSION=${{ needs.prepare_build.outputs.version }}
-          mkdir -p artefacts
-
-          case "${{ matrix.platform }}" in
-            windows)
-              cp "$BUNDLE"/nsis/*-setup.exe "$BUNDLE"/nsis/*-setup.exe.sig artefacts/
-              ;;
-            macos)
-              cp "$BUNDLE"/dmg/*.dmg artefacts/
-              # L'archive de mise à jour n'a ni version ni architecture dans son nom par défaut
-              cp "$BUNDLE"/macos/*.app.tar.gz "artefacts/Metrx_${VERSION}_aarch64.app.tar.gz"
-              cp "$BUNDLE"/macos/*.app.tar.gz.sig "artefacts/Metrx_${VERSION}_aarch64.app.tar.gz.sig"
-              ;;
-            linux)
-              cp "$BUNDLE"/appimage/*.AppImage "$BUNDLE"/appimage/*.AppImage.sig artefacts/
-              cp "$BUNDLE"/deb/*.deb "$BUNDLE"/deb/*.deb.sig artefacts/
-              ;;
-          esac
-
-          ls -la artefacts
-
-      - name: Upload artefacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: artefacts-${{ matrix.platform }}
-          path: artefacts/*
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.prepare_build.outputs.version }}
+    secrets: inherit
 
   create_release:
     name: Create GitHub Release
@@ -231,16 +109,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-
-      - name: Download release-notes.md
-        uses: actions/download-artifact@v8
-        with:
-          name: release-notes
-          path: .
-
       - name: Download artefacts
         uses: actions/download-artifact@v8
         with:
@@ -248,30 +116,7 @@ jobs:
           path: dist
           merge-multiple: true
 
-      # Manifeste lu par l'updater de l'application (voir src-tauri/src/updater.rs)
-      - name: Generate latest.json
-        run: >
-          node .github/scripts/updater-manifest.js
-          --dir dist
-          --version "${{ needs.prepare_build.outputs.version }}"
-          --tag "${{ needs.prepare_build.outputs.version }}"
-          --repository "${{ github.repository }}"
-          --notes release-notes.md
-          --output dist/latest.json
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
+      - name: Publish release
+        uses: ./.github/actions/publish-release
         with:
-          tag_name: ${{ needs.prepare_build.outputs.version }}
-          name: ${{ needs.prepare_build.outputs.version }}
-          body_path: release-notes.md
-          draft: ${{ needs.prepare_build.outputs.release_type == 'draft' }}
-          prerelease: ${{ needs.prepare_build.outputs.release_type == 'prerelease' }}
-          # Les signatures (.sig) sont intégrées dans latest.json, inutile de les publier
-          files: |
-            dist/latest.json
-            dist/*-setup.exe
-            dist/*.dmg
-            dist/*.app.tar.gz
-            dist/*.AppImage
-            dist/*.deb
+          version: ${{ needs.prepare_build.outputs.version }}
