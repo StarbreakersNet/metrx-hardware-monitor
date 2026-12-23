@@ -6,4 +6,5 @@ src-tauri/gen
 src-tauri/binaries
 yarn.lock
 CHANGELOG.md
+CHANGELOG.fr.md
 LICENSE

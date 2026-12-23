@@ -1,0 +1,79 @@
+# Journal des modifications
+
+Les changements notables du projet, traduits depuis [CHANGELOG.md](CHANGELOG.md). Les versions antérieures à la 2.1.0-beta.1 ne sont décrites qu'en anglais.
+
+Le format suit [Keep a Changelog](https://keepachangelog.com/)
+et les numéros suivent le [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [2.1.0-beta.4] - 2026-12-23
+
+### Nouveautés
+
+- Sous Linux, la carte Mémoire de la page Données affiche l'activité du swap, en pages lues et écrites dans le swap par seconde
+
+### Changements
+
+- systeminformation passe de la 6.0.0-beta.21 à la 6.2.1, la version 6 stable
+- Sur Mac avec Apple Silicon, l'horloge du processeur est maintenant la fréquence mesurée, et non plus la fréquence nominale
+- Sur Mac avec Apple Silicon, la température du processeur est maintenant la moyenne de ses capteurs, et non plus celle du plus chaud, qui reste disponible comme maximum sur la page Données. La température du chipset n'est plus remontée
+- Sous Windows, la page Données indique maintenant les cœurs performance et efficacité du processeur
+
+### Corrections
+
+- Sous Windows, la tuile RAM et les valeurs de mémoire de la page Données restaient figées à leur valeur du lancement de Metrx : elles suivent maintenant la mémoire utilisée, comme le Gestionnaire des tâches (#110)
+- Sous Windows, le socket du processeur s'affichait toujours « FP6 », à cause d'un bug de systeminformation (#108)
+- Cartes graphiques NVIDIA : une valeur que la carte ne remonte pas (par exemple la vitesse du ventilateur sur beaucoup de portables) s'affiche comme non disponible au lieu de 0
+- Graphique de l'horloge du processeur : quand l'horloge dépasse la fréquence maximale annoncée, ou quand aucune n'est annoncée, la plus haute fréquence lue depuis le lancement de Metrx devient le maximum du graphique et de ses seuils, au lieu de couper la courbe (#109)
+- Les graduations d'un axe utilisent toutes le même multiple : 500 MHz s'affiche « 0,5 » sous le « 1 » de 1 GHz, au lieu de « 500 » (#109)
+- Les lignes de seuil d'un graphique suivent maintenant son échelle, par exemple après une fusion de graphiques
+
+## [2.1.0-beta.3] - 2026-11-14
+
+### Corrections
+
+- Sur la page Données, « Masquer les clés » masque aussi les noms des fonctions de systeminformation sous le titre des cartes (vues Synthèse et Détaillée) et sur les lignes de source de la vue Tableau (#105)
+
+## [2.1.0-beta.2] - 2026-11-13
+
+### Nouveautés
+
+- Quand la mise à jour automatique est activée, Metrx cherche une nouvelle version toutes les 6 heures tant qu'il reste ouvert (par exemple caché dans la barre des menus), et tout de suite quand le réglage est activé (#80)
+- Nouveau réglage « Fréquence des courbes » : les courbes peuvent avancer moins vite que les données, qui continuent de rafraîchir les valeurs sous les graphiques à la « Fréquence de rafraîchissement ». La plus lente des deux s'applique aux courbes (#72)
+
+### Changements
+
+- Le minimum, le maximum et la moyenne au-dessus des graphiques ne répètent plus l'unité déjà affichée avec la valeur actuelle, pour gagner de la place. L'unité reste quand le multiple est différent (GHz et MHz, Go et Mo) (#103)
+
+## [2.1.0-beta.1] - 2026-11-12
+
+### Nouveautés
+
+- Les graphiques RAM et VRAM du GPU peuvent maintenant être fusionnés : la VRAM s'affiche en octets, comme la RAM (#78)
+- Les graphiques d'horloge du processeur et du GPU peuvent maintenant être fusionnés : les deux s'affichent en hertz (MHz, GHz)
+- Page « Données » repensée : elle montre toutes les valeurs que remonte systeminformation, dans trois vues. Synthèse donne l'essentiel de chaque composant, Tableau réunit toutes les valeurs avec leur unité, et Détaillée affiche une carte par source de systeminformation, avec des graphiques par cœur. Recherche, filtres par composant, clés de la bibliothèque affichées ou masquées, et copie en JSON
+- Page « Sondes » repensée : choix des tuiles affichées sur l'accueil, avec la valeur actuelle de chacune, des compteurs, et les boutons « Masquer les non disponibles » et « Tout afficher »
+- Les métriques ne sont collectées que pour les tuiles affichées sur l'accueil, et toutes tant que la page Données ou Sondes est ouverte
+- Page Sondes : un interrupteur sur chaque groupe affiche ou masque toutes ses tuiles à la fois, par exemple pour un GPU virtuel qui ne remonte rien (#37, #83)
+
+### Changements
+
+- Les cartes des pages Données et Sondes sont réparties en colonnes équilibrées, sans espace vide sous les plus courtes
+- Paramètres : un onglet par section, avec les réglages sur une seule colonne (#100)
+
+### Corrections
+
+- L'échelle verticale d'un graphique fusionné couvre maintenant toutes ses séries (par exemple 32 Go de RAM avec 8 Go de VRAM)
+- Les statistiques affichaient l'horloge du processeur en MHz au lieu de GHz
+- L'infobulle des graphiques ignorait la précision des valeurs (52,3 °C dans l'infobulle, 52 °C sous le graphique)
+- Les unités s'affichent sous forme de symboles, dans la langue de l'application : o / B pour les octets, Hz, W, °C, %
+- La fenêtre de fusion proposait des graphiques absents de l'accueil, comme la VRAM d'un GPU qui ne la remonte pas : fusionner un graphique avec l'un d'eux le faisait disparaître
+- Ouvrir Metrx juste après le démarrage de l'ordinateur affichait une erreur de mise à jour, car le réseau n'était pas encore prêt : la vérification automatique attend maintenant que le réseau soit connecté et que le DNS trouve GitHub, réessaie en silence chaque minute (5 fois au plus) si elle échoue encore, et seule une vérification manuelle affiche les erreurs
+- Les métriques que le matériel ne remonte pas affichaient 0 : leur tuile indique maintenant « Non disponible » et peut être masquée depuis la tuile ou la page Sondes (utilisation, température, horloge, vitesse du ventilateur et VRAM utilisée des GPU autres que NVIDIA, température du processeur sans capteur)
+- La pastille de couleur des valeurs sous les graphiques était écrasée quand la valeur était longue (Go, GHz, W)
+- Changer de thème met maintenant à jour les graphiques tout de suite, sans recharger l'application (#81)
+- Les tailles de mémoire étaient calculées en base 1000, et 16 Go de RAM s'affichaient 17,18 Go : la RAM, la VRAM et les caches utilisent maintenant la base 1024, comme macOS et Windows, avec des graduations rondes (4 Go, 8 Go…)
+- La tuile RAM comptait le cache des fichiers comme de la mémoire utilisée, et semblait presque toujours pleine sur macOS : elle affiche maintenant la mémoire réellement active (`active`, hors cache), comme la synthèse de la page Données. Toutes les valeurs de mémoire restent listées sur la page Données
+- Le minimum, le maximum et la moyenne au-dessus des graphiques comparaient des valeurs déjà converties dans des unités différentes (900 MHz et 4,4 GHz donnaient un minimum de 4,4) : ils sont maintenant calculés sur les valeurs brutes et affichés avec leur unité, dans l'ordre minimum, maximum, moyenne. Une valeur que le matériel ne remonte pas ne compte plus comme 0
+- Le graphique de l'horloge du processeur était toujours proche de ses seuils d'alerte : son échelle et ses seuils utilisent maintenant la fréquence maximale du processeur, et non plus la plus haute fréquence de la lecture en cours (#79)
