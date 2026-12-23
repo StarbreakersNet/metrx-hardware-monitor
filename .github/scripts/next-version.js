@@ -1,6 +1,6 @@
 /**
  * Calcule le numéro de la prochaine version à partir des tags de la branche courante
- * (utilisé par release.yml).
+ * (utilisé par prepare-release.yml).
  *
  * Seuls les tags fusionnés dans la branche comptent : sur hotfix/2.1.1, créée depuis le tag 2.1.0,
  * une 2.2.0-beta.1 publiée depuis main est ignorée.

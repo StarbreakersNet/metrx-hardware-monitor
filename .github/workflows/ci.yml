@@ -1,9 +1,9 @@
 # Lint, format, Clippy et tests Rust, build du front et du sidecar, qui est lancé pour vérifier
 # qu'il répond (Linux). Tourne :
-# - sur les pull requests vers main prêtes à être relues (pas en brouillon) et qui
+# - sur les pull requests vers main ou hotfix/* prêtes à être relues (pas en brouillon) et qui
 #   touchent autre chose que la documentation
-# - à chaque release : deploy.yml appelle ce workflow (workflow_call) avant les builds par OS,
-#   qui ne démarrent que s'il réussit
+# - à chaque release : prepare-release.yml appelle ce workflow (workflow_call) avant les builds
+#   par OS, qui ne démarrent que s'il réussit
 #
 # Les builds par OS (installeurs) ne tournent qu'à la release. Pour tester les installeurs d'une
 # branche : installers.yml (onglet Actions > Test installers > Run workflow).
@@ -13,6 +13,7 @@ on:
   pull_request:
     branches:
       - main
+      - hotfix/**
     # ready_for_review : passage d'une PR brouillon à « Ready for review »
     types: [opened, reopened, synchronize, ready_for_review]
     # Une PR qui ne modifie que ces fichiers ne relance pas la CI
@@ -20,9 +21,15 @@ on:
       - "**.md"
       - "LICENSE"
       - ".github/ISSUE_TEMPLATE/**"
+      # Pull requests de release : le code a déjà été testé par prepare-release.yml
+      - ".github/release-version"
       - ".vscode/**"
-  # Appelé par deploy.yml avant les builds de la release
+  # Appelé avant les builds de la release
   workflow_call:
+    inputs:
+      ref:
+        description: Commit à tester (par défaut, celui qui a lancé le workflow)
+        type: string
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -38,6 +45,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Install Linux dependencies
         run: |

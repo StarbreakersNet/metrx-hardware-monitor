@@ -1,5 +1,5 @@
 # Installeurs signés d'une version, pour les trois OS, déposés en artefacts « artefacts-<OS> ».
-# Appelé par release.yml (avant la pull request de release) et par deploy.yml (tag).
+# Appelé par prepare-release.yml, et par publish-release.yml s'il faut les recompiler.
 name: Build installers
 
 on:
@@ -7,6 +7,9 @@ on:
     inputs:
       version:
         required: true
+        type: string
+      ref:
+        description: Commit à compiler (par défaut, celui qui a lancé le workflow)
         type: string
 
 jobs:
@@ -31,6 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.ref }}
           fetch-depth: 0
 
       - name: Install Linux dependencies

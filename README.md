@@ -2,7 +2,7 @@
 
 [![Live](https://img.shields.io/github/v/release/StarbreakersNet/metrx-hardware-monitor?label=live)](https://github.com/StarbreakersNet/metrx-hardware-monitor/releases/latest)
 [![Preview](https://img.shields.io/github/v/release/StarbreakersNet/metrx-hardware-monitor?include_prereleases&sort=semver&filter=!*-alpha*&label=preview)](https://github.com/StarbreakersNet/metrx-hardware-monitor/releases)
-[![Release](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/release.yml/badge.svg?event=workflow_dispatch)](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/release.yml)
+[![Release](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/prepare-release.yml/badge.svg?event=workflow_dispatch)](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/prepare-release.yml)
 [![License](https://img.shields.io/github/license/StarbreakersNet/metrx-hardware-monitor)](LICENSE)
 
 A [Tauri](https://tauri.app) application with Vue that allows users to monitor their hardware status in real-time. This application provides a user-friendly interface to display various hardware metrics, making it easier for users to keep an eye on their system's health and performance.
@@ -139,7 +139,7 @@ CI or dev dependency changes are not listed and do not need a release.
 
 To publish a version, from the browser:
 
-1. Run the "Release" workflow on `main` (Actions > Release > Run workflow) and pick the channel
+1. Run the "Prepare release" workflow on `main` (Actions > Prepare release > Run workflow) and pick the channel
    (`alpha`, `beta` or `stable`). The number is computed from the last tag of the branch, unless one
    is typed in. After a stable version, the scope decides which version comes next:
 
@@ -162,12 +162,16 @@ To publish a version, from the browser:
 3. Once the three builds have succeeded, the workflow opens a `release/<version>` pull request with a
    link to the installers. The notes can still be edited in `CHANGELOG.md` on that branch. Closing the
    pull request cancels the release.
-4. Merge the pull request: the last commit of its branch is tagged, and the release is published with
+4. Merge the pull request to start the "Publish release" workflow: the last commit of its branch is tagged, and the release is published with
    the same installers.
 
 Code merged into `main` after the workflow started is not part of the version: run the workflow again
-to include it, which updates the pull request. Do the same if `CHANGELOG.md` conflicts. Only one version can be in progress per branch: merge or close its pull request before preparing another number. If code was added to the release branch itself, the
-installers no longer match it and are built again from the tag, by `.github/workflows/deploy.yml`.
+to include it, which updates the pull request. Do the same if `CHANGELOG.md` conflicts. Only one
+version can be in progress per branch: merge or close its pull request before preparing another
+number.
+
+If the installers have expired when the pull request is merged (90 days by default), or if code was
+added to the release branch itself, "Publish release" tests and builds that branch again before publishing.
 
 The "Simulation" option only shows the number and the notes. To let the workflow open the pull request
 itself, enable "Allow GitHub Actions to create and approve pull requests" (Settings > Actions >
@@ -175,14 +179,11 @@ General, in the organization first, then in the repository). Otherwise, it gives
 hand.
 
 To fix a release while `main` already holds unreleased work, create a `hotfix/2.1.1` branch from its
-tag, commit the fix with its `CHANGELOG.md` entry, run the "Release" workflow on that branch, then
-merge it into `main` with a pull request.
+tag, merge the fix and its `CHANGELOG.md` entry into it with a pull request, run "Prepare release" on that branch, then
+merge it into `main` with a pull request. If `.github/release-version` conflicts, keep the version of
+`main`.
 
-`yarn release 2.1.1` still prepares, tags and pushes a version from a terminal, but only on a
-`hotfix/*` branch: the rules of `main` refuse direct pushes.
-
-A tag pushed this way runs `.github/workflows/deploy.yml`: the same tests and builds, followed by the
-release. Nothing is built if the tests fail or if the `CHANGELOG.md` section is missing.
+These two workflows are the only way to publish: pushing a tag by hand does not build or release anything. "Publish release" also refuses a change of `.github/release-version` that does not come from a merged `release/<version>` pull request.
 
 Versions containing `-beta` or `-alpha` are published as pre-releases and delivered to the matching
 update channel.

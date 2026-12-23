@@ -1,11 +1,10 @@
 {
   "$schema": "./node_modules/release-it/schema/release-it.json",
   "git": {
-    "commitMessage": "docs(changelog): Prepare the ${version} release notes",
     "tagName": "${version}",
-    "tagAnnotation": "Metrx ${version}",
-    "requireBranch": ["main", "hotfix/*"],
-    "pushArgs": ["--follow-tags", "--atomic"]
+    "commit": false,
+    "tag": false,
+    "push": false
   },
   "npm": false,
   "github": {
