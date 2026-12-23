@@ -192,6 +192,7 @@ jobs:
       - name: Open pull request
         run: |
           BRANCH="release/$VERSION"
+          TITLE="chore(release): $VERSION"
           RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           {
             cat notes.md
@@ -204,9 +205,14 @@ jobs:
           if [ -n "$NUMBER" ]; then
             URL=$(gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" -F body=@body.md --jq .html_url)
           elif ! URL=$(gh pr create --head "$BRANCH" --base "$GITHUB_REF_NAME" --assignee "$GITHUB_ACTOR" \
-            --title "docs(changelog): Prepare the $VERSION release notes" --body-file body.md); then
-            URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$GITHUB_REF_NAME...$BRANCH?expand=1"
+            --title "$TITLE" --body-file body.md); then
+            URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$GITHUB_REF_NAME...$BRANCH?expand=1&labels=release&title=${TITLE// /%20}"
             echo "::warning::La pull request n'a pas pu être créée automatiquement. L'ouvrir à la main : $URL"
+          fi
+
+          if [[ "$URL" == */pull/* ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/${URL##*/}/labels" --silent -f "labels[]=release" \
+              || echo "::warning::Le label « release » n'a pas pu être ajouté à la pull request."
           fi
 
           echo "**Pour publier la version $VERSION, fusionner la pull request : $URL**" >> "$GITHUB_STEP_SUMMARY"
