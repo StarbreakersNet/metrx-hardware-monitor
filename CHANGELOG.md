@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Changed
 
 - systeminformation upgraded from 6.0.0-beta.21 to 6.2.1, the stable version 6
-- On Mac with Apple Silicon, the CPU clock is now the measured frequency instead of the nominal one, and its chart scales automatically
+- On Mac with Apple Silicon, the CPU clock is now the measured frequency instead of the nominal one
 - On Mac with Apple Silicon, the CPU temperature is now the average of the CPU sensors instead of the hottest one, which stays available as the maximum on the Data page. The chipset temperature is no longer reported
 - On Windows, the Data page now reports the performance and efficiency cores of the processor
 
@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - On Windows, the RAM tile and the memory values of the Data page stayed frozen at their value when Metrx started: they now follow the memory in use, like the Task Manager (#110)
 - On Windows, the CPU socket was shown as "FP6" for any processor, because of a systeminformation bug (#108)
 - NVIDIA graphics cards: a value the card does not report (for example the fan speed on many laptops) is shown as not available instead of 0
+- CPU clock chart: when the clock goes above the maximum frequency reported for the processor, or when none is reported, the highest clock read since Metrx started becomes the maximum of the chart and of its thresholds, instead of cutting the curve (#109)
+- The graduations of a chart axis all use the same multiple: 500 MHz is now "0.5" below "1" for 1 GHz, instead of "500" (#109)
+- The threshold lines of a chart now follow its scale, for example after merging charts
 
 ## [2.1.0-beta.3] - 2026-11-14
 
