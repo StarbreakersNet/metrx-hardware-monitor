@@ -1,5 +1,5 @@
 # Installeurs des trois OS, sous un nom fixe (sans numéro de version) :
-# - release : appelé par prepare-release.yml, et par publish-release.yml s'il faut les recompiler.
+# - release : appelé par release.yml, et par main.yml s'il faut les recompiler à la fusion.
 #   Installeurs signés et latest.json, déposés en artefacts « Metrx-<OS> » et « Metrx-manifest »
 # - essai d'une branche : onglet Actions > build > Run workflow. Rien n'est signé ni publié, les
 #   installeurs se téléchargent sur la page du run (7 jours, un fichier par installeur)
@@ -11,18 +11,20 @@ on:
   workflow_dispatch:
   workflow_call:
     inputs:
-      version:
-        required: true
-        type: string
       ref:
-        description: Commit à compiler (par défaut, celui qui a lancé le workflow)
+        description: Commit à compiler, qui porte déjà son numéro (par défaut, celui qui a lancé le workflow)
         type: string
+        default: ""
+      has_release_plan:
+        description: Le run a un numéro et des notes à écrire dans le projet avant de compiler
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 env:
-  IS_RELEASE: ${{ inputs.version != '' }}
+  IS_RELEASE: ${{ inputs.has_release_plan || inputs.ref != '' }}
 
 jobs:
   build:
@@ -48,15 +50,9 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
-      - name: Write the version
-        if: env.IS_RELEASE == 'true'
-        shell: bash
-        run: |
-          sed -i.bak "s/^version = \"0\.0\.0-dev\"$/version = \"$VERSION\"/" src-tauri/Cargo.toml src-tauri/Cargo.lock
-          rm src-tauri/Cargo.*.bak
-          grep -qxF "version = \"$VERSION\"" src-tauri/Cargo.toml
-        env:
-          VERSION: ${{ inputs.version }}
+      - name: Write the version and its notes
+        if: inputs.has_release_plan
+        uses: StarbreakersNet/release-workflows/apply@v1.0.1
 
       - name: Install Linux dependencies
         if: matrix.platform == 'Linux'
@@ -122,14 +118,15 @@ jobs:
           APPLE_CERTIFICATE: ${{ secrets.CSC_LINK }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
 
-      # macOS : signature « ad hoc » (-) pour que l'app puisse se lancer sur Apple Silicon
+      # Numéro 0.0.0-dev : l'app s'affiche comme une version de développement, pas comme la dernière
+      # stable. macOS : signature « ad hoc » (-) pour qu'elle puisse se lancer sur Apple Silicon
       - name: Build a test version
         if: env.IS_RELEASE != 'true'
         shell: bash
         run: |
-          CONFIG='{}'
+          CONFIG='{"version":"0.0.0-dev"}'
           if [ "$RUNNER_OS" = "macOS" ]; then
-            CONFIG='{"bundle":{"macOS":{"signingIdentity":"-"}}}'
+            CONFIG='{"version":"0.0.0-dev","bundle":{"macOS":{"signingIdentity":"-"}}}'
           fi
           yarn tauri build --target ${{ matrix.target }} --config "$CONFIG"
 
@@ -203,13 +200,17 @@ jobs:
   manifest:
     name: Update manifest
     needs: build
-    if: inputs.version != ''
+    if: inputs.has_release_plan || inputs.ref != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
+
+      - name: Write the version and its notes
+        if: inputs.has_release_plan
+        uses: StarbreakersNet/release-workflows/apply@v1.0.1
 
       - uses: actions/setup-node@v7
         with:
@@ -223,9 +224,9 @@ jobs:
           merge-multiple: true
 
       - name: Generate latest.json
-        run: node .github/scripts/updater-manifest.js dist-installers "$VERSION" latest.json
-        env:
-          VERSION: ${{ inputs.version }}
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' src-tauri/Cargo.toml | head -n 1)
+          node .github/scripts/updater-manifest.js dist-installers "$VERSION" latest.json
 
       - name: Upload latest.json
         uses: actions/upload-artifact@v7

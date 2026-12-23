@@ -1,0 +1,48 @@
+# À chaque push sur main : publie la version si une PR de version vient d'être fusionnée, sinon lance
+# les vérifications. Pas de « concurrency » : une autre fusion pourrait annuler une publication.
+name: main
+run-name: "${{ contains(join(github.event.commits.*.message, ' '), 'chore(release): version ') && 'Release' || '' }}"
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  arrived:
+    uses: StarbreakersNet/release-workflows/.github/workflows/merged.yml@v1.0.1
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+
+  checks:
+    needs: arrived
+    if: needs.arrived.outputs.action != 'publish'
+    uses: ./.github/workflows/checks.yml
+
+  # Only when the version PR changed since its build, other than its notes, or when these files have expired
+  build:
+    needs: arrived
+    if: needs.arrived.outputs.action == 'publish' && needs.arrived.outputs.build_run == ''
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ needs.arrived.outputs.commit }}
+    secrets: inherit
+
+  publish:
+    needs: [arrived, build]
+    if: >-
+      ${{ !cancelled() && needs.arrived.outputs.action == 'publish'
+      && (needs.arrived.outputs.build_run != '' || needs.build.result == 'success') }}
+    uses: StarbreakersNet/release-workflows/.github/workflows/publish.yml@v1.0.1
+    with:
+      version: ${{ needs.arrived.outputs.version }}
+      commit: ${{ needs.arrived.outputs.commit }}
+      build_run: ${{ needs.arrived.outputs.build_run }}
+      build_name: ${{ needs.arrived.outputs.build_name }}
+    permissions:
+      actions: read
+      contents: write

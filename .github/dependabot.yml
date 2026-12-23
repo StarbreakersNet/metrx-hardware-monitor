@@ -1,0 +1,13 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-name: "StarbreakersNet/release-workflows*"
+    groups:
+      release:
+        patterns: ["StarbreakersNet/release-workflows*"]
+    commit-message:
+      prefix: ci
