@@ -1,7 +1,7 @@
 # Release depuis GitHub, sans machine : onglet Actions > Release > Run workflow.
-# 1. « prepare » calcule le numéro, prépare le CHANGELOG avec release-it et ouvre une pull request
-#    release/<version>. Rien n'est publié à cette étape.
-# 2. Fusionner cette pull request lance « publish », qui crée le tag puis démarre deploy.yml.
+# 1. Calcule le numéro, prépare le CHANGELOG avec release-it et compile les installeurs signés.
+# 2. Une fois les trois builds réussis, ouvre une pull request release/<version>. Rien n'est publié.
+# 3. Fusionner cette pull request crée le tag et la release, avec ces mêmes installeurs.
 #
 # La pull request est nécessaire : les règles de main refusent tout push direct.
 name: Release
@@ -29,7 +29,7 @@ on:
         description: Numéro imposé, à la place du calcul (facultatif, ex. 3.0.0-beta.1)
         type: string
       dry_run:
-        description: Simulation (affiche le numéro et les notes, sans ouvrir de pull request)
+        description: Simulation (affiche le numéro et les notes, sans build ni pull request)
         type: boolean
         default: false
   pull_request:
@@ -37,6 +37,13 @@ on:
     branches:
       - main
       - hotfix/**
+
+# Une seule préparation de release à la fois par branche
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run && format('release-{0}', github.ref_name) || github.run_id }}
+
+permissions:
+  contents: read
 
 jobs:
   prepare:
@@ -46,7 +53,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
-      pull-requests: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Check branch
         if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/hotfix/')
@@ -106,29 +114,94 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           LATEST: ${{ steps.version.outputs.latest }}
 
-      # --force : relancer le workflow refait une release préparée mais pas encore fusionnée
-      - name: Open pull request
+      - name: Upload release notes
         if: ${{ !inputs.dry_run }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: notes
+          path: ${{ runner.temp }}/notes.md
+          overwrite: true
+
+      # --force : relancer le workflow refait une release préparée mais pas encore fusionnée
+      - name: Push release branch
+        if: ${{ !inputs.dry_run }}
+        run: git push --force origin "HEAD:refs/heads/release/$VERSION"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+
+  tests:
+    name: Tests
+    needs: prepare
+    if: ${{ !inputs.dry_run }}
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: Build
+    needs: [prepare, tests]
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.prepare.outputs.version }}
+    secrets: inherit
+
+  pull_request:
+    name: Open pull request
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Download artefacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: artefacts-*
+          path: dist
+          merge-multiple: true
+
+      # Cet artefact n'existe que si les trois builds ont réussi : « publish » le retrouve par son nom
+      - name: Upload installers
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ needs.prepare.outputs.version }}
+          path: dist/*
+          overwrite: true
+
+      - name: Download release notes
+        uses: actions/download-artifact@v8
+        with:
+          name: notes
+
+      - name: Open pull request
         run: |
           BRANCH="release/$VERSION"
-          git push --force origin "HEAD:refs/heads/$BRANCH"
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          {
+            echo "Les installeurs de la version **$VERSION** sont compilés et signés : [les télécharger pour les essayer]($RUN_URL#artifacts)."
+            echo
+            echo "- **Fusionner** crée le tag et publie la release avec ces installeurs."
+            echo "- **Fermer sans fusionner** annule la release."
+            echo "- **Corriger les notes** : modifier CHANGELOG.md sur cette branche, sans nouveau build."
+            echo
+            echo "Si du code arrive sur $GITHUB_REF_NAME entre-temps, il ne fera pas partie de cette version : relancer le workflow Release pour l'inclure."
+            cat notes.md
+          } > body.md
 
-          URL=$(gh pr list --head "$BRANCH" --base "$GITHUB_REF_NAME" --state open --json url --jq '.[0].url // empty')
+          NUMBER=$(gh pr list --head "$BRANCH" --base "$GITHUB_REF_NAME" --state open --json number --jq '.[0].number // empty')
 
-          if [ -z "$URL" ]; then
-            { echo "Fusionner cette pull request publie la version **$VERSION** : tag, builds, puis release GitHub. La fermer sans la fusionner annule la release. Les notes ci-dessous viennent du CHANGELOG, qui peut encore être corrigé sur cette branche."; cat "$RUNNER_TEMP/notes.md"; } > "$RUNNER_TEMP/body.md"
-
-            if ! URL=$(gh pr create --head "$BRANCH" --base "$GITHUB_REF_NAME" --assignee "$GITHUB_ACTOR" \
-              --title "docs(changelog): Prepare the $VERSION release notes" --body-file "$RUNNER_TEMP/body.md"); then
-              URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$GITHUB_REF_NAME...$BRANCH?expand=1"
-              echo "::warning::La pull request n'a pas pu être créée automatiquement. L'ouvrir à la main : $URL"
-            fi
+          if [ -n "$NUMBER" ]; then
+            URL=$(gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" -F body=@body.md --jq .html_url)
+          elif ! URL=$(gh pr create --head "$BRANCH" --base "$GITHUB_REF_NAME" --assignee "$GITHUB_ACTOR" \
+            --title "docs(changelog): Prepare the $VERSION release notes" --body-file body.md); then
+            URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$GITHUB_REF_NAME...$BRANCH?expand=1"
+            echo "::warning::La pull request n'a pas pu être créée automatiquement. L'ouvrir à la main : $URL"
           fi
 
-          { echo; echo "**Pour publier, fusionner la pull request : $URL**"; } >> "$GITHUB_STEP_SUMMARY"
+          echo "**Pour publier la version $VERSION, fusionner la pull request : $URL**" >> "$GITHUB_STEP_SUMMARY"
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.prepare.outputs.version }}
 
   publish:
     name: Tag & publish
@@ -138,17 +211,20 @@ jobs:
       && startsWith(github.head_ref, 'release/')
       && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: write
       actions: write
+      pull-requests: write
     steps:
+      # Le tag va sur le dernier commit de la branche de release, et non sur le commit de fusion, qui
+      # peut contenir du code arrivé après les builds
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - name: Create tag
+      - name: Check CHANGELOG entry
         run: |
           VERSION="${HEAD_REF#release/}"
           FIRST=$(grep -m1 -oE '^## \[[0-9][^]]*\]' CHANGELOG.md || true)
@@ -158,7 +234,43 @@ jobs:
             exit 1
           fi
 
-          # Le tag peut déjà exister si ce job est relancé
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+
+      # Seuls comptent les artefacts produits depuis la branche cible de ce dépôt : une pull request
+      # d'un fork peut en déposer un du même nom
+      - name: Find installers
+        id: installers
+        run: |
+          read -r RUN_ID BUILD_SHA < <(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=release-$VERSION&per_page=100" --jq '
+            [.artifacts[]
+              | select(.expired | not)
+              | select(.workflow_run.head_repository_id == .workflow_run.repository_id)
+              | select(.workflow_run.head_branch == env.GITHUB_BASE_REF)]
+            | sort_by(.created_at) | last // empty
+            | "\(.workflow_run.id) \(.workflow_run.head_sha)"') || true
+
+          if [ -n "$RUN_ID" ] && git diff --quiet "$BUILD_SHA" HEAD -- . ':(exclude)*.md'; then
+            echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Aucun installeur ne correspond au code de cette release : ils sont recompilés depuis le tag par le workflow « Build & release »."
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Download installers
+        if: steps.installers.outputs.run_id
+        uses: actions/download-artifact@v8
+        with:
+          name: release-${{ env.VERSION }}
+          path: dist
+          run-id: ${{ steps.installers.outputs.run_id }}
+          github-token: ${{ github.token }}
+
+      # Le tag peut déjà exister si ce job est relancé
+      - name: Create tag
+        run: |
           if [ "$(git rev-parse -q --verify "refs/tags/$VERSION^{commit}")" != "$(git rev-parse HEAD)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -166,12 +278,27 @@ jobs:
             git push origin "refs/tags/$VERSION"
           fi
 
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-        env:
-          HEAD_REF: ${{ github.head_ref }}
+      - name: Publish release
+        if: steps.installers.outputs.run_id
+        uses: ./.github/actions/publish-release
+        with:
+          version: ${{ env.VERSION }}
 
       # Un tag poussé avec le GITHUB_TOKEN ne déclenche pas deploy.yml : il faut le lancer
-      - name: Start Build & release
+      - name: Rebuild from tag
+        if: ${{ !steps.installers.outputs.run_id }}
         run: gh workflow run deploy.yml --ref "$VERSION"
         env:
           GH_TOKEN: ${{ github.token }}
+
+      # Une note fusionnée dans main pendant la release peut se retrouver, sans conflit, dans la
+      # section de la version, alors que son code n'en fait pas partie
+      - name: Report misplaced notes
+        run: |
+          if ! git diff --quiet HEAD "$MERGE_SHA" -- CHANGELOG.md; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" --silent -f body="Le CHANGELOG de \`$GITHUB_BASE_REF\` a changé pendant la release. Vérifier que les nouvelles entrées y sont sous \`[Unreleased]\`, et non sous \`[$VERSION]\` : leur code n'est pas dans cette version."
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          NUMBER: ${{ github.event.pull_request.number }}

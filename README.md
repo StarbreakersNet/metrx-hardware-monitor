@@ -154,17 +154,25 @@ To publish a version, from the browser:
 
    A version already in beta cannot go back to alpha: `2.2.0-alpha.3` is older than `2.2.0-beta.1`.
 
-2. The workflow opens a `release/<version>` pull request, where
-   [release-it](https://github.com/release-it/release-it) has renamed the `[Unreleased]` section to
-   the version and date. It stops if there is nothing to release. When the channel changes
+2. The workflow prepares `CHANGELOG.md`, runs the lint and tests, then builds and signs the installers.
+   [release-it](https://github.com/release-it/release-it) renames the `[Unreleased]` section to the
+   version and date, and stops if there is nothing to release. When the channel changes
    (`2.1.0-beta.4` to `2.1.0`), the notes of the previous pre-releases are gathered in the new
-   section. Nothing is published yet: the notes can be edited on that branch, running the workflow
-   again prepares them from scratch, and closing the pull request cancels the release.
-3. Merge the pull request: the merge commit is tagged and the release is built.
+   section. If a build fails, use "Re-run failed jobs": nothing is tagged or published yet.
+3. Once the three builds have succeeded, the workflow opens a `release/<version>` pull request with a
+   link to the installers. The notes can still be edited in `CHANGELOG.md` on that branch. Closing the
+   pull request cancels the release.
+4. Merge the pull request: the last commit of its branch is tagged, and the release is published with
+   the same installers.
 
-The "Simulation" option shows the number and the notes without opening a pull request. To let the
-workflow open the pull request itself, enable "Allow GitHub Actions to create and approve pull
-requests" (Settings > Actions > General). Otherwise, it gives a link to open it by hand.
+Code merged into `main` after the workflow started is not part of the version: run the workflow again
+to include it, which updates the pull request. Do the same if `CHANGELOG.md` conflicts. If code was added to the release branch itself, the
+installers no longer match it and are built again from the tag, by `.github/workflows/deploy.yml`.
+
+The "Simulation" option only shows the number and the notes. To let the workflow open the pull request
+itself, enable "Allow GitHub Actions to create and approve pull requests" (Settings > Actions >
+General, in the organization first, then in the repository). Otherwise, it gives a link to open it by
+hand.
 
 To fix a release while `main` already holds unreleased work, create a `hotfix/2.1.1` branch from its
 tag, commit the fix with its `CHANGELOG.md` entry, run the "Release" workflow on that branch, then
@@ -173,11 +181,11 @@ merge it into `main` with a pull request.
 `yarn release 2.1.1` still prepares, tags and pushes a version from a terminal, but only on a
 `hotfix/*` branch: the rules of `main` refuse direct pushes.
 
-The tag runs `.github/workflows/deploy.yml`. It first runs the same lint and tests as pull
-requests (`.github/workflows/ci.yml`), then builds, signs and publishes the release on the three
-platforms with its `latest.json` update manifest and the notes of that `CHANGELOG.md` section. Nothing
-is built if the tests fail or if the section is missing. Tags containing `-beta` or `-alpha` are
-published as pre-releases and delivered to the matching update channel.
+A tag pushed this way runs `.github/workflows/deploy.yml`: the same tests and builds, followed by the
+release. Nothing is built if the tests fail or if the `CHANGELOG.md` section is missing.
+
+Versions containing `-beta` or `-alpha` are published as pre-releases and delivered to the matching
+update channel.
 
 Pull requests only run the lint and tests. To get unsigned test installers of a branch, run the
 "Test installers" workflow (Actions > Test installers > Run workflow).
