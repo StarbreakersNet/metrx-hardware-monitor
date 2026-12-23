@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [2.1.0-beta.4] - 2026-12-23
+
 ### Added
 
 - On Linux, the Memory card of the Data page shows the swap activity, in pages read from and written to the swap per second
