@@ -136,8 +136,9 @@ numbered `2.1.0-alpha.1`, `2.1.0-beta.1`, `2.1.0-beta.2`… before `2.1.0`.
 `main` is the only long-lived branch: changes go through a branch (`feat/…`, `fix/…`) and a pull
 request to `main`, and every version, pre-release or release, is a tag on `main`.
 
-User-facing changes are listed under `## [Unreleased]` in `CHANGELOG.md` as they are merged. Tooling,
-CI or dev dependency changes are not listed and do not need a release.
+User-facing changes are listed under `## [Unreleased]` as they are merged, in English in `CHANGELOG.md`
+and in French in `CHANGELOG.fr.md`: same sections, same order. Tooling, CI or dev dependency changes
+are not listed and do not need a release. For now, the release workflows only read the English file.
 
 To publish a version, from the browser:
 
