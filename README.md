@@ -180,7 +180,8 @@ hand.
 
 To fix a release while `main` already holds unreleased work, create a `hotfix/2.1.1` branch from its
 tag, commit the fix with its `CHANGELOG.md` entry, run "Prepare release" on that branch, then
-merge it into `main` with a pull request.
+merge it into `main` with a pull request. If `.github/release-version` conflicts, keep the version of
+`main`.
 
 These two workflows are the only way to publish: pushing a tag by hand does not build or release anything.
 

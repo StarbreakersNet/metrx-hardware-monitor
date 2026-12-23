@@ -2,104 +2,113 @@
 # prepare-release.yml : crée le tag et la release avec les installeurs déjà compilés. S'ils ont expiré
 # ou si du code a été ajouté à la branche de release, ils sont d'abord recompilés.
 #
-# GitHub ne filtre pas sur le nom de la branche d'une pull request : ce workflow apparaît donc comme
-# ignoré (« skipped ») quand une autre pull request est fermée.
+# Seules les pull requests de release modifient .github/release-version : les autres ne créent aucune
+# exécution de ce workflow.
 name: Publish release
 
 on:
-  pull_request:
-    types: [closed]
+  push:
     branches:
       - main
       - hotfix/**
+    paths:
+      - .github/release-version
 
 permissions:
   contents: read
 
 jobs:
-  check_installers:
-    name: Check installers
-    if: >-
-      github.event.pull_request.merged
-      && startsWith(github.head_ref, 'release/')
-      && github.event.pull_request.head.repo.full_name == github.repository
+  check_release:
+    name: Check release
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
       actions: read
     outputs:
-      version: ${{ steps.changelog.outputs.version }}
+      version: ${{ steps.release.outputs.version }}
+      commit: ${{ steps.release.outputs.commit }}
       run_id: ${{ steps.installers.outputs.run_id }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - name: Check CHANGELOG entry
-        id: changelog
+      # Le tag va sur le dernier commit de la branche de release (second parent de la fusion), et non
+      # sur le commit de fusion, qui peut contenir du code arrivé après les builds
+      - name: Read release
+        id: release
         run: |
-          VERSION="${HEAD_REF#release/}"
-          FIRST=$(grep -m1 -oE '^## \[[0-9][^]]*\]' CHANGELOG.md || true)
+          VERSION=$(cat .github/release-version)
+
+          # Le fichier arrive aussi avec le report d'un hotfix dans main ou la création d'une branche
+          if gh release view "$VERSION" --json tagName > /dev/null 2>&1; then
+            echo "::notice::La version $VERSION est déjà publiée : rien à faire."
+            exit 0
+          fi
+
+          COMMIT=$(git rev-parse -q --verify "HEAD^2" || git rev-parse HEAD)
+          FIRST=$(git show "$COMMIT:CHANGELOG.md" | grep -m1 -oE '^## \[[0-9][^]]*\]' || true)
 
           if [ "$FIRST" != "## [$VERSION]" ]; then
             echo "::error::La dernière section du CHANGELOG est « ${FIRST:-aucune} » au lieu de « ## [$VERSION] » : rien n'est publié."
             exit 1
           fi
 
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          { echo "version=$VERSION"; echo "commit=$COMMIT"; } >> "$GITHUB_OUTPUT"
         env:
-          HEAD_REF: ${{ github.head_ref }}
+          GH_TOKEN: ${{ github.token }}
 
       # Seuls comptent les artefacts produits depuis la branche cible de ce dépôt : une pull request
       # d'un fork peut en déposer un du même nom
       - name: Find installers
         id: installers
+        if: steps.release.outputs.version
         run: |
           read -r RUN_ID BUILD_SHA < <(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=release-$VERSION&per_page=100" --jq '
             [.artifacts[]
               | select(.expired | not)
               | select(.workflow_run.head_repository_id == .workflow_run.repository_id)
-              | select(.workflow_run.head_branch == env.GITHUB_BASE_REF)]
+              | select(.workflow_run.head_branch == env.GITHUB_REF_NAME)]
             | sort_by(.created_at) | last // empty
             | "\(.workflow_run.id) \(.workflow_run.head_sha)"') || true
 
-          if [ -n "$RUN_ID" ] && git diff --quiet "$BUILD_SHA" HEAD -- . ':(exclude)*.md'; then
+          if [ -n "$RUN_ID" ] && git diff --quiet "$BUILD_SHA" "$COMMIT" -- . ':(exclude)*.md' ':(exclude).github/release-version'; then
             echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::Les installeurs ont expiré ou ne correspondent plus au code de cette release : ils sont recompilés avant la publication."
           fi
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.changelog.outputs.version }}
+          VERSION: ${{ steps.release.outputs.version }}
+          COMMIT: ${{ steps.release.outputs.commit }}
 
   retest:
     name: Tests
-    needs: check_installers
-    if: ${{ !needs.check_installers.outputs.run_id }}
+    needs: check_release
+    if: needs.check_release.outputs.version && !needs.check_release.outputs.run_id
     uses: ./.github/workflows/ci.yml
     with:
-      ref: ${{ github.event.pull_request.head.sha }}
+      ref: ${{ needs.check_release.outputs.commit }}
 
   rebuild:
     name: Build
-    needs: [check_installers, retest]
+    needs: [check_release, retest]
     uses: ./.github/workflows/build.yml
     with:
-      version: ${{ needs.check_installers.outputs.version }}
-      ref: ${{ github.event.pull_request.head.sha }}
+      version: ${{ needs.check_release.outputs.version }}
+      ref: ${{ needs.check_release.outputs.commit }}
     secrets: inherit
 
   publish:
     name: Tag & publish
-    needs: [check_installers, rebuild]
+    needs: [check_release, rebuild]
     # « rebuild » est ignoré quand les installeurs sont réutilisables : sans !cancelled(), ce job le
     # serait aussi
     if: >-
       !cancelled()
-      && needs.check_installers.result == 'success'
-      && (needs.check_installers.outputs.run_id || needs.rebuild.result == 'success')
+      && needs.check_release.outputs.version
+      && (needs.check_release.outputs.run_id || needs.rebuild.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -107,13 +116,11 @@ jobs:
       actions: read
       pull-requests: write
     env:
-      VERSION: ${{ needs.check_installers.outputs.version }}
+      VERSION: ${{ needs.check_release.outputs.version }}
     steps:
-      # Le tag va sur le dernier commit de la branche de release, et non sur le commit de fusion, qui
-      # peut contenir du code arrivé après les builds
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ needs.check_release.outputs.commit }}
           fetch-depth: 0
 
       - uses: actions/setup-node@v7
@@ -121,16 +128,16 @@ jobs:
           node-version: 24
 
       - name: Download installers
-        if: needs.check_installers.outputs.run_id
+        if: needs.check_release.outputs.run_id
         uses: actions/download-artifact@v8
         with:
           name: release-${{ env.VERSION }}
           path: dist
-          run-id: ${{ needs.check_installers.outputs.run_id }}
+          run-id: ${{ needs.check_release.outputs.run_id }}
           github-token: ${{ github.token }}
 
       - name: Download rebuilt installers
-        if: ${{ !needs.check_installers.outputs.run_id }}
+        if: ${{ !needs.check_release.outputs.run_id }}
         uses: actions/download-artifact@v8
         with:
           pattern: artefacts-*
@@ -184,10 +191,10 @@ jobs:
       # section de la version, alors que son code n'en fait pas partie
       - name: Report misplaced notes
         run: |
-          if ! git diff --quiet HEAD "$MERGE_SHA" -- CHANGELOG.md; then
-            gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" --silent -f body="Le CHANGELOG de \`$GITHUB_BASE_REF\` a changé pendant la release. Vérifier que les nouvelles entrées y sont sous \`[Unreleased]\`, et non sous \`[$VERSION]\` : leur code n'est pas dans cette version."
+          NUMBER=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].number // empty')
+
+          if [ -n "$NUMBER" ] && ! git diff --quiet HEAD "$GITHUB_SHA" -- CHANGELOG.md; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" --silent -f body="Le CHANGELOG de \`$GITHUB_REF_NAME\` a changé pendant la release. Vérifier que les nouvelles entrées y sont sous \`[Unreleased]\`, et non sous \`[$VERSION]\` : leur code n'est pas dans cette version."
           fi
         env:
           GH_TOKEN: ${{ github.token }}
-          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
-          NUMBER: ${{ github.event.pull_request.number }}

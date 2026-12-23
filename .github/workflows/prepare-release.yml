@@ -106,11 +106,14 @@ jobs:
 
       # tagMatch : release-it doit partir de la même dernière version que next-version.js, et non du
       # tag le plus proche, qui peut être plus ancien après la fusion d'un hotfix dans main.
-      # requireCleanWorkingDir : les notes réunies à l'étape précédente vont dans le même commit
+      # requireCleanWorkingDir : les notes réunies et .github/release-version, dont le changement
+      # déclenche publish-release.yml, vont dans le même commit
       - name: Prepare CHANGELOG
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo "$VERSION" > .github/release-version
+          git add .github/release-version
           yarn release-it "$VERSION" --ci --no-git.requireCleanWorkingDir --git.tagMatch="$LATEST"
         env:
           VERSION: ${{ steps.version.outputs.version }}
