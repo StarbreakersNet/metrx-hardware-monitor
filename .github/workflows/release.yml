@@ -53,6 +53,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      pull-requests: read
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -77,6 +78,25 @@ jobs:
           RELEASE_CHANNEL: ${{ inputs.channel }}
           RELEASE_SCOPE: ${{ inputs.scope }}
           RELEASE_NUMBER: ${{ inputs.number }}
+
+      - name: Check open releases
+        if: ${{ !inputs.dry_run }}
+        run: |
+          OTHER=$(gh pr list --base "$GITHUB_REF_NAME" --state open --limit 100 --json headRefName,isCrossRepository,url --jq '
+            [.[]
+              | select(.isCrossRepository | not)
+              | select(.headRefName | startswith("release/"))
+              | select(.headRefName != "release/" + env.VERSION)
+              | .url]
+            | join(" ")')
+
+          if [ -n "$OTHER" ]; then
+            echo "::error::Une autre release est déjà en cours sur $GITHUB_REF_NAME. Fusionner ou fermer sa pull request avant de préparer $VERSION : $OTHER"
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
 
       - name: Enable Corepack
         run: corepack enable

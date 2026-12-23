@@ -166,7 +166,7 @@ To publish a version, from the browser:
    the same installers.
 
 Code merged into `main` after the workflow started is not part of the version: run the workflow again
-to include it, which updates the pull request. Do the same if `CHANGELOG.md` conflicts. If code was added to the release branch itself, the
+to include it, which updates the pull request. Do the same if `CHANGELOG.md` conflicts. Only one version can be in progress per branch: merge or close its pull request before preparing another number. If code was added to the release branch itself, the
 installers no longer match it and are built again from the tag, by `.github/workflows/deploy.yml`.
 
 The "Simulation" option only shows the number and the notes. To let the workflow open the pull request
