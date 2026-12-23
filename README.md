@@ -2,7 +2,7 @@
 
 [![Live](https://img.shields.io/github/v/release/StarbreakersNet/metrx-hardware-monitor?label=live)](https://github.com/StarbreakersNet/metrx-hardware-monitor/releases/latest)
 [![Preview](https://img.shields.io/github/v/release/StarbreakersNet/metrx-hardware-monitor?include_prereleases&sort=semver&filter=!*-alpha*&label=preview)](https://github.com/StarbreakersNet/metrx-hardware-monitor/releases)
-[![Build & release](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/deploy.yml/badge.svg?event=push)](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/deploy.yml)
+[![Build & release](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/deploy.yml/badge.svg)](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/deploy.yml)
 [![License](https://img.shields.io/github/license/StarbreakersNet/metrx-hardware-monitor)](LICENSE)
 
 A [Tauri](https://tauri.app) application with Vue that allows users to monitor their hardware status in real-time. This application provides a user-friendly interface to display various hardware metrics, making it easier for users to keep an eye on their system's health and performance.
@@ -137,23 +137,43 @@ request to `main`, and every version, pre-release or release, is a tag on `main`
 User-facing changes are listed under `## [Unreleased]` in `CHANGELOG.md` as they are merged. Tooling,
 CI or dev dependency changes are not listed and do not need a release.
 
-To publish a version, from an up-to-date `main`:
+To publish a version, from the browser:
 
-```bash
-yarn release 2.1.0-beta.1
-```
+1. Run the "Release" workflow on `main` (Actions > Release > Run workflow) and pick the channel
+   (`alpha`, `beta` or `stable`). The number is computed from the last tag of the branch, unless one
+   is typed in. After a stable version, the scope decides which version comes next:
 
-[release-it](https://github.com/release-it/release-it) renames the `[Unreleased]` section to the
-version and date, commits `docs(changelog): Prepare the 2.1.0-beta.1 release notes`, creates the tag
-and pushes both after confirmation. It stops if the `[Unreleased]` section is empty. If git is not
-authenticated in the terminal (when using a Git client such as GitKraken), answer "No" to the push,
-then push the branch and the tag from the client.
+   | Last version    | Channel  | Scope                 | Next version    |
+   | --------------- | -------- | --------------------- | --------------- |
+   | `2.1.0`         | `alpha`  | `nouveauté` (feature) | `2.2.0-alpha.1` |
+   | `2.1.0`         | `beta`   | `correctif` (fix)     | `2.1.1-beta.1`  |
+   | `2.1.0`         | `stable` | `majeure` (major)     | `3.0.0`         |
+   | `2.2.0-alpha.1` | `alpha`  | ignored               | `2.2.0-alpha.2` |
+   | `2.2.0-alpha.2` | `beta`   | ignored               | `2.2.0-beta.1`  |
+   | `2.2.0-beta.1`  | `stable` | ignored               | `2.2.0`         |
 
-To fix a release while `main` already holds unreleased work, start a branch from its tag
-(`git switch -c hotfix/2.1.1 2.1.0`), commit the fix with its `CHANGELOG.md` entry, run
-`yarn release 2.1.1` on that branch, then merge it into `main` with a pull request.
+   A version already in beta cannot go back to alpha: `2.2.0-alpha.3` is older than `2.2.0-beta.1`.
 
-Pushing the tag runs `.github/workflows/deploy.yml`. It first runs the same lint and tests as pull
+2. The workflow opens a `release/<version>` pull request, where
+   [release-it](https://github.com/release-it/release-it) has renamed the `[Unreleased]` section to
+   the version and date. It stops if there is nothing to release. When the channel changes
+   (`2.1.0-beta.4` to `2.1.0`), the notes of the previous pre-releases are gathered in the new
+   section. Nothing is published yet: the notes can be edited on that branch, running the workflow
+   again prepares them from scratch, and closing the pull request cancels the release.
+3. Merge the pull request: the merge commit is tagged and the release is built.
+
+The "Simulation" option shows the number and the notes without opening a pull request. To let the
+workflow open the pull request itself, enable "Allow GitHub Actions to create and approve pull
+requests" (Settings > Actions > General). Otherwise, it gives a link to open it by hand.
+
+To fix a release while `main` already holds unreleased work, create a `hotfix/2.1.1` branch from its
+tag, commit the fix with its `CHANGELOG.md` entry, run the "Release" workflow on that branch, then
+merge it into `main` with a pull request.
+
+`yarn release 2.1.1` still prepares, tags and pushes a version from a terminal, but only on a
+`hotfix/*` branch: the rules of `main` refuse direct pushes.
+
+The tag runs `.github/workflows/deploy.yml`. It first runs the same lint and tests as pull
 requests (`.github/workflows/ci.yml`), then builds, signs and publishes the release on the three
 platforms with its `latest.json` update manifest and the notes of that `CHANGELOG.md` section. Nothing
 is built if the tests fail or if the section is missing. Tags containing `-beta` or `-alpha` are

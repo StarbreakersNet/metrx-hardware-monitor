@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - "*.*.*"
+  # Lancé sur le tag par release.yml
+  workflow_dispatch:
 
 jobs:
   prepare_build:
@@ -19,6 +21,12 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0 # Nécessaire pour accéder aux tags
+
+      - name: Check tag
+        if: github.ref_type != 'tag'
+        run: |
+          echo "::error::Ce workflow se lance sur le tag d'une version. Pour préparer une release : Actions > Release."
+          exit 1
 
       - name: Extract version from tag
         id: set-version
@@ -56,7 +64,7 @@ jobs:
           echo "should_release=$SHOULD_RELEASE" >> $GITHUB_OUTPUT
 
       # Les notes de release sont tirées de la première section numérotée du CHANGELOG :
-      # elle doit être celle de la version du tag (voir README > Releases, `yarn release`)
+      # elle doit être celle de la version du tag (voir README > Releases)
       - name: Check CHANGELOG entry
         if: steps.set-release-info.outputs.should_release == 'true'
         run: |
@@ -64,7 +72,7 @@ jobs:
           LATEST=$(grep -m1 -oE '^## \[[0-9][^]]*\]' CHANGELOG.md || true)
 
           if [ "$LATEST" != "## [$VERSION]" ]; then
-            echo "::error::La dernière section du CHANGELOG est « ${LATEST:-aucune} » au lieu de « ## [$VERSION] ». Préparer la release avec « yarn release $VERSION », puis replacer le tag."
+            echo "::error::La dernière section du CHANGELOG est « ${LATEST:-aucune} » au lieu de « ## [$VERSION] ». Supprimer le tag, puis préparer la release avec le workflow Release (voir README > Releases)."
             exit 1
           fi
 

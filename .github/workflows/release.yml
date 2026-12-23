@@ -1,0 +1,177 @@
+# Release depuis GitHub, sans machine : onglet Actions > Release > Run workflow.
+# 1. « prepare » calcule le numéro, prépare le CHANGELOG avec release-it et ouvre une pull request
+#    release/<version>. Rien n'est publié à cette étape.
+# 2. Fusionner cette pull request lance « publish », qui crée le tag puis démarre deploy.yml.
+#
+# La pull request est nécessaire : les règles de main refusent tout push direct.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Canal
+        type: choice
+        default: beta
+        options:
+          - alpha
+          - beta
+          - stable
+      scope:
+        description: Portée (utilisée seulement si la dernière version est stable)
+        type: choice
+        default: nouveauté (2.1.0 → 2.2.0)
+        options:
+          - correctif (2.1.0 → 2.1.1)
+          - nouveauté (2.1.0 → 2.2.0)
+          - majeure (2.1.0 → 3.0.0)
+      number:
+        description: Numéro imposé, à la place du calcul (facultatif, ex. 3.0.0-beta.1)
+        type: string
+      dry_run:
+        description: Simulation (affiche le numéro et les notes, sans ouvrir de pull request)
+        type: boolean
+        default: false
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+      - hotfix/**
+
+jobs:
+  prepare:
+    name: Prepare
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check branch
+        if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/hotfix/')
+        run: |
+          echo "::error::Une release se prépare depuis main ou une branche hotfix/*, pas depuis $GITHUB_REF_NAME."
+          exit 1
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Le numéro est calculé à partir des tags
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Compute version
+        id: version
+        run: node .github/scripts/next-version.js
+        env:
+          RELEASE_CHANNEL: ${{ inputs.channel }}
+          RELEASE_SCOPE: ${{ inputs.scope }}
+          RELEASE_NUMBER: ${{ inputs.number }}
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependency
+        run: yarn install --immutable --mode=skip-build
+
+      - name: Collect pre-release notes
+        run: node .github/scripts/collect-prerelease-notes.js "$LATEST" "$VERSION"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          LATEST: ${{ steps.version.outputs.latest }}
+
+      # tagMatch : release-it doit partir de la même dernière version que next-version.js, et non du
+      # tag le plus proche, qui peut être plus ancien après la fusion d'un hotfix dans main.
+      # requireCleanWorkingDir : les notes réunies à l'étape précédente vont dans le même commit
+      - name: Prepare CHANGELOG
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          yarn release "$VERSION" --ci --no-git.push --no-git.tag --no-git.requireCleanWorkingDir --git.tagMatch="$LATEST"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          LATEST: ${{ steps.version.outputs.latest }}
+
+      - name: Show release notes
+        run: |
+          awk -v title="## [$VERSION]" '
+            index($0, title) == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          { echo "## $LATEST → $VERSION"; cat "$RUNNER_TEMP/notes.md"; } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          LATEST: ${{ steps.version.outputs.latest }}
+
+      # --force : relancer le workflow refait une release préparée mais pas encore fusionnée
+      - name: Open pull request
+        if: ${{ !inputs.dry_run }}
+        run: |
+          BRANCH="release/$VERSION"
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+
+          URL=$(gh pr list --head "$BRANCH" --base "$GITHUB_REF_NAME" --state open --json url --jq '.[0].url // empty')
+
+          if [ -z "$URL" ]; then
+            { echo "Fusionner cette pull request publie la version **$VERSION** : tag, builds, puis release GitHub. La fermer sans la fusionner annule la release. Les notes ci-dessous viennent du CHANGELOG, qui peut encore être corrigé sur cette branche."; cat "$RUNNER_TEMP/notes.md"; } > "$RUNNER_TEMP/body.md"
+
+            if ! URL=$(gh pr create --head "$BRANCH" --base "$GITHUB_REF_NAME" --assignee "$GITHUB_ACTOR" \
+              --title "docs(changelog): Prepare the $VERSION release notes" --body-file "$RUNNER_TEMP/body.md"); then
+              URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$GITHUB_REF_NAME...$BRANCH?expand=1"
+              echo "::warning::La pull request n'a pas pu être créée automatiquement. L'ouvrir à la main : $URL"
+            fi
+          fi
+
+          { echo; echo "**Pour publier, fusionner la pull request : $URL**"; } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+
+  publish:
+    name: Tag & publish
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.pull_request.merged
+      && startsWith(github.head_ref, 'release/')
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+
+      - name: Create tag
+        run: |
+          VERSION="${HEAD_REF#release/}"
+          FIRST=$(grep -m1 -oE '^## \[[0-9][^]]*\]' CHANGELOG.md || true)
+
+          if [ "$FIRST" != "## [$VERSION]" ]; then
+            echo "::error::La dernière section du CHANGELOG est « ${FIRST:-aucune} » au lieu de « ## [$VERSION] » : aucun tag créé."
+            exit 1
+          fi
+
+          # Le tag peut déjà exister si ce job est relancé
+          if [ "$(git rev-parse -q --verify "refs/tags/$VERSION^{commit}")" != "$(git rev-parse HEAD)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$VERSION" -m "Metrx $VERSION"
+            git push origin "refs/tags/$VERSION"
+          fi
+
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+
+      # Un tag poussé avec le GITHUB_TOKEN ne déclenche pas deploy.yml : il faut le lancer
+      - name: Start Build & release
+        run: gh workflow run deploy.yml --ref "$VERSION"
+        env:
+          GH_TOKEN: ${{ github.token }}
