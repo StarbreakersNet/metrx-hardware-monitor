@@ -1,7 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Metrx",
-  "version": "../package.json",
   "identifier": "com.starbreakers.metrx",
   "build": {
     "beforeDevCommand": "yarn sidecar:build && yarn vite:dev",

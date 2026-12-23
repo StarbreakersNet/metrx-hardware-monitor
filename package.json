@@ -1,7 +1,6 @@
 {
   "name": "metrx-hardware-monitor",
   "displayName": "Metrx",
-  "version": "0.0.0-dev",
   "description": "Monitor computer information on Windows, MacOS or Linux in a Tauri application",
   "type": "module",
   "author": "TheRedfoox",

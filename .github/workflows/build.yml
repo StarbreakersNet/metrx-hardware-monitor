@@ -61,8 +61,14 @@ jobs:
           workspaces: src-tauri -> target
           key: ${{ matrix.target }}
 
-      - name: Update package.json version
-        run: yarn version ${{ inputs.version }}
+      - name: Write the version
+        shell: bash
+        run: |
+          sed -i.bak "s/^version = \"0\.0\.0-dev\"$/version = \"$VERSION\"/" src-tauri/Cargo.toml src-tauri/Cargo.lock
+          rm src-tauri/Cargo.*.bak
+          grep -qxF "version = \"$VERSION\"" src-tauri/Cargo.toml
+        env:
+          VERSION: ${{ inputs.version }}
 
       - name: Install dependency
         run: yarn install --immutable
