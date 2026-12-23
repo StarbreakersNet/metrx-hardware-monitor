@@ -2,7 +2,7 @@
 
 [![Live](https://img.shields.io/github/v/release/StarbreakersNet/metrx-hardware-monitor?label=live)](https://github.com/StarbreakersNet/metrx-hardware-monitor/releases/latest)
 [![Preview](https://img.shields.io/github/v/release/StarbreakersNet/metrx-hardware-monitor?include_prereleases&sort=semver&filter=!*-alpha*&label=preview)](https://github.com/StarbreakersNet/metrx-hardware-monitor/releases)
-[![Build & release](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/deploy.yml/badge.svg)](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/deploy.yml)
+[![Release](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/release.yml/badge.svg?event=workflow_dispatch)](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/release.yml)
 [![License](https://img.shields.io/github/license/StarbreakersNet/metrx-hardware-monitor)](LICENSE)
 
 A [Tauri](https://tauri.app) application with Vue that allows users to monitor their hardware status in real-time. This application provides a user-friendly interface to display various hardware metrics, making it easier for users to keep an eye on their system's health and performance.
