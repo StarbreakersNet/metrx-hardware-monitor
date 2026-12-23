@@ -97,7 +97,7 @@ jobs:
     name: Tests
     needs: check_release
     if: needs.check_release.outputs.version && !needs.check_release.outputs.run_id
-    uses: ./.github/workflows/ci.yml
+    uses: ./.github/workflows/checks.yml
     with:
       ref: ${{ needs.check_release.outputs.commit }}
 
@@ -133,10 +133,6 @@ jobs:
           ref: ${{ needs.check_release.outputs.commit }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-
       - name: Download installers
         if: needs.check_release.outputs.run_id
         uses: actions/download-artifact@v8
@@ -150,7 +146,7 @@ jobs:
         if: ${{ !needs.check_release.outputs.run_id }}
         uses: actions/download-artifact@v8
         with:
-          pattern: artefacts-*
+          pattern: Metrx-*
           path: dist
           merge-multiple: true
 
@@ -159,17 +155,6 @@ jobs:
         with:
           changelog_file: CHANGELOG.md
           release_notes_file: release-notes.md
-
-      # Manifeste lu par l'updater de l'application (voir src-tauri/src/updater.rs)
-      - name: Generate latest.json
-        run: >
-          node .github/scripts/updater-manifest.js
-          --dir dist
-          --version "$VERSION"
-          --tag "$VERSION"
-          --repository "$GITHUB_REPOSITORY"
-          --notes release-notes.md
-          --output dist/latest.json
 
       # Le tag peut déjà exister si ce job est relancé
       - name: Create tag
@@ -191,11 +176,13 @@ jobs:
           # Les signatures (.sig) sont intégrées dans latest.json, inutile de les publier
           files: |
             dist/latest.json
-            dist/*-setup.exe
-            dist/*.dmg
-            dist/*.app.tar.gz
-            dist/*.AppImage
-            dist/*.deb
+            dist/Metrx-Windows.exe
+            dist/Metrx-macOS.dmg
+            dist/Metrx-macOS.app.tar.gz
+            dist/Metrx-Linux.AppImage
+            dist/Metrx-Linux.deb
+          # Une version sans tous ses fichiers couperait les mises à jour d'un OS
+          fail_on_unmatched_files: true
 
       # Une note fusionnée dans main pendant la release peut se retrouver, sans conflit, dans la
       # section de la version, alors que son code n'en fait pas partie

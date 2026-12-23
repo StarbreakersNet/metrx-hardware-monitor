@@ -6,8 +6,8 @@
 #   par OS, qui ne démarrent que s'il réussit
 #
 # Les builds par OS (installeurs) ne tournent qu'à la release. Pour tester les installeurs d'une
-# branche : installers.yml (onglet Actions > Test installers > Run workflow).
-name: CI
+# branche : build.yml (onglet Actions > build > Run workflow).
+name: checks
 
 on:
   pull_request:
@@ -31,9 +31,14 @@ on:
         description: Commit à tester (par défaut, celui qui a lancé le workflow)
         type: string
 
+# Un nouveau push remplace la vérification en cours d'une pull request. Appelé par une release, ce
+# workflow a son propre groupe : un autre lancement sur main ne doit pas annuler la release
 concurrency:
-  group: ci-${{ github.ref }}
+  group: checks-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   lint:

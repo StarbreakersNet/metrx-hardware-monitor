@@ -167,7 +167,7 @@ jobs:
     name: Tests
     needs: prepare
     if: ${{ !inputs.dry_run }}
-    uses: ./.github/workflows/ci.yml
+    uses: ./.github/workflows/checks.yml
 
   build:
     name: Build
@@ -189,7 +189,7 @@ jobs:
       - name: Download artefacts
         uses: actions/download-artifact@v8
         with:
-          pattern: artefacts-*
+          pattern: Metrx-*
           path: dist
           merge-multiple: true
 

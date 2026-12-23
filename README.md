@@ -11,11 +11,13 @@ A [Tauri](https://tauri.app) application with Vue that allows users to monitor t
 
 Download the installer for your system from the [latest release](https://github.com/StarbreakersNet/metrx-hardware-monitor/releases/latest):
 
-| System                            | File                                                                              |
-| --------------------------------- | --------------------------------------------------------------------------------- |
-| Windows 10 / 11 (x64)             | `Metrx_<version>_x64-setup.exe`                                                   |
-| macOS 13 or later (Apple Silicon) | `Metrx_<version>_aarch64.dmg`                                                     |
-| Linux (x64)                       | `Metrx_<version>_amd64.deb` (Debian, Ubuntu…) or `Metrx_<version>_amd64.AppImage` |
+| System                            | File                                                          |
+| --------------------------------- | ------------------------------------------------------------- |
+| Windows 10 / 11 (x64)             | `Metrx-Windows.exe`                                           |
+| macOS 13 or later (Apple Silicon) | `Metrx-macOS.dmg`                                             |
+| Linux (x64)                       | `Metrx-Linux.deb` (Debian, Ubuntu…) or `Metrx-Linux.AppImage` |
+
+Older versions have their number in the file names, for example `Metrx_2.0.0_x64-setup.exe`.
 
 Metrx then updates itself. To get pre-releases, choose the **Preview** (beta) or **Nightly** (alpha)
 update channel in Settings > Updates.
@@ -188,8 +190,8 @@ These two workflows are the only way to publish: pushing a tag by hand does not 
 Versions containing `-beta` or `-alpha` are published as pre-releases and delivered to the matching
 update channel.
 
-Pull requests only run the lint and tests. To get unsigned test installers of a branch, run the
-"Test installers" workflow (Actions > Test installers > Run workflow).
+Pull requests only run the lint and tests (`checks.yml`). To get unsigned test installers of a branch,
+run the "build" workflow (Actions > build > Run workflow).
 
 ### Auto-updates
 

@@ -1,83 +1,53 @@
 /**
- * Génère le `latest.json` lu par l'updater de Tauri à partir des artefacts de la CI.
+ * Génère le `latest.json` lu par l'updater de Tauri, à partir des installeurs signés de build.yml.
+ * S'arrête s'il manque un installeur ou une signature : sans eux, les versions installées sur cet OS
+ * ne recevraient plus de mise à jour.
  *
  * Format : https://v2.tauri.app/plugin/updater/#static-json-file
  * L'updater cherche d'abord la clé `{os}-{arch}-{installeur}` puis `{os}-{arch}` : un .deb ne
  * doit donc jamais recevoir l'AppImage, d'où la clé dédiée `linux-x86_64-deb`.
  *
- * Usage :
- *   node .github/scripts/updater-manifest.js --dir dist --version 2.0.0 --tag 2.0.0 \
- *     --repository owner/repo --notes release-notes.md --output dist/latest.json
+ * Usage : node .github/scripts/updater-manifest.js <dossier des installeurs> <version> <sortie>
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseArgs } from "node:util";
 
-const { values: args } = parseArgs({
-  options: {
-    dir: { type: "string" },
-    version: { type: "string" },
-    tag: { type: "string" },
-    repository: { type: "string" },
-    notes: { type: "string" },
-    output: { type: "string" },
-  },
-});
+// Installeur → plateformes de l'updater qui l'utilisent
+const PLATFORMS = {
+  "Metrx-Windows.exe": ["windows-x86_64", "windows-x86_64-nsis"],
+  "Metrx-macOS.app.tar.gz": ["darwin-aarch64", "darwin-aarch64-app"],
+  "Metrx-Linux.AppImage": ["linux-x86_64", "linux-x86_64-appimage"],
+  "Metrx-Linux.deb": ["linux-x86_64-deb"],
+};
 
-for (const name of ["dir", "version", "tag", "repository", "output"]) {
-  if (!args[name]) {
-    console.error(`Argument manquant : --${name}`);
-    process.exit(1);
-  }
-}
+const [folder, version, output] = process.argv.slice(2);
+const repository = process.env.GITHUB_REPOSITORY;
 
-// Artefact de mise à jour → plateformes de l'updater qui l'utilisent
-const TARGETS = [
-  { suffix: "-setup.exe", platforms: ["windows-x86_64", "windows-x86_64-nsis"] },
-  { suffix: ".app.tar.gz", platforms: ["darwin-aarch64", "darwin-aarch64-app"] },
-  { suffix: ".AppImage", platforms: ["linux-x86_64", "linux-x86_64-appimage"] },
-  { suffix: ".deb", platforms: ["linux-x86_64-deb"] },
-];
-
-const files = readdirSync(args.dir);
-const platforms = {};
-
-for (const { suffix, platforms: keys } of TARGETS) {
-  const file = files.find(name => name.endsWith(suffix));
-
-  if (!file) {
-    console.warn(`⚠️  Aucun artefact *${suffix} : plateformes ignorées (${keys.join(", ")})`);
-    continue;
-  }
-
-  const signaturePath = join(args.dir, file + ".sig");
-
-  if (!existsSync(signaturePath)) {
-    console.error(`Signature manquante pour ${file}`);
-    process.exit(1);
-  }
-
-  const entry = {
-    signature: readFileSync(signaturePath, "utf8").trim(),
-    url: `https://github.com/${args.repository}/releases/download/${encodeURIComponent(args.tag)}/${encodeURIComponent(file)}`,
-  };
-
-  for (const key of keys) {
-    platforms[key] = entry;
-  }
-}
-
-if (Object.keys(platforms).length === 0) {
-  console.error("Aucun artefact de mise à jour trouvé");
+if (!output || !repository) {
+  console.error("Usage : GITHUB_REPOSITORY=… updater-manifest.js <dossier> <version> <sortie>");
   process.exit(1);
 }
 
-const manifest = {
-  version: args.version,
-  notes: args.notes && existsSync(args.notes) ? readFileSync(args.notes, "utf8").trim() : "",
-  pub_date: new Date().toISOString(),
-  platforms,
-};
+const platforms = {};
 
-writeFileSync(args.output, JSON.stringify(manifest, null, 2) + "\n");
-console.log(`✅ ${args.output} généré pour : ${Object.keys(platforms).join(", ")}`);
+for (const [file, keys] of Object.entries(PLATFORMS)) {
+  const path = join(folder, file);
+
+  if (!existsSync(path) || !existsSync(`${path}.sig`)) {
+    console.error(`Installeur ou signature manquant : ${file}`);
+    process.exit(1);
+  }
+
+  for (const key of keys) {
+    platforms[key] = {
+      signature: readFileSync(`${path}.sig`, "utf8").trim(),
+      // Le tag d'une version est son numéro
+      url: `https://github.com/${repository}/releases/download/${version}/${file}`,
+    };
+  }
+}
+
+const manifest = { version, pub_date: new Date().toISOString(), platforms };
+
+writeFileSync(output, JSON.stringify(manifest, null, 2) + "\n");
+console.log(`✅ ${output} généré pour : ${Object.keys(platforms).join(", ")}`);
