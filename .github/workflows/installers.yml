@@ -1,6 +1,6 @@
 # Installeurs de test d'une branche, à la demande : onglet Actions > Test installers > Run workflow.
 # Rien n'est signé ni publié : les installeurs sont disponibles en artefacts du workflow
-# (7 jours, un fichier par installeur). Les releases passent par release.yml.
+# (7 jours, un fichier par installeur). Les releases passent par prepare-release.yml.
 name: Test installers
 
 on:

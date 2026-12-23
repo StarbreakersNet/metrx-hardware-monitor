@@ -316,7 +316,7 @@ async function installUpdate() {
 }
 
 // Les versions Live / Preview / Nightly viennent exclusivement des tags de release (voir
-// .github/workflows/release.yml) : tout le reste (ex : 0.0.0-dev) est une version de dev.
+// .github/workflows/publish-release.yml) : tout le reste (ex : 0.0.0-dev) est une version de dev.
 const buildType = computed(() => {
   if (system.app.version) {
     const types = {

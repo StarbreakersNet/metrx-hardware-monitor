@@ -1,5 +1,5 @@
 # Installeurs signés d'une version, pour les trois OS, déposés en artefacts « artefacts-<OS> ».
-# Appelé par release.yml, avant la pull request de release, puis à sa fusion si besoin.
+# Appelé par prepare-release.yml, et par publish-release.yml s'il faut les recompiler.
 name: Build installers
 
 on:
