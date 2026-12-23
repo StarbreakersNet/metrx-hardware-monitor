@@ -7,7 +7,7 @@
     <true/>
     <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
     <true/>
-    <!-- Bun extrait le module natif macos-temperature-sensor dans un dossier temporaire avant
+    <!-- Bun extrait le module natif macos-smc dans un dossier temporaire avant
          de le charger : sans cette clé, macOS refuse de charger cette bibliothèque -->
     <key>com.apple.security.cs.disable-library-validation</key>
     <true/>

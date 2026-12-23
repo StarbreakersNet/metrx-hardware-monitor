@@ -102,7 +102,7 @@
       "no": "Non",
       "duration": "{days} j {hours} h {minutes} min",
       "notes": {
-        "nominalClock": "Fréquence nominale sur macOS"
+        "nominalClock": "Fréquence nominale sur Mac Intel"
       },
       "bars": {
         "currentLoad": "Charge par cœur",

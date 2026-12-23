@@ -1,8 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
-import { platform, version } from "@tauri-apps/plugin-os";
+import { arch, platform, version } from "@tauri-apps/plugin-os";
 
 /** Plateforme courante : "windows", "macos" ou "linux" */
 export const currentPlatform = platform();
+
+const isMac = currentPlatform === "macos";
+export const isAppleSilicon = isMac && arch() === "aarch64";
+export const isIntelMac = isMac && !isAppleSilicon;
 
 const PLATFORM_NAMES = { windows: "Windows", macos: "macOS", linux: "Linux" };
 
