@@ -194,7 +194,7 @@ jobs:
           NUMBER=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].number // empty')
 
           if [ -n "$NUMBER" ] && ! git diff --quiet HEAD "$GITHUB_SHA" -- CHANGELOG.md; then
-            gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" --silent -f body="Le CHANGELOG de \`$GITHUB_REF_NAME\` a changé pendant la release. Vérifier que les nouvelles entrées y sont sous \`[Unreleased]\`, et non sous \`[$VERSION]\` : leur code n'est pas dans cette version."
+            gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" --silent -f body="The changelog of \`$GITHUB_REF_NAME\` changed during this release. Check that the new entries are under \`[Unreleased]\` and not under \`[$VERSION]\`: their code is not part of this version."
           fi
         env:
           GH_TOKEN: ${{ github.token }}

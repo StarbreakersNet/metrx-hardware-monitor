@@ -194,14 +194,9 @@ jobs:
           BRANCH="release/$VERSION"
           RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           {
-            echo "Les installeurs de la version **$VERSION** sont compilés et signés : [les télécharger pour les essayer]($RUN_URL#artifacts)."
-            echo
-            echo "- **Fusionner** crée le tag et publie la release avec ces installeurs."
-            echo "- **Fermer sans fusionner** annule la release."
-            echo "- **Corriger les notes** : modifier CHANGELOG.md sur cette branche, sans nouveau build."
-            echo
-            echo "Si du code arrive sur $GITHUB_REF_NAME entre-temps, il ne fera pas partie de cette version : relancer le workflow Prepare release pour l'inclure."
             cat notes.md
+            printf '\n---\n\n'
+            echo "Merging publishes $VERSION with [these signed installers]($RUN_URL#artifacts)."
           } > body.md
 
           NUMBER=$(gh pr list --head "$BRANCH" --base "$GITHUB_REF_NAME" --state open --json number --jq '.[0].number // empty')
