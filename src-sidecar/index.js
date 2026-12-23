@@ -136,8 +136,8 @@ async function handleLine(line) {
   }
 }
 
-// systeminformation v6 est en beta : une erreur inattendue est journalisée sans arrêter
-// la collecte (Tauri relancerait sinon le sidecar en boucle).
+// Une erreur inattendue est journalisée sans arrêter la collecte (Tauri relancerait sinon le
+// sidecar en boucle).
 process.on("uncaughtException", error => log("Erreur non gérée :", error));
 process.on("unhandledRejection", error => log("Promesse rejetée non gérée :", error));
 

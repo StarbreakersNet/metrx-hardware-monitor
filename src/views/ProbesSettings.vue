@@ -1,5 +1,5 @@
 <script setup>
-import { currentPlatform } from "@/api/app";
+import { isIntelMac } from "@/api/app";
 import { formatValue } from "@/appUtils";
 import AppMasonry from "@/components/AppMasonry.vue";
 import AppSpin from "@/components/AppSpin.vue";
@@ -50,8 +50,8 @@ function getValue(entry) {
 }
 
 function getNote(entry) {
-  // macOS ne remonte que la fréquence nominale du processeur, pas la fréquence mesurée
-  if (entry.id === "clock#cpu" && currentPlatform === "macos") {
+  // macos-smc, qui mesure la fréquence, ne marche que sur Apple Silicon
+  if (entry.id === "clock#cpu" && isIntelMac) {
     return t("stats.notes.nominalClock");
   }
   return "";

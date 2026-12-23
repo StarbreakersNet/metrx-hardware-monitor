@@ -1,4 +1,4 @@
-import { currentPlatform } from "@/api/app";
+import { isIntelMac } from "@/api/app";
 import { formatBytes, formatHertz } from "@/appUtils";
 import { i18n } from "@/i18n";
 import { getGpuDescription } from "@/models/chartEntries";
@@ -309,8 +309,8 @@ export function makeRow({ id, label, key, value, format, note, percent }) {
 }
 
 function getNote(sourceKey, key) {
-  // macOS ne remonte que la fréquence nominale du processeur, pas la fréquence mesurée
-  if (sourceKey === "cpuCurrentSpeed" && key === "avg" && currentPlatform === "macos") {
+  // macos-smc, qui mesure la fréquence, ne marche que sur Apple Silicon
+  if (sourceKey === "cpuCurrentSpeed" && key === "avg" && isIntelMac) {
     return t("stats.notes.nominalClock");
   }
   return "";

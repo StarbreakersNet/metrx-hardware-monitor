@@ -29,7 +29,7 @@ const BUN_TARGETS = {
 
 // Modules natifs optionnels, chargés via `require()` dans un try/catch par systeminformation.
 // On ne les embarque que sur macOS, là où ils sont installés.
-const OPTIONAL_NATIVE_MODULES = ["osx-temperature-sensor", "macos-temperature-sensor"];
+const OPTIONAL_NATIVE_MODULES = ["osx-temperature-sensor", "macos-smc"];
 
 function getTargetTriple() {
   // Défini par la CLI Tauri pour beforeDevCommand / beforeBuildCommand
@@ -89,8 +89,10 @@ function getExternalModules(triple) {
   return OPTIONAL_NATIVE_MODULES.filter(name => {
     const built = isNativeModuleBuilt(name);
 
-    if (name === "macos-temperature-sensor" && !built) {
-      console.warn(`[sidecar] ⚠️ ${name} n'est pas compilé : pas de température CPU sur macOS`);
+    if (name === "macos-smc" && !built) {
+      console.warn(
+        `[sidecar] ⚠️ ${name} n'est pas compilé : ni température ni fréquence mesurée sur macOS`
+      );
     }
 
     return !built;

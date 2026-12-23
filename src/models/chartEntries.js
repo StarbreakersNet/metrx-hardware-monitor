@@ -1,26 +1,13 @@
+import { isAppleSilicon } from "@/api/app";
 import { gigahertzToHertz, mebibytesToBytes, megahertzToHertz, UNITS } from "@/models/units";
 
 /**
- * GPU lu par nvidia-smi. systeminformation ne recopie ses valeurs que si elles sont non nulles
- * (`if (nvidia.fanSpeed)` dans common/nvidia.js) : une valeur absente y vaut donc 0.
+ * Fréquence maximale du matériel (`si.cpu()`), borne du graphique. Sur Apple Silicon,
+ * systeminformation la déduit de `hw.tbfrequency` (2,4 GHz pour 24 MHz), bien en dessous de la
+ * fréquence mesurée : pas de borne, sinon la courbe sortirait du graphique.
  */
-function isReadByNvidiaSmi(controller) {
-  return /nvidia/i.test(controller.vendor ?? "") && controller.memoryTotal != null;
-}
-
-/**
- * Valeur dynamique d'un GPU (utilisation, température, horloge, ventilateur…), ou `undefined`
- * quand le GPU ne la fournit pas : Apple, AMD et Intel ne remontent pas tout, et afficher 0
- * ferait croire à une vraie mesure.
- */
-export function getGpuMetric(controller, key) {
-  const value = controller[key];
-
-  if (value !== undefined && value !== null) {
-    return value;
-  }
-
-  return isReadByNvidiaSmi(controller) ? 0 : undefined;
+function getCpuMaxClock(cpuInfo) {
+  return cpuInfo?.speedMax > 0 && !isAppleSilicon ? gigahertzToHertz(cpuInfo.speedMax) : undefined;
 }
 
 /** Nom affiché d'un GPU : « GPU », ou « GPU 0 », « GPU 1 »… quand il y en a plusieurs */
@@ -74,8 +61,8 @@ export function getChartEntries(metrics, { cpuInfo } = {}) {
   }
   if (metrics.cpuCurrentSpeed) {
     add({
-      // Fréquence maximale du matériel (si.cpu()) ; sans elle, échelle automatique et pas de seuils
-      max: cpuInfo?.speedMax > 0 ? gigahertzToHertz(cpuInfo.speedMax) : undefined,
+      // Sans fréquence maximale, échelle automatique et pas de seuils
+      max: getCpuMaxClock(cpuInfo),
       min: 0,
       titleKey: "clock",
       description: "CPU",
@@ -109,7 +96,6 @@ export function getChartEntries(metrics, { cpuInfo } = {}) {
         group: "gpu#" + index,
         groupLabel: controller.model,
       };
-      const memoryUsed = getGpuMetric(controller, "memoryUsed");
       const vram = controller.memoryTotal ?? controller.vram;
 
       add({
@@ -119,7 +105,7 @@ export function getChartEntries(metrics, { cpuInfo } = {}) {
         titleKey: "usage",
         icon: "cpu2",
         unit: UNITS.PERCENT,
-        value: getGpuMetric(controller, "utilizationGpu"),
+        value: controller.utilizationGpu,
       });
       // La taille de la VRAM est souvent connue sans son utilisation (GPU AMD, Intel)
       add({
@@ -129,7 +115,7 @@ export function getChartEntries(metrics, { cpuInfo } = {}) {
         titleKey: "vramUsage",
         icon: "section-filled",
         unit: UNITS.BYTES,
-        value: mebibytesToBytes(memoryUsed),
+        value: mebibytesToBytes(controller.memoryUsed),
       });
       add({
         ...gpu,
@@ -138,7 +124,7 @@ export function getChartEntries(metrics, { cpuInfo } = {}) {
         titleKey: "temperature",
         icon: "temperature",
         unit: UNITS.CELSIUS,
-        value: getGpuMetric(controller, "temperatureGpu"),
+        value: controller.temperatureGpu,
       });
       // Sans limite de puissance connue, l'échelle est automatique
       add({
@@ -148,7 +134,7 @@ export function getChartEntries(metrics, { cpuInfo } = {}) {
         titleKey: "power",
         icon: "bolt-filled",
         unit: UNITS.WATT,
-        value: getGpuMetric(controller, "powerDraw"),
+        value: controller.powerDraw,
       });
       add({
         ...gpu,
@@ -157,7 +143,7 @@ export function getChartEntries(metrics, { cpuInfo } = {}) {
         titleKey: "clock",
         icon: "wave-square",
         unit: UNITS.HERTZ,
-        value: megahertzToHertz(getGpuMetric(controller, "clockCore")),
+        value: megahertzToHertz(controller.clockCore),
       });
       add({
         ...gpu,
@@ -166,7 +152,7 @@ export function getChartEntries(metrics, { cpuInfo } = {}) {
         titleKey: "fanSpeed",
         icon: "windmill-filled",
         unit: UNITS.PERCENT,
-        value: getGpuMetric(controller, "fanSpeed"),
+        value: controller.fanSpeed,
       });
     });
   }
