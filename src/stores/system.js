@@ -16,6 +16,8 @@ export const useSystemStore = defineStore("system", () => {
   });
   const info = ref({});
   const metrics = ref({});
+  // Plus haute horloge du CPU lue depuis le lancement (GHz)
+  const cpuPeakClock = ref(0);
   const interval = computed(() => user.settings.nodeFrequency ?? 1000);
 
   // Tuiles déjà vues (id → source) : une tuile masquée reste connue même quand sa source n'est
@@ -89,6 +91,7 @@ export const useSystemStore = defineStore("system", () => {
   }
 
   function storeCallback(apiData) {
+    cpuPeakClock.value = Math.max(cpuPeakClock.value, apiData.cpuCurrentSpeed?.avg ?? 0);
     metrics.value = apiData;
 
     getChartEntries(apiData).forEach(entry => {
@@ -107,6 +110,7 @@ export const useSystemStore = defineStore("system", () => {
     app,
     info,
     metrics,
+    cpuPeakClock,
     init,
     destroy,
     nodeUsed,

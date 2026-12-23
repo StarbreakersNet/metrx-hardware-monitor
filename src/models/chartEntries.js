@@ -1,22 +1,15 @@
-import { isAppleSilicon } from "@/api/app";
 import { gigahertzToHertz, mebibytesToBytes, megahertzToHertz, UNITS } from "@/models/units";
 
 /**
- * Fréquence maximale du matériel (`si.cpu()`), borne du graphique. Sur Apple Silicon,
- * systeminformation la déduit de `hw.tbfrequency` (2,4 GHz pour 24 MHz), bien en dessous de la
- * fréquence mesurée : pas de borne, sinon la courbe sortirait du graphique.
- *
- * Pas de borne non plus quand l'horloge lue (`speed`) dépasse ce maximum : sous Windows, il vaut
- * parfois la fréquence de base. Les deux valeurs sont arrondies différemment par
- * systeminformation : un écart de 0,01 GHz n'est pas un dépassement.
+ * Borne haute de l'horloge du CPU : la plus haute valeur connue, entre la fréquence maximale du
+ * matériel (`si.cpu()`) et la plus haute horloge lue depuis le lancement (`cpuPeakClock`).
+ * systeminformation donne parfois un maximum plus bas que l'horloge réelle : fréquence de base sous
+ * Windows, 2,4 GHz sur Apple Silicon.
  */
-function getCpuMaxClock(cpuInfo, speed) {
-  const speedMax = cpuInfo?.speedMax;
+function getCpuMaxClock(cpuInfo, cpuPeakClock) {
+  const maxClock = Math.max(cpuInfo?.speedMax ?? 0, cpuPeakClock);
 
-  if (!(speedMax > 0) || isAppleSilicon || Math.round((speed - speedMax) * 100) > 1) {
-    return undefined;
-  }
-  return gigahertzToHertz(speedMax);
+  return maxClock > 0 ? gigahertzToHertz(maxClock) : undefined;
 }
 
 /** Nom affiché d'un GPU : « GPU », ou « GPU 0 », « GPU 1 »… quand il y en a plusieurs */
@@ -39,9 +32,10 @@ export function getGpuDescription(index, count) {
  * `source` : fonction systeminformation qui fournit la valeur (sert à ne collecter que ce qui est
  * affiché). `group` : regroupement de la page Sondes (un groupe par GPU).
  *
- * `cpuInfo` : infos statiques du processeur (`si.cpu()`), pour la borne de son horloge.
+ * `cpuInfo` : infos statiques du processeur (`si.cpu()`), et `cpuPeakClock` : plus haute horloge lue
+ * (GHz), pour la borne de son horloge.
  */
-export function getChartEntries(metrics, { cpuInfo } = {}) {
+export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
   const list = [];
 
   function add(entry) {
@@ -70,8 +64,7 @@ export function getChartEntries(metrics, { cpuInfo } = {}) {
   }
   if (metrics.cpuCurrentSpeed) {
     add({
-      // Sans fréquence maximale, échelle automatique et pas de seuils
-      max: getCpuMaxClock(cpuInfo, metrics.cpuCurrentSpeed.avg),
+      max: getCpuMaxClock(cpuInfo, cpuPeakClock),
       min: 0,
       titleKey: "clock",
       description: "CPU",

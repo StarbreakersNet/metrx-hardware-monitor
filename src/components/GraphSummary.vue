@@ -33,7 +33,10 @@ const colNumber = computed(() => {
 function setSummary() {
   // Tuiles masquées depuis la page Sondes exclues ; les non disponibles restent affichées
   let list = getVisibleEntries(
-    getChartEntries(system.metrics, { cpuInfo: system.info.cpu }),
+    getChartEntries(system.metrics, {
+      cpuInfo: system.info.cpu,
+      cpuPeakClock: system.cpuPeakClock,
+    }),
     user.settings.chartsHidden
   ).map(entry => ({
     ...entry,
