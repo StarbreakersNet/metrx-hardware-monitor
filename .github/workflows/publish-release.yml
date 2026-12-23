@@ -3,7 +3,7 @@
 # ou si du code a été ajouté à la branche de release, ils sont d'abord recompilés.
 #
 # Seules les pull requests de release modifient .github/release-version : les autres ne créent aucune
-# exécution de ce workflow.
+# exécution de ce workflow. Si une autre le modifie par erreur, rien n'est publié.
 name: Publish release
 
 on:
@@ -25,9 +25,11 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     outputs:
       version: ${{ steps.release.outputs.version }}
       commit: ${{ steps.release.outputs.commit }}
+      pull_request: ${{ steps.release.outputs.pull_request }}
       run_id: ${{ steps.installers.outputs.run_id }}
     steps:
       - uses: actions/checkout@v7
@@ -47,6 +49,14 @@ jobs:
             exit 0
           fi
 
+          PULL_REQUEST=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=closed&base=$GITHUB_REF_NAME&head=$GITHUB_REPOSITORY_OWNER:release/$VERSION&per_page=100" --jq '
+            [.[] | select(.merged_at and .merge_commit_sha == env.GITHUB_SHA) | .number][0] // empty')
+
+          if [ -z "$PULL_REQUEST" ]; then
+            echo "::error file=.github/release-version::Ce fichier a changé sans passer par la pull request release/$VERSION : rien n'est publié. Annuler ce changement, puis utiliser Prepare release."
+            exit 1
+          fi
+
           COMMIT=$(git rev-parse -q --verify "HEAD^2" || git rev-parse HEAD)
           FIRST=$(git show "$COMMIT:CHANGELOG.md" | grep -m1 -oE '^## \[[0-9][^]]*\]' || true)
 
@@ -55,7 +65,7 @@ jobs:
             exit 1
           fi
 
-          { echo "version=$VERSION"; echo "commit=$COMMIT"; } >> "$GITHUB_OUTPUT"
+          { echo "version=$VERSION"; echo "commit=$COMMIT"; echo "pull_request=$PULL_REQUEST"; } >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -191,10 +201,9 @@ jobs:
       # section de la version, alors que son code n'en fait pas partie
       - name: Report misplaced notes
         run: |
-          NUMBER=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].number // empty')
-
-          if [ -n "$NUMBER" ] && ! git diff --quiet HEAD "$GITHUB_SHA" -- CHANGELOG.md; then
-            gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" --silent -f body="The changelog of \`$GITHUB_REF_NAME\` changed during this release. Check that the new entries are under \`[Unreleased]\` and not under \`[$VERSION]\`: their code is not part of this version."
+          if ! git diff --quiet HEAD "$GITHUB_SHA" -- CHANGELOG.md; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PULL_REQUEST/comments" --silent -f body="The changelog of \`$GITHUB_REF_NAME\` changed during this release. Check that the new entries are under \`[Unreleased]\` and not under \`[$VERSION]\`: their code is not part of this version."
           fi
         env:
           GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ needs.check_release.outputs.pull_request }}

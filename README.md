@@ -183,7 +183,7 @@ tag, commit the fix with its `CHANGELOG.md` entry, run "Prepare release" on that
 merge it into `main` with a pull request. If `.github/release-version` conflicts, keep the version of
 `main`.
 
-These two workflows are the only way to publish: pushing a tag by hand does not build or release anything.
+These two workflows are the only way to publish: pushing a tag by hand does not build or release anything. "Publish release" also refuses a change of `.github/release-version` that does not come from a merged `release/<version>` pull request.
 
 Versions containing `-beta` or `-alpha` are published as pre-releases and delivered to the matching
 update channel.
