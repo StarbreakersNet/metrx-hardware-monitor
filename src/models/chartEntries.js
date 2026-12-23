@@ -5,9 +5,18 @@ import { gigahertzToHertz, mebibytesToBytes, megahertzToHertz, UNITS } from "@/m
  * Fréquence maximale du matériel (`si.cpu()`), borne du graphique. Sur Apple Silicon,
  * systeminformation la déduit de `hw.tbfrequency` (2,4 GHz pour 24 MHz), bien en dessous de la
  * fréquence mesurée : pas de borne, sinon la courbe sortirait du graphique.
+ *
+ * Pas de borne non plus quand l'horloge lue (`speed`) dépasse ce maximum : sous Windows, il vaut
+ * parfois la fréquence de base. Les deux valeurs sont arrondies différemment par
+ * systeminformation : un écart de 0,01 GHz n'est pas un dépassement.
  */
-function getCpuMaxClock(cpuInfo) {
-  return cpuInfo?.speedMax > 0 && !isAppleSilicon ? gigahertzToHertz(cpuInfo.speedMax) : undefined;
+function getCpuMaxClock(cpuInfo, speed) {
+  const speedMax = cpuInfo?.speedMax;
+
+  if (!(speedMax > 0) || isAppleSilicon || Math.round((speed - speedMax) * 100) > 1) {
+    return undefined;
+  }
+  return gigahertzToHertz(speedMax);
 }
 
 /** Nom affiché d'un GPU : « GPU », ou « GPU 0 », « GPU 1 »… quand il y en a plusieurs */
@@ -62,7 +71,7 @@ export function getChartEntries(metrics, { cpuInfo } = {}) {
   if (metrics.cpuCurrentSpeed) {
     add({
       // Sans fréquence maximale, échelle automatique et pas de seuils
-      max: getCpuMaxClock(cpuInfo),
+      max: getCpuMaxClock(cpuInfo, metrics.cpuCurrentSpeed.avg),
       min: 0,
       titleKey: "clock",
       description: "CPU",

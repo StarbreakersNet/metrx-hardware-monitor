@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - On Windows, the RAM tile and the memory values of the Data page stayed frozen at their value when Metrx started: they now follow the memory in use, like the Task Manager (#110)
 - On Windows, the CPU socket was shown as "FP6" for any processor, because of a systeminformation bug (#108)
 - NVIDIA graphics cards: a value the card does not report (for example the fan speed on many laptops) is shown as not available instead of 0
+- CPU clock chart: when the clock goes above the maximum frequency reported for the processor, the chart scales automatically, without thresholds, instead of cutting the curve (#109)
+- The graduations of a chart axis all use the same multiple: 500 MHz is now "0.5" below "1" for 1 GHz, instead of "500" (#109)
+- The threshold lines of a chart now follow its scale, for example after merging charts
 
 ## [2.1.0-beta.3] - 2026-11-14
 

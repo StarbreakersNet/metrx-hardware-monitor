@@ -1,5 +1,5 @@
 <script setup>
-import { BYTES_BASE, formatValue, withOpacity } from "@/appUtils";
+import { BYTES_BASE, formatValue, getCommonScale, withOpacity } from "@/appUtils";
 import { UNITS } from "@/models/units";
 import { continuousRefresh, registerTooltipCustoms } from "@/components/Charts/ChartJsCustoms";
 import ChartLineLastValue from "@/components/Charts/ChartLineLastValue.vue";
@@ -191,12 +191,12 @@ const lineChartOptions = ref({
       max: props.max,
       ticks: {
         stepSize: getBinaryStepSize(props.unit, props.max),
-        callback(value) {
-          return formatValue({
-            unit: props.unit,
-            value,
-            precision: labelPrecision.value,
-          });
+        // Même multiple pour toutes les graduations, celui de la plus haute : 500 MHz s'écrit
+        // « 0.5 » sous 1 GHz, et non « 500 »
+        callback(value, index, ticks) {
+          const { divisor } = getCommonScale(ticks.at(-1).value, props.unit);
+
+          return parseFloat((value / divisor).toFixed(labelPrecision.value));
         },
       },
       grid: {

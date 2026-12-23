@@ -133,6 +133,7 @@ watch(
     () => chartConfig.value?.showThresholds,
     () => chartConfig.value?.warningThreshold,
     () => chartConfig.value?.dangerThreshold,
+    () => props.max,
   ],
   () => {
     updateThresholdsOptions();
