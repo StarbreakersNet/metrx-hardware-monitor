@@ -17,8 +17,7 @@
     "sidecar:dev": "bun src-sidecar/index.js",
     "vite:dev": "vite",
     "vite:build": "vite build",
-    "tauri": "tauri",
-    "release": "release-it"
+    "tauri": "tauri"
   },
   "dependencies": {
     "@tabler/icons-vue": "^3.50.0",

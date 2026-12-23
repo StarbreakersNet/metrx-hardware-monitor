@@ -166,8 +166,12 @@ To publish a version, from the browser:
    the same installers.
 
 Code merged into `main` after the workflow started is not part of the version: run the workflow again
-to include it, which updates the pull request. Do the same if `CHANGELOG.md` conflicts. Only one version can be in progress per branch: merge or close its pull request before preparing another number. If code was added to the release branch itself, the
-installers no longer match it and are built again from the tag, by `.github/workflows/deploy.yml`.
+to include it, which updates the pull request. Do the same if `CHANGELOG.md` conflicts. Only one
+version can be in progress per branch: merge or close its pull request before preparing another
+number.
+
+If the installers have expired when the pull request is merged (90 days by default), or if code was
+added to the release branch itself, the workflow tests and builds that branch again before publishing.
 
 The "Simulation" option only shows the number and the notes. To let the workflow open the pull request
 itself, enable "Allow GitHub Actions to create and approve pull requests" (Settings > Actions >
@@ -178,11 +182,7 @@ To fix a release while `main` already holds unreleased work, create a `hotfix/2.
 tag, commit the fix with its `CHANGELOG.md` entry, run the "Release" workflow on that branch, then
 merge it into `main` with a pull request.
 
-`yarn release 2.1.1` still prepares, tags and pushes a version from a terminal, but only on a
-`hotfix/*` branch: the rules of `main` refuse direct pushes.
-
-A tag pushed this way runs `.github/workflows/deploy.yml`: the same tests and builds, followed by the
-release. Nothing is built if the tests fail or if the `CHANGELOG.md` section is missing.
+This workflow is the only way to publish: pushing a tag by hand does not build or release anything.
 
 Versions containing `-beta` or `-alpha` are published as pre-releases and delivered to the matching
 update channel.

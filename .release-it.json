@@ -3,9 +3,8 @@
   "git": {
     "commitMessage": "docs(changelog): Prepare the ${version} release notes",
     "tagName": "${version}",
-    "tagAnnotation": "Metrx ${version}",
-    "requireBranch": ["main", "hotfix/*"],
-    "pushArgs": ["--follow-tags", "--atomic"]
+    "tag": false,
+    "push": false
   },
   "npm": false,
   "github": {

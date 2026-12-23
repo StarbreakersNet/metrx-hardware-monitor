@@ -2,7 +2,7 @@
 # qu'il répond (Linux). Tourne :
 # - sur les pull requests vers main prêtes à être relues (pas en brouillon) et qui
 #   touchent autre chose que la documentation
-# - à chaque release : deploy.yml appelle ce workflow (workflow_call) avant les builds par OS,
+# - à chaque release : release.yml appelle ce workflow (workflow_call) avant les builds par OS,
 #   qui ne démarrent que s'il réussit
 #
 # Les builds par OS (installeurs) ne tournent qu'à la release. Pour tester les installeurs d'une
@@ -21,8 +21,12 @@ on:
       - "LICENSE"
       - ".github/ISSUE_TEMPLATE/**"
       - ".vscode/**"
-  # Appelé par deploy.yml avant les builds de la release
+  # Appelé par release.yml avant les builds de la release
   workflow_call:
+    inputs:
+      ref:
+        description: Commit à tester (par défaut, celui qui a lancé le workflow)
+        type: string
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -38,6 +42,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Install Linux dependencies
         run: |
