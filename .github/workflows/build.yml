@@ -52,7 +52,7 @@ jobs:
 
       - name: Write the version and its notes
         if: inputs.has_release_plan
-        uses: StarbreakersNet/release-workflows/apply@v1.0.3
+        uses: StarbreakersNet/release-workflows/apply@v1.1.0
 
       - name: Install Linux dependencies
         if: matrix.platform == 'Linux'
@@ -209,7 +209,7 @@ jobs:
 
       - name: Write the version and its notes
         if: inputs.has_release_plan
-        uses: StarbreakersNet/release-workflows/apply@v1.0.3
+        uses: StarbreakersNet/release-workflows/apply@v1.1.0
 
       - uses: actions/setup-node@v7
         with:

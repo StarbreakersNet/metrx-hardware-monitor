@@ -42,7 +42,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - uses: StarbreakersNet/release-workflows/check-changelog@v1.0.3
+      - uses: StarbreakersNet/release-workflows/check-changelog@v1.1.0
 
   lint:
     name: Lint & tests
