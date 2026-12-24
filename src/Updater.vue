@@ -315,23 +315,23 @@ async function installUpdate() {
   }
 }
 
-// Les versions Live / Preview / Nightly viennent exclusivement des tags de release (voir
+// Les versions Stable / Beta / Alpha viennent exclusivement des tags de release (voir
 // .github/workflows/release.yml) : tout le reste (ex : 0.0.0-dev) est une version de dev.
 const buildType = computed(() => {
   if (system.app.version) {
     const types = {
       stable: {
-        label: "Live",
+        label: "Stable",
         icon: "boltFilled",
         pattern: /^\d+\.\d+\.\d+$/,
       },
       beta: {
-        label: "Preview",
+        label: "Beta",
         icon: "flaskFilled",
         pattern: /^\d+\.\d+\.\d+-beta(\.\d+)?$/,
       },
       alpha: {
-        label: "Nightly",
+        label: "Alpha",
         icon: "radioactiveFilled",
         pattern: /^\d+\.\d+\.\d+-alpha(\.\d+)?$/,
       },

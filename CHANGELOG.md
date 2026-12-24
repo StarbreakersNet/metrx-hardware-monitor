@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The update channels are now called Stable, Beta and Alpha, instead of Live, Preview and Nightly. The channel already chosen does not change
+
 ## [2.1.0-beta.4] - 2026-12-23
 
 ### Added

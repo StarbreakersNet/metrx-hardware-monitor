@@ -7,6 +7,10 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changements
+
+- Les canaux de mise à jour s'appellent maintenant Stable, Beta et Alpha, au lieu de Live, Preview et Nightly. Le canal déjà choisi ne change pas
+
 ## [2.1.0-beta.4] - 2026-12-23
 
 ### Nouveautés
