@@ -7,22 +7,30 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-24
+
 ### Changements
 
 - Les canaux de mise à jour s'appellent maintenant Stable, Beta et Alpha, au lieu de Live, Preview et Nightly. Le canal déjà choisi ne change pas
-
-## [2.1.0-beta.4] - 2026-12-23
-
-### Nouveautés
-
-- Sous Linux, la carte Mémoire de la page Données affiche l'activité du swap, en pages lues et écrites dans le swap par seconde
-
-### Changements
-
 - systeminformation passe de la 6.0.0-beta.21 à la 6.2.1, la version 6 stable
 - Sur Mac avec Apple Silicon, l'horloge du processeur est maintenant la fréquence mesurée, et non plus la fréquence nominale
 - Sur Mac avec Apple Silicon, la température du processeur est maintenant la moyenne de ses capteurs, et non plus celle du plus chaud, qui reste disponible comme maximum sur la page Données. La température du chipset n'est plus remontée
 - Sous Windows, la page Données indique maintenant les cœurs performance et efficacité du processeur
+- Le minimum, le maximum et la moyenne au-dessus des graphiques ne répètent plus l'unité déjà affichée avec la valeur actuelle, pour gagner de la place. L'unité reste quand le multiple est différent (GHz et MHz, Go et Mo) (#103)
+- Les cartes des pages Données et Sondes sont réparties en colonnes équilibrées, sans espace vide sous les plus courtes
+- Paramètres : un onglet par section, avec les réglages sur une seule colonne (#100)
+
+### Nouveautés
+
+- Sous Linux, la carte Mémoire de la page Données affiche l'activité du swap, en pages lues et écrites dans le swap par seconde
+- Quand la mise à jour automatique est activée, Metrx cherche une nouvelle version toutes les 6 heures tant qu'il reste ouvert (par exemple caché dans la barre des menus), et tout de suite quand le réglage est activé (#80)
+- Nouveau réglage « Fréquence des courbes » : les courbes peuvent avancer moins vite que les données, qui continuent de rafraîchir les valeurs sous les graphiques à la « Fréquence de rafraîchissement ». La plus lente des deux s'applique aux courbes (#72)
+- Les graphiques RAM et VRAM du GPU peuvent maintenant être fusionnés : la VRAM s'affiche en octets, comme la RAM (#78)
+- Les graphiques d'horloge du processeur et du GPU peuvent maintenant être fusionnés : les deux s'affichent en hertz (MHz, GHz)
+- Page « Données » repensée : elle montre toutes les valeurs que remonte systeminformation, dans trois vues. Synthèse donne l'essentiel de chaque composant, Tableau réunit toutes les valeurs avec leur unité, et Détaillée affiche une carte par source de systeminformation, avec des graphiques par cœur. Recherche, filtres par composant, clés de la bibliothèque affichées ou masquées, et copie en JSON
+- Page « Sondes » repensée : choix des tuiles affichées sur l'accueil, avec la valeur actuelle de chacune, des compteurs, et les boutons « Masquer les non disponibles » et « Tout afficher »
+- Les métriques ne sont collectées que pour les tuiles affichées sur l'accueil, et toutes tant que la page Données ou Sondes est ouverte
+- Page Sondes : un interrupteur sur chaque groupe affiche ou masque toutes ses tuiles à la fois, par exemple pour un GPU virtuel qui ne remonte rien (#37, #83)
 
 ### Corrections
 
@@ -32,42 +40,7 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 - Graphique de l'horloge du processeur : quand l'horloge dépasse la fréquence maximale annoncée, ou quand aucune n'est annoncée, la plus haute fréquence lue depuis le lancement de Metrx devient le maximum du graphique et de ses seuils, au lieu de couper la courbe (#109)
 - Les graduations d'un axe utilisent toutes le même multiple : 500 MHz s'affiche « 0,5 » sous le « 1 » de 1 GHz, au lieu de « 500 » (#109)
 - Les lignes de seuil d'un graphique suivent maintenant son échelle, par exemple après une fusion de graphiques
-
-## [2.1.0-beta.3] - 2026-11-14
-
-### Corrections
-
 - Sur la page Données, « Masquer les clés » masque aussi les noms des fonctions de systeminformation sous le titre des cartes (vues Synthèse et Détaillée) et sur les lignes de source de la vue Tableau (#105)
-
-## [2.1.0-beta.2] - 2026-11-13
-
-### Nouveautés
-
-- Quand la mise à jour automatique est activée, Metrx cherche une nouvelle version toutes les 6 heures tant qu'il reste ouvert (par exemple caché dans la barre des menus), et tout de suite quand le réglage est activé (#80)
-- Nouveau réglage « Fréquence des courbes » : les courbes peuvent avancer moins vite que les données, qui continuent de rafraîchir les valeurs sous les graphiques à la « Fréquence de rafraîchissement ». La plus lente des deux s'applique aux courbes (#72)
-
-### Changements
-
-- Le minimum, le maximum et la moyenne au-dessus des graphiques ne répètent plus l'unité déjà affichée avec la valeur actuelle, pour gagner de la place. L'unité reste quand le multiple est différent (GHz et MHz, Go et Mo) (#103)
-
-## [2.1.0-beta.1] - 2026-11-12
-
-### Nouveautés
-
-- Les graphiques RAM et VRAM du GPU peuvent maintenant être fusionnés : la VRAM s'affiche en octets, comme la RAM (#78)
-- Les graphiques d'horloge du processeur et du GPU peuvent maintenant être fusionnés : les deux s'affichent en hertz (MHz, GHz)
-- Page « Données » repensée : elle montre toutes les valeurs que remonte systeminformation, dans trois vues. Synthèse donne l'essentiel de chaque composant, Tableau réunit toutes les valeurs avec leur unité, et Détaillée affiche une carte par source de systeminformation, avec des graphiques par cœur. Recherche, filtres par composant, clés de la bibliothèque affichées ou masquées, et copie en JSON
-- Page « Sondes » repensée : choix des tuiles affichées sur l'accueil, avec la valeur actuelle de chacune, des compteurs, et les boutons « Masquer les non disponibles » et « Tout afficher »
-- Les métriques ne sont collectées que pour les tuiles affichées sur l'accueil, et toutes tant que la page Données ou Sondes est ouverte
-- Page Sondes : un interrupteur sur chaque groupe affiche ou masque toutes ses tuiles à la fois, par exemple pour un GPU virtuel qui ne remonte rien (#37, #83)
-
-### Changements
-
-- Les cartes des pages Données et Sondes sont réparties en colonnes équilibrées, sans espace vide sous les plus courtes
-- Paramètres : un onglet par section, avec les réglages sur une seule colonne (#100)
-
-### Corrections
-
 - L'échelle verticale d'un graphique fusionné couvre maintenant toutes ses séries (par exemple 32 Go de RAM avec 8 Go de VRAM)
 - Les statistiques affichaient l'horloge du processeur en MHz au lieu de GHz
 - L'infobulle des graphiques ignorait la précision des valeurs (52,3 °C dans l'infobulle, 52 °C sous le graphique)
