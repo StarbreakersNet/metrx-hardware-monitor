@@ -11,3 +11,9 @@ updates:
         patterns: ["StarbreakersNet/release-workflows*"]
     commit-message:
       prefix: ci
+  - package-ecosystem: rust-toolchain
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci

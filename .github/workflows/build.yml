@@ -67,10 +67,9 @@ jobs:
       - name: Enable Corepack
         run: corepack enable
 
+      # Version et composants : rust-toolchain.toml
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
+        run: rustup toolchain install --no-self-update
 
       - name: Cache Rust build
         uses: swatinem/rust-cache@v2
