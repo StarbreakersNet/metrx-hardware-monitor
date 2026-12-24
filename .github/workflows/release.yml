@@ -7,16 +7,17 @@ on:
   workflow_dispatch:
     inputs:
       channel:
+        description: Channel
         type: choice
         options: [beta, stable, alpha]
         default: beta
       type:
-        description: Type of the changes since the latest stable
+        description: Version bump
         type: choice
         options: [patch, minor, major]
         default: patch
       dry_run:
-        description: Shows the number, the notes and what was merged, publishes nothing
+        description: Dry run (publishes nothing)
         type: boolean
         default: false
 
