@@ -1,0 +1,11 @@
+{
+  "files": [
+    "Metrx-Windows.exe",
+    "Metrx-macOS.dmg",
+    "Metrx-macOS.app.tar.gz",
+    "Metrx-Linux.AppImage",
+    "Metrx-Linux.deb",
+    "latest.json"
+  ],
+  "versionFiles": ["src-tauri/Cargo.toml", "src-tauri/Cargo.lock"]
+}

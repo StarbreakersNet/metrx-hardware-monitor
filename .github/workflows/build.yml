@@ -1,16 +1,30 @@
-# Installeurs signés d'une version, pour les trois OS, déposés en artefacts « artefacts-<OS> ».
-# Appelé par prepare-release.yml, et par publish-release.yml s'il faut les recompiler.
-name: Build installers
+# Installeurs des trois OS, sous un nom fixe (sans numéro de version) :
+# - release : appelé par release.yml, et par main.yml s'il faut les recompiler à la fusion.
+#   Installeurs signés et latest.json, déposés en artefacts « Metrx-<OS> » et « Metrx-manifest »
+# - essai d'une branche : onglet Actions > build > Run workflow. Rien n'est signé ni publié, les
+#   installeurs se téléchargent sur la page du run (7 jours, un fichier par installeur)
+#
+# Pas de « concurrency » ici : un essai lancé à la main pourrait annuler le build d'une release.
+name: build
 
 on:
+  workflow_dispatch:
   workflow_call:
     inputs:
-      version:
-        required: true
-        type: string
       ref:
-        description: Commit à compiler (par défaut, celui qui a lancé le workflow)
+        description: Commit à compiler, qui porte déjà son numéro (par défaut, celui qui a lancé le workflow)
         type: string
+        default: ""
+      has_release_plan:
+        description: Le run a un numéro et des notes à écrire dans le projet avant de compiler
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  IS_RELEASE: ${{ inputs.has_release_plan || inputs.ref != '' }}
 
 jobs:
   build:
@@ -20,25 +34,28 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: windows
+          - platform: Windows
             os: windows-latest
             target: x86_64-pc-windows-msvc
-          - platform: macos
+          - platform: macOS
             os: macos-latest
             target: aarch64-apple-darwin
           # Ubuntu 22.04 : la plus ancienne base supportée, pour que l'AppImage et le .deb
           # fonctionnent aussi sur les distributions moins récentes (glibc)
-          - platform: linux
+          - platform: Linux
             os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
-          fetch-depth: 0
+
+      - name: Write the version and its notes
+        if: inputs.has_release_plan
+        uses: StarbreakersNet/release-workflows/apply@v1.0.2
 
       - name: Install Linux dependencies
-        if: matrix.platform == 'linux'
+        if: matrix.platform == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file
@@ -61,9 +78,6 @@ jobs:
           workspaces: src-tauri -> target
           key: ${{ matrix.target }}
 
-      - name: Update package.json version
-        run: yarn version ${{ inputs.version }}
-
       - name: Install dependency
         run: yarn install --immutable
 
@@ -71,7 +85,7 @@ jobs:
       # Une étape par cas, qui ne reçoit que les secrets dont elle a besoin : Tauri considère une
       # variable vide comme définie (il tenterait par exemple de notariser avec un Team ID vide).
       - name: Build & package with Tauri
-        if: matrix.platform != 'macos'
+        if: env.IS_RELEASE == 'true' && matrix.platform != 'macOS'
         run: yarn tauri build --target ${{ matrix.target }} --config src-tauri/tauri.release.conf.json
         env:
           # Signature des mises à jour
@@ -84,7 +98,7 @@ jobs:
       # non notarisée, créer la variable de dépôt MACOS_NOTARIZE=false
       # (Settings > Secrets and variables > Actions > Variables).
       - name: Build, sign & notarize with Tauri
-        if: matrix.platform == 'macos' && vars.MACOS_NOTARIZE != 'false'
+        if: env.IS_RELEASE == 'true' && matrix.platform == 'macOS' && vars.MACOS_NOTARIZE != 'false'
         run: yarn tauri build --target ${{ matrix.target }} --config src-tauri/tauri.release.conf.json
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -96,7 +110,7 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
 
       - name: Build & sign with Tauri (not notarized)
-        if: matrix.platform == 'macos' && vars.MACOS_NOTARIZE == 'false'
+        if: env.IS_RELEASE == 'true' && matrix.platform == 'macOS' && vars.MACOS_NOTARIZE == 'false'
         run: yarn tauri build --target ${{ matrix.target }} --config src-tauri/tauri.release.conf.json
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -104,40 +118,120 @@ jobs:
           APPLE_CERTIFICATE: ${{ secrets.CSC_LINK }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
 
+      # Numéro 0.0.0-dev : l'app s'affiche comme une version de développement, pas comme la dernière
+      # stable. macOS : signature « ad hoc » (-) pour qu'elle puisse se lancer sur Apple Silicon
+      - name: Build a test version
+        if: env.IS_RELEASE != 'true'
+        shell: bash
+        run: |
+          CONFIG='{"version":"0.0.0-dev"}'
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            CONFIG='{"version":"0.0.0-dev","bundle":{"macOS":{"signingIdentity":"-"}}}'
+          fi
+          yarn tauri build --target ${{ matrix.target }} --config "$CONFIG"
+
       # Lance le sidecar compilé pour cet OS : la release n'est pas publiée s'il ne répond pas
       - name: Check sidecar
         shell: bash
         timeout-minutes: 3
-        run: node .github/scripts/check-sidecar.js src-tauri/binaries/metrx-metrics-${{ matrix.target }}${{ matrix.platform == 'windows' && '.exe' || '' }}
+        run: node .github/scripts/check-sidecar.js src-tauri/binaries/metrx-metrics-${{ matrix.target }}${{ matrix.platform == 'Windows' && '.exe' || '' }}
 
-      - name: Collect artefacts
+      # Les noms sont les mêmes d'une version à l'autre : l'app installée ne les connaît pas, elle
+      # suit les adresses de latest.json
+      - name: Collect installers
         shell: bash
         run: |
           BUNDLE=src-tauri/target/${{ matrix.target }}/release/bundle
-          VERSION=${{ inputs.version }}
-          mkdir -p artefacts
+          mkdir dist-installers
 
-          case "${{ matrix.platform }}" in
-            windows)
-              cp "$BUNDLE"/nsis/*-setup.exe "$BUNDLE"/nsis/*-setup.exe.sig artefacts/
+          collect() {
+            cp "$BUNDLE"/$1 "dist-installers/$2"
+            # Signature des mises à jour, absente du .dmg et des versions d'essai
+            if [ "$IS_RELEASE" = true ] && [ "$2" != Metrx-macOS.dmg ]; then
+              cp "$BUNDLE"/$1.sig "dist-installers/$2.sig"
+            fi
+          }
+
+          case "$RUNNER_OS" in
+            Windows)
+              collect 'nsis/*-setup.exe' Metrx-Windows.exe
               ;;
-            macos)
-              cp "$BUNDLE"/dmg/*.dmg artefacts/
-              # L'archive de mise à jour n'a ni version ni architecture dans son nom par défaut
-              cp "$BUNDLE"/macos/*.app.tar.gz "artefacts/Metrx_${VERSION}_aarch64.app.tar.gz"
-              cp "$BUNDLE"/macos/*.app.tar.gz.sig "artefacts/Metrx_${VERSION}_aarch64.app.tar.gz.sig"
+            macOS)
+              collect 'dmg/*.dmg' Metrx-macOS.dmg
+              if [ "$IS_RELEASE" = true ]; then
+                collect 'macos/*.app.tar.gz' Metrx-macOS.app.tar.gz
+              fi
               ;;
-            linux)
-              cp "$BUNDLE"/appimage/*.AppImage "$BUNDLE"/appimage/*.AppImage.sig artefacts/
-              cp "$BUNDLE"/deb/*.deb "$BUNDLE"/deb/*.deb.sig artefacts/
+            Linux)
+              collect 'appimage/*.AppImage' Metrx-Linux.AppImage
+              collect 'deb/*.deb' Metrx-Linux.deb
               ;;
           esac
 
-          ls -la artefacts
+          ls -la dist-installers
 
-      - name: Upload artefacts
+      - name: Upload installers
+        if: env.IS_RELEASE == 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: artefacts-${{ matrix.platform }}
-          path: artefacts/*
+          name: Metrx-${{ matrix.platform }}
+          path: dist-installers/*
+          if-no-files-found: error
           overwrite: true # Si le build est relancé
+
+      # Version d'essai : un artefact par installeur, sans archive zip, à télécharger directement
+      - name: Upload test installer
+        if: env.IS_RELEASE != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist-installers/Metrx-${{ matrix.platform }}.${{ matrix.platform == 'Windows' && 'exe' || matrix.platform == 'macOS' && 'dmg' || 'deb' }}
+          archive: false
+          retention-days: 7
+
+      - name: Upload test AppImage
+        if: env.IS_RELEASE != 'true' && matrix.platform == 'Linux'
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist-installers/Metrx-Linux.AppImage
+          archive: false
+          retention-days: 7
+
+  # latest.json, lu par l'updater de l'application (voir src-tauri/src/updater.rs)
+  manifest:
+    name: Update manifest
+    needs: build
+    if: inputs.has_release_plan || inputs.ref != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Write the version and its notes
+        if: inputs.has_release_plan
+        uses: StarbreakersNet/release-workflows/apply@v1.0.2
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Download installers
+        uses: actions/download-artifact@v8
+        with:
+          pattern: Metrx-*
+          path: dist-installers
+          merge-multiple: true
+
+      - name: Generate latest.json
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' src-tauri/Cargo.toml | head -n 1)
+          node .github/scripts/updater-manifest.js dist-installers "$VERSION" latest.json
+
+      - name: Upload latest.json
+        uses: actions/upload-artifact@v7
+        with:
+          name: Metrx-manifest
+          path: latest.json
+          if-no-files-found: error
+          overwrite: true

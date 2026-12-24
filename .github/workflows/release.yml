@@ -1,0 +1,71 @@
+# Publie une version : onglet Actions > release > Run workflow. Le numéro, les notes, la PR de version
+# et la publication viennent de https://github.com/StarbreakersNet/release-workflows (voir son README).
+# Ce fichier doit garder ce nom : une fusion ne publie que des fichiers compilés par lui.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Channel
+        type: choice
+        options: [beta, stable, alpha]
+        default: beta
+      type:
+        description: Version bump
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      dry_run:
+        description: Dry run (publishes nothing)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  plan:
+    uses: StarbreakersNet/release-workflows/.github/workflows/plan.yml@v1.0.2
+    with:
+      channel: ${{ inputs.channel }}
+      type: ${{ inputs.type }}
+      dry_run: ${{ inputs.dry_run }}
+
+  checks:
+    needs: plan
+    if: needs.plan.outputs.action != ''
+    uses: ./.github/workflows/checks.yml
+
+  build:
+    needs: checks
+    uses: ./.github/workflows/build.yml
+    with:
+      has_release_plan: true
+    secrets: inherit
+
+  publish:
+    needs: [plan, build]
+    if: needs.plan.outputs.action == 'publish'
+    uses: StarbreakersNet/release-workflows/.github/workflows/publish.yml@v1.0.2
+    with:
+      version: ${{ needs.plan.outputs.version }}
+      commit: ${{ github.sha }}
+    permissions:
+      actions: read
+      contents: write
+
+  version-pr:
+    needs: [plan, build]
+    if: needs.plan.outputs.action == 'prepare'
+    uses: StarbreakersNet/release-workflows/.github/workflows/version-pr.yml@v1.0.2
+    with:
+      version: ${{ needs.plan.outputs.version }}
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      statuses: write

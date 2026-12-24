@@ -1,41 +1,49 @@
 # Lint, format, Clippy et tests Rust, build du front et du sidecar, qui est lancé pour vérifier
 # qu'il répond (Linux). Tourne :
-# - sur les pull requests vers main ou hotfix/* prêtes à être relues (pas en brouillon) et qui
-#   touchent autre chose que la documentation
-# - à chaque release : prepare-release.yml appelle ce workflow (workflow_call) avant les builds
-#   par OS, qui ne démarrent que s'il réussit
+# - sur les pull requests vers main prêtes à être relues (pas en brouillon) et qui touchent autre
+#   chose que la documentation
+# - à chaque push sur main (main.yml), et à chaque release (release.yml) avant les builds par OS,
+#   qui ne démarrent que s'il réussit
+#
+# Les deux changelogs, anglais et français, doivent aussi avoir les mêmes lignes.
 #
 # Les builds par OS (installeurs) ne tournent qu'à la release. Pour tester les installeurs d'une
-# branche : installers.yml (onglet Actions > Test installers > Run workflow).
-name: CI
+# branche : build.yml (onglet Actions > build > Run workflow).
+name: checks
 
 on:
   pull_request:
     branches:
       - main
-      - hotfix/**
     # ready_for_review : passage d'une PR brouillon à « Ready for review »
     types: [opened, reopened, synchronize, ready_for_review]
     # Une PR qui ne modifie que ces fichiers ne relance pas la CI
     paths-ignore:
-      - "**.md"
+      - "README.md"
       - "LICENSE"
       - ".github/ISSUE_TEMPLATE/**"
-      # Pull requests de release : le code a déjà été testé par prepare-release.yml
-      - ".github/release-version"
       - ".vscode/**"
-  # Appelé avant les builds de la release
   workflow_call:
-    inputs:
-      ref:
-        description: Commit à tester (par défaut, celui qui a lancé le workflow)
-        type: string
 
+# Un nouveau push remplace la vérification en cours. « github.workflow » est le nom du workflow qui
+# appelle celui-ci : sans lui, une pull request fusionnée pendant une release annulerait la release
 concurrency:
-  group: ci-${{ github.ref }}
+  group: checks-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
+  changelog:
+    name: Changelog
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: StarbreakersNet/release-workflows/check-changelog@v1.0.2
+
   lint:
     name: Lint & tests
     # Pas de CI sur les PR en brouillon (elle se lance au passage en « Ready for review »)
@@ -45,8 +53,6 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.ref }}
 
       - name: Install Linux dependencies
         run: |

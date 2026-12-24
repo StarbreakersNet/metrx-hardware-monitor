@@ -2,7 +2,7 @@
 
 [![Live](https://img.shields.io/github/v/release/StarbreakersNet/metrx-hardware-monitor?label=live)](https://github.com/StarbreakersNet/metrx-hardware-monitor/releases/latest)
 [![Preview](https://img.shields.io/github/v/release/StarbreakersNet/metrx-hardware-monitor?include_prereleases&sort=semver&filter=!*-alpha*&label=preview)](https://github.com/StarbreakersNet/metrx-hardware-monitor/releases)
-[![Release](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/prepare-release.yml/badge.svg?event=workflow_dispatch)](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/prepare-release.yml)
+[![Release](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/release.yml/badge.svg?event=workflow_dispatch)](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/release.yml)
 [![License](https://img.shields.io/github/license/StarbreakersNet/metrx-hardware-monitor)](LICENSE)
 
 A [Tauri](https://tauri.app) application with Vue that allows users to monitor their hardware status in real-time. This application provides a user-friendly interface to display various hardware metrics, making it easier for users to keep an eye on their system's health and performance.
@@ -11,11 +11,13 @@ A [Tauri](https://tauri.app) application with Vue that allows users to monitor t
 
 Download the installer for your system from the [latest release](https://github.com/StarbreakersNet/metrx-hardware-monitor/releases/latest):
 
-| System                            | File                                                                              |
-| --------------------------------- | --------------------------------------------------------------------------------- |
-| Windows 10 / 11 (x64)             | `Metrx_<version>_x64-setup.exe`                                                   |
-| macOS 13 or later (Apple Silicon) | `Metrx_<version>_aarch64.dmg`                                                     |
-| Linux (x64)                       | `Metrx_<version>_amd64.deb` (Debian, Ubuntu…) or `Metrx_<version>_amd64.AppImage` |
+| System                            | File                                                          |
+| --------------------------------- | ------------------------------------------------------------- |
+| Windows 10 / 11 (x64)             | `Metrx-Windows.exe`                                           |
+| macOS 13 or later (Apple Silicon) | `Metrx-macOS.dmg`                                             |
+| Linux (x64)                       | `Metrx-Linux.deb` (Debian, Ubuntu…) or `Metrx-Linux.AppImage` |
+
+Older versions have their number in the file names, for example `Metrx_2.0.0_x64-setup.exe`.
 
 Metrx then updates itself. To get pre-releases, choose the **Preview** (beta) or **Nightly** (alpha)
 update channel in Settings > Updates.
@@ -128,68 +130,38 @@ yarn format
 
 ## Releases
 
-Versions follow [Semantic Versioning](https://semver.org/): successive pre-releases of a version are
-numbered `2.1.0-alpha.1`, `2.1.0-beta.1`, `2.1.0-beta.2`… before `2.1.0`.
+Versions are published with the workflows shared by the StarbreakersNet apps,
+[release-workflows](https://github.com/StarbreakersNet/release-workflows): its README describes the
+whole process and what to do when something goes wrong.
 
 `main` is the only long-lived branch: changes go through a branch (`feat/…`, `fix/…`) and a pull
-request to `main`, and every version, pre-release or release, is a tag on `main`.
+request to `main`. Nobody writes a version number: it is computed from the tags, and `Cargo.toml` is
+the only place that holds it.
 
-User-facing changes are listed under `## [Unreleased]` in `CHANGELOG.md` as they are merged. Tooling,
-CI or dev dependency changes are not listed and do not need a release.
+User-facing changes are listed under `## [Unreleased]` in the pull request that makes them, in English
+in `CHANGELOG.md` and in French in `CHANGELOG.fr.md`, with the same sections and the same lines. This
+section describes the difference with the latest stable version: a pull request that changes something
+only published in beta edits its line. Tooling, CI or dev dependency changes are not listed.
 
-To publish a version, from the browser:
+To publish a version, run the "release" workflow (Actions > release > Run workflow):
 
-1. Run the "Prepare release" workflow on `main` (Actions > Prepare release > Run workflow) and pick the channel
-   (`alpha`, `beta` or `stable`). The number is computed from the last tag of the branch, unless one
-   is typed in. After a stable version, the scope decides which version comes next:
+| Channel  | Run it on                                                      | Published                               | Update channel |
+| -------- | -------------------------------------------------------------- | --------------------------------------- | -------------- |
+| `beta`   | `main`                                                         | At once                                 | Preview        |
+| `alpha`  | The branch to try                                              | At once                                 | Nightly        |
+| `stable` | `main`, or a `fix/…` branch started from the latest stable tag | When its version pull request is merged | Live           |
 
-   | Last version    | Channel  | Scope                 | Next version    |
-   | --------------- | -------- | --------------------- | --------------- |
-   | `2.1.0`         | `alpha`  | `nouveauté` (feature) | `2.2.0-alpha.1` |
-   | `2.1.0`         | `beta`   | `correctif` (fix)     | `2.1.1-beta.1`  |
-   | `2.1.0`         | `stable` | `majeure` (major)     | `3.0.0`         |
-   | `2.2.0-alpha.1` | `alpha`  | ignored               | `2.2.0-alpha.2` |
-   | `2.2.0-alpha.2` | `beta`   | ignored               | `2.2.0-beta.1`  |
-   | `2.2.0-beta.1`  | `stable` | ignored               | `2.2.0`         |
+The version bump (`patch`, `minor` or `major`) is counted from the latest stable version, and the
+largest one since then wins. A dry run only shows the number, the notes and what was merged.
 
-   A version already in beta cannot go back to alpha: `2.2.0-alpha.3` is older than `2.2.0-beta.1`.
+| Workflow      | Role                                                                                          |
+| ------------- | --------------------------------------------------------------------------------------------- |
+| `release.yml` | Prepares a version, publishes betas and alphas, opens the pull request of a stable            |
+| `main.yml`    | Runs at every push on `main`: publishes the stable just merged, or runs the checks            |
+| `checks.yml`  | Lint, tests and changelogs, on pull requests too                                              |
+| `build.yml`   | Builds and signs the installers, and writes `latest.json`, which the application updates from |
 
-2. The workflow prepares `CHANGELOG.md`, runs the lint and tests, then builds and signs the installers.
-   [release-it](https://github.com/release-it/release-it) renames the `[Unreleased]` section to the
-   version and date, and stops if there is nothing to release. When the channel changes
-   (`2.1.0-beta.4` to `2.1.0`), the notes of the previous pre-releases are gathered in the new
-   section. If a build fails, use "Re-run failed jobs": nothing is tagged or published yet.
-3. Once the three builds have succeeded, the workflow opens a `release/<version>` pull request with a
-   link to the installers. The notes can still be edited in `CHANGELOG.md` on that branch. Closing the
-   pull request cancels the release.
-4. Merge the pull request to start the "Publish release" workflow: the last commit of its branch is tagged, and the release is published with
-   the same installers.
-
-Code merged into `main` after the workflow started is not part of the version: run the workflow again
-to include it, which updates the pull request. Do the same if `CHANGELOG.md` conflicts. Only one
-version can be in progress per branch: merge or close its pull request before preparing another
-number.
-
-If the installers have expired when the pull request is merged (90 days by default), or if code was
-added to the release branch itself, "Publish release" tests and builds that branch again before publishing.
-
-The "Simulation" option only shows the number and the notes. To let the workflow open the pull request
-itself, enable "Allow GitHub Actions to create and approve pull requests" (Settings > Actions >
-General, in the organization first, then in the repository). Otherwise, it gives a link to open it by
-hand.
-
-To fix a release while `main` already holds unreleased work, create a `hotfix/2.1.1` branch from its
-tag, merge the fix and its `CHANGELOG.md` entry into it with a pull request, run "Prepare release" on that branch, then
-merge it into `main` with a pull request. If `.github/release-version` conflicts, keep the version of
-`main`.
-
-These two workflows are the only way to publish: pushing a tag by hand does not build or release anything. "Publish release" also refuses a change of `.github/release-version` that does not come from a merged `release/<version>` pull request.
-
-Versions containing `-beta` or `-alpha` are published as pre-releases and delivered to the matching
-update channel.
-
-Pull requests only run the lint and tests. To get unsigned test installers of a branch, run the
-"Test installers" workflow (Actions > Test installers > Run workflow).
+To get unsigned test installers of a branch, run the "build" workflow (Actions > build > Run workflow).
 
 ### Auto-updates
 

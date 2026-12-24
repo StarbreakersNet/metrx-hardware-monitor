@@ -1,7 +1,6 @@
 {
   "name": "metrx-hardware-monitor",
   "displayName": "Metrx",
-  "version": "0.0.0-dev",
   "description": "Monitor computer information on Windows, MacOS or Linux in a Tauri application",
   "type": "module",
   "author": "TheRedfoox",
@@ -41,7 +40,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@release-it/keep-a-changelog": "^8.0.1",
     "@tailwindcss/vite": "^4.3.4",
     "@tauri-apps/cli": "^2.12.4",
     "@vitejs/plugin-vue": "^6.0.10",
@@ -52,7 +50,6 @@
     "globals": "^17.14.0",
     "node-gyp": "^13.1.0",
     "prettier": "^3.9.10",
-    "release-it": "^21.1.2",
     "sass": "^1.107.1",
     "tailwindcss": "^4.3.4",
     "vite": "^8.3.5",

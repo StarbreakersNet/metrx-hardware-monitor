@@ -1,7 +1,10 @@
+# Seul endroit où la version de l'application est écrite : Tauri et le sidecar la lisent ici
+[workspace.package]
+version = "0.0.0-dev"
+
 [package]
 name = "metrx"
-# La version de l'application est lue depuis package.json (voir tauri.conf.json)
-version = "0.0.0"
+version.workspace = true
 description = "Metrx hardware monitor"
 authors = ["TheRedfoox"]
 license = "GPL-3.0-or-later"
