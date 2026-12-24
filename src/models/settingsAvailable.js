@@ -154,9 +154,10 @@ export default [
         icon: "git-branch",
         key: "updateChannel",
         options: [
-          { label: "Live", value: "latest" },
-          { label: "Preview", value: "beta" },
-          { label: "Nightly", value: "alpha" },
+          // « latest » : valeur enregistrée chez les utilisateurs, à garder pour ne pas perdre leur choix
+          { label: "Stable", value: "latest" },
+          { label: "Beta", value: "beta" },
+          { label: "Alpha", value: "alpha" },
         ],
         storePath: ["settings", "updateChannel"],
       },

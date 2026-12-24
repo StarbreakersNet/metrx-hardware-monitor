@@ -1,7 +1,7 @@
 # metrx-hardware-monitor
 
-[![Live](https://img.shields.io/github/v/release/StarbreakersNet/metrx-hardware-monitor?label=live)](https://github.com/StarbreakersNet/metrx-hardware-monitor/releases/latest)
-[![Preview](https://img.shields.io/github/v/release/StarbreakersNet/metrx-hardware-monitor?include_prereleases&sort=semver&filter=!*-alpha*&label=preview)](https://github.com/StarbreakersNet/metrx-hardware-monitor/releases)
+[![Stable](https://img.shields.io/github/v/release/StarbreakersNet/metrx-hardware-monitor?label=stable)](https://github.com/StarbreakersNet/metrx-hardware-monitor/releases/latest)
+[![Beta](https://img.shields.io/github/v/release/StarbreakersNet/metrx-hardware-monitor?include_prereleases&sort=semver&filter=!*-alpha*&label=beta)](https://github.com/StarbreakersNet/metrx-hardware-monitor/releases)
 [![Release](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/release.yml/badge.svg?event=workflow_dispatch)](https://github.com/StarbreakersNet/metrx-hardware-monitor/actions/workflows/release.yml)
 [![License](https://img.shields.io/github/license/StarbreakersNet/metrx-hardware-monitor)](LICENSE)
 
@@ -19,8 +19,8 @@ Download the installer for your system from the [latest release](https://github.
 
 Older versions have their number in the file names, for example `Metrx_2.0.0_x64-setup.exe`.
 
-Metrx then updates itself. To get pre-releases, choose the **Preview** (beta) or **Nightly** (alpha)
-update channel in Settings > Updates.
+Metrx then updates itself. To get pre-releases, choose the **Beta** or **Alpha** update
+channel in Settings > Updates.
 
 - Windows: the installer is not signed yet. If SmartScreen warns about it, click "More info" then
   "Run anyway".
@@ -145,11 +145,11 @@ only published in beta edits its line. Tooling, CI or dev dependency changes are
 
 To publish a version, run the "release" workflow (Actions > release > Run workflow):
 
-| Channel  | Run it on                                                      | Published                               | Update channel |
-| -------- | -------------------------------------------------------------- | --------------------------------------- | -------------- |
-| `beta`   | `main`                                                         | At once                                 | Preview        |
-| `alpha`  | The branch to try                                              | At once                                 | Nightly        |
-| `stable` | `main`, or a `fix/…` branch started from the latest stable tag | When its version pull request is merged | Live           |
+| Channel  | Run it on                                                      | Published                               |
+| -------- | -------------------------------------------------------------- | --------------------------------------- |
+| `beta`   | `main`                                                         | At once                                 |
+| `alpha`  | The branch to try                                              | At once                                 |
+| `stable` | `main`, or a `fix/…` branch started from the latest stable tag | When its version pull request is merged |
 
 The type (`patch`, `minor` or `major`) is counted from the latest stable version, and the largest one
 since then wins. "dry run" only shows the number and the notes.

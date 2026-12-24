@@ -1,8 +1,7 @@
-//! Mises à jour automatiques avec les canaux de l'ancienne version Electron :
-//! `latest` (Live), `beta` (Preview) et `alpha` (Nightly).
+//! Mises à jour automatiques avec trois canaux : stable, beta et alpha.
 //!
 //! Comme electron-updater, un canal reçoit aussi les versions des canaux plus stables :
-//! alpha ⊃ beta ⊃ latest. On interroge l'API GitHub Releases pour trouver la release la plus
+//! alpha ⊃ beta ⊃ stable. On interroge l'API GitHub Releases pour trouver la release la plus
 //! récente du canal, puis on donne son `latest.json` (généré par la CI) au plugin updater de
 //! Tauri, qui vérifie la signature, télécharge et installe.
 
@@ -87,25 +86,26 @@ struct GithubAsset {
 enum UpdateChannel {
     Alpha,
     Beta,
-    Latest,
+    Stable,
 }
 
 impl UpdateChannel {
     fn parse(name: &str) -> Option<Self> {
         match name {
-            "latest" => Some(Self::Latest),
+            // Valeur du canal stable dans les réglages enregistrés
+            "latest" => Some(Self::Stable),
             "beta" => Some(Self::Beta),
             "alpha" => Some(Self::Alpha),
             _ => None,
         }
     }
 
-    /// Canal d'une version : `1.2.3` → latest, `1.2.3-beta.1` → beta, `1.2.3-alpha` → alpha
+    /// Canal d'une version : `1.2.3` → stable, `1.2.3-beta.1` → beta, `1.2.3-alpha` → alpha
     fn of_version(version: &Version) -> Option<Self> {
         let pre = version.pre.as_str();
 
         if pre.is_empty() {
-            Some(Self::Latest)
+            Some(Self::Stable)
         } else if pre.starts_with("beta") {
             Some(Self::Beta)
         } else if pre.starts_with("alpha") {
@@ -117,7 +117,7 @@ impl UpdateChannel {
 
     fn name(self) -> &'static str {
         match self {
-            Self::Latest => "latest",
+            Self::Stable => "stable",
             Self::Beta => "beta",
             Self::Alpha => "alpha",
         }
@@ -207,7 +207,7 @@ async fn check_and_download<R: Runtime>(
         .as_deref()
         .and_then(UpdateChannel::parse)
         .or_else(|| UpdateChannel::of_version(&current_version))
-        .unwrap_or(UpdateChannel::Latest);
+        .unwrap_or(UpdateChannel::Stable);
 
     send(UpdaterEvent::Log {
         message: format!("[updater] 📺 Channel selected : {}", channel.name()),
@@ -301,7 +301,7 @@ async fn find_manifest(channel: UpdateChannel) -> Result<Option<Url>, String> {
         .filter(|release| !release.draft)
         .filter_map(|release| {
             let version = Version::parse(release.tag_name.trim_start_matches('v')).ok()?;
-            // alpha accepte alpha, beta et latest ; beta accepte beta et latest
+            // alpha accepte alpha, beta et stable ; beta accepte beta et stable
             let release_channel = UpdateChannel::of_version(&version)?;
             let manifest = release
                 .assets
@@ -379,7 +379,7 @@ mod tests {
 
     #[test]
     fn detects_channel_from_version() {
-        assert_eq!(channel_of("2.0.0"), Some("latest"));
+        assert_eq!(channel_of("2.0.0"), Some("stable"));
         assert_eq!(channel_of("2.0.0-beta"), Some("beta"));
         assert_eq!(channel_of("2.0.0-beta.2"), Some("beta"));
         assert_eq!(channel_of("2.0.0-alpha"), Some("alpha"));
@@ -387,10 +387,19 @@ mod tests {
     }
 
     #[test]
+    fn reads_channels_saved_by_the_interface() {
+        let saved = |name| UpdateChannel::parse(name).map(UpdateChannel::name);
+
+        assert_eq!(saved("latest"), Some("stable"));
+        assert_eq!(saved("beta"), Some("beta"));
+        assert_eq!(saved("alpha"), Some("alpha"));
+    }
+
+    #[test]
     fn less_stable_channels_include_more_stable_ones() {
-        assert!(UpdateChannel::Latest >= UpdateChannel::Alpha);
+        assert!(UpdateChannel::Stable >= UpdateChannel::Alpha);
         assert!(UpdateChannel::Beta >= UpdateChannel::Alpha);
-        assert!(UpdateChannel::Latest >= UpdateChannel::Beta);
+        assert!(UpdateChannel::Stable >= UpdateChannel::Beta);
         assert!(UpdateChannel::Alpha < UpdateChannel::Beta);
     }
 }
