@@ -80,7 +80,7 @@ the "Report an issue" link opens the English template (`ISSUE_TEMPLATE_LANGUAGES
 ### Prerequisites
 
 - [Node.js](https://nodejs.org) 22+ with Corepack enabled (`corepack enable`), the project uses Yarn 4
-- [Rust](https://www.rust-lang.org/tools/install) (stable)
+- [Rust](https://www.rust-lang.org/tools/install) with rustup, which installs the version set in `rust-toolchain.toml` by itself
 - The [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS:
   - **macOS**: Xcode Command Line Tools (`xcode-select --install`)
   - **Windows**: Visual Studio Build Tools with the "Desktop development with C++" workload (WebView2 is already installed on Windows 10/11)
