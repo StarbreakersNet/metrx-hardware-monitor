@@ -25,6 +25,9 @@ permissions:
 
 env:
   IS_RELEASE: ${{ inputs.has_release_plan || inputs.ref != '' }}
+  # Sans cela, Tauri ne met pas en page la fenêtre du .dmg (taille, place des icônes) sur les
+  # machines de GitHub
+  TAURI_BUNDLER_DMG_IGNORE_CI: "true"
 
 jobs:
   build:

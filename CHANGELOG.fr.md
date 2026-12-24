@@ -9,6 +9,7 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 ### Corrections
 
+- Sur Mac, la fenêtre de l'image disque affiche de grandes icônes, avec Metrx à gauche et le dossier Applications où le glisser à droite
 - Sous Windows, la désinstallation de Metrx ne laisse plus de trace de son lancement au démarrage, même s'il a été lancé en administrateur
 
 ## [2.1.0] - 2026-12-24
