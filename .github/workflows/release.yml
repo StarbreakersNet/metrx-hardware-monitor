@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   plan:
-    uses: StarbreakersNet/release-workflows/.github/workflows/plan.yml@v1.0.3
+    uses: StarbreakersNet/release-workflows/.github/workflows/plan.yml@v1.1.0
     with:
       channel: ${{ inputs.channel }}
       type: ${{ inputs.type }}
@@ -50,7 +50,7 @@ jobs:
   publish:
     needs: [plan, build]
     if: needs.plan.outputs.action == 'publish'
-    uses: StarbreakersNet/release-workflows/.github/workflows/publish.yml@v1.0.3
+    uses: StarbreakersNet/release-workflows/.github/workflows/publish.yml@v1.1.0
     with:
       version: ${{ needs.plan.outputs.version }}
       commit: ${{ github.sha }}
@@ -61,7 +61,7 @@ jobs:
   version-pr:
     needs: [plan, build]
     if: needs.plan.outputs.action == 'prepare'
-    uses: StarbreakersNet/release-workflows/.github/workflows/version-pr.yml@v1.0.3
+    uses: StarbreakersNet/release-workflows/.github/workflows/version-pr.yml@v1.1.0
     with:
       version: ${{ needs.plan.outputs.version }}
     permissions:
