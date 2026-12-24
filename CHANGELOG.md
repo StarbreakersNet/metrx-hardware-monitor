@@ -7,22 +7,30 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-24
+
 ### Changed
 
 - The update channels are now called Stable, Beta and Alpha, instead of Live, Preview and Nightly. The channel already chosen does not change
-
-## [2.1.0-beta.4] - 2026-12-23
-
-### Added
-
-- On Linux, the Memory card of the Data page shows the swap activity, in pages read from and written to the swap per second
-
-### Changed
-
 - systeminformation upgraded from 6.0.0-beta.21 to 6.2.1, the stable version 6
 - On Mac with Apple Silicon, the CPU clock is now the measured frequency instead of the nominal one
 - On Mac with Apple Silicon, the CPU temperature is now the average of the CPU sensors instead of the hottest one, which stays available as the maximum on the Data page. The chipset temperature is no longer reported
 - On Windows, the Data page now reports the performance and efficiency cores of the processor
+- The minimum, maximum and average above the charts no longer repeat the unit already shown in the current value tag, to save width. The unit stays when they use another multiple (GHz against MHz, GB against MB) (#103)
+- The cards of the Data and Probes pages are stacked in balanced columns, without empty space under the shorter ones
+- Settings: one tab per section, with the settings in a single column (#100)
+
+### Added
+
+- On Linux, the Memory card of the Data page shows the swap activity, in pages read from and written to the swap per second
+- When automatic updates are enabled, Metrx checks for a new version every 6 hours while it keeps running (for example hidden in the menu bar), and right away when the setting is turned on (#80)
+- New "Chart line rate" setting: the chart lines can move forward more slowly than the data, which keeps refreshing the values under the charts at the "Refresh rate". The slower of the two applies to the lines (#72)
+- The RAM and GPU VRAM charts can now be merged: the VRAM is displayed in bytes like the RAM (#78)
+- The CPU and GPU clock charts can now be merged: both are displayed in hertz (MHz, GHz)
+- "Data" page redesigned: it shows every value systeminformation reports, in three views. Summary gives the essentials of each component, Table puts every value in a single table with its unit, and Detailed shows one card per systeminformation source with per-core charts. Search, component filters, lib keys shown or hidden, and copy as JSON
+- "Probes" page redesigned: choose which tiles the home page shows, with the current value of each one, counters, and "Hide unavailable" / "Show all" buttons
+- Metrics are only collected for the tiles shown on the home page, and all of them while the Data or Probes page is open
+- Probes page: a switch on each group shows or hides all its tiles at once, for example a virtual GPU that reports nothing (#37, #83)
 
 ### Fixed
 
@@ -32,42 +40,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - CPU clock chart: when the clock goes above the maximum frequency reported for the processor, or when none is reported, the highest clock read since Metrx started becomes the maximum of the chart and of its thresholds, instead of cutting the curve (#109)
 - The graduations of a chart axis all use the same multiple: 500 MHz is now "0.5" below "1" for 1 GHz, instead of "500" (#109)
 - The threshold lines of a chart now follow its scale, for example after merging charts
-
-## [2.1.0-beta.3] - 2026-11-14
-
-### Fixed
-
 - On the Data page, "Hide keys" now also hides the systeminformation function names under each card title (Summary and Detailed views) and on the source rows of the Table view (#105)
-
-## [2.1.0-beta.2] - 2026-11-13
-
-### Added
-
-- When automatic updates are enabled, Metrx checks for a new version every 6 hours while it keeps running (for example hidden in the menu bar), and right away when the setting is turned on (#80)
-- New "Chart line rate" setting: the chart lines can move forward more slowly than the data, which keeps refreshing the values under the charts at the "Refresh rate". The slower of the two applies to the lines (#72)
-
-### Changed
-
-- The minimum, maximum and average above the charts no longer repeat the unit already shown in the current value tag, to save width. The unit stays when they use another multiple (GHz against MHz, GB against MB) (#103)
-
-## [2.1.0-beta.1] - 2026-11-12
-
-### Added
-
-- The RAM and GPU VRAM charts can now be merged: the VRAM is displayed in bytes like the RAM (#78)
-- The CPU and GPU clock charts can now be merged: both are displayed in hertz (MHz, GHz)
-- "Data" page redesigned: it shows every value systeminformation reports, in three views. Summary gives the essentials of each component, Table puts every value in a single table with its unit, and Detailed shows one card per systeminformation source with per-core charts. Search, component filters, lib keys shown or hidden, and copy as JSON
-- "Probes" page redesigned: choose which tiles the home page shows, with the current value of each one, counters, and "Hide unavailable" / "Show all" buttons
-- Metrics are only collected for the tiles shown on the home page, and all of them while the Data or Probes page is open
-- Probes page: a switch on each group shows or hides all its tiles at once, for example a virtual GPU that reports nothing (#37, #83)
-
-### Changed
-
-- The cards of the Data and Probes pages are stacked in balanced columns, without empty space under the shorter ones
-- Settings: one tab per section, with the settings in a single column (#100)
-
-### Fixed
-
 - The vertical scale of a merged chart now covers all its series (e.g. 32 GB of RAM with 8 GB of VRAM)
 - The statistics showed the CPU clock with the MHz unit instead of GHz
 - The chart tooltip ignored the value precision (52.3 °C in the tooltip, 52 °C under the chart)
