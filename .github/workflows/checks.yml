@@ -25,10 +25,10 @@ on:
       - ".vscode/**"
   workflow_call:
 
-# Un nouveau push remplace la vérification en cours d'une pull request. Appelé par une release, ce
-# workflow a son propre groupe : un autre lancement sur main ne doit pas annuler la release
+# Un nouveau push remplace la vérification en cours. « github.workflow » est le nom du workflow qui
+# appelle celui-ci : sans lui, une pull request fusionnée pendant une release annulerait la release
 concurrency:
-  group: checks-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  group: checks-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
