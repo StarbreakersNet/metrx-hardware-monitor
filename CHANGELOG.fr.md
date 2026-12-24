@@ -7,6 +7,10 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Corrections
+
+- Sur Mac, la fenêtre de l'image disque affiche de grandes icônes, avec Metrx à gauche et le dossier Applications où le glisser à droite
+
 ## [2.1.0] - 2026-12-24
 
 ### Changements

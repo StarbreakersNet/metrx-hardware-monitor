@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- On Mac, the window of the disk image shows large icons, with Metrx on the left and the Applications folder to drag it to on the right
+
 ## [2.1.0] - 2026-12-24
 
 ### Changed
