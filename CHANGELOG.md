@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Fixed
 
 - On Mac, the window of the disk image shows large icons, with Metrx on the left and the Applications folder to drag it to on the right
+- On Windows, uninstalling Metrx no longer leaves its start on login behind, even when it was run as administrator
 
 ## [2.1.0] - 2026-12-24
 

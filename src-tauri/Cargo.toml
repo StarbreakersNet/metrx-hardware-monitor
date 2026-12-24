@@ -43,8 +43,9 @@ tauri-plugin-single-instance = "2.5"
 tauri-plugin-updater = "2.14"
 tauri-plugin-window-state = "2.5"
 
-# Lancement au démarrage avec SMAppService (macOS 13+), voir src/autostart.rs
-[target.'cfg(target_os = "macos")'.dependencies]
+# Lancement au démarrage avec SMAppService (macOS 13+) ou pour l'utilisateur seul (Windows), voir
+# src/autostart.rs
+[target.'cfg(any(target_os = "macos", target_os = "windows"))'.dependencies]
 auto-launch = "0.6"
 
 [profile.release]
