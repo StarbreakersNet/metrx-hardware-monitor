@@ -151,8 +151,8 @@ To publish a version, run the "release" workflow (Actions > release > Run workfl
 | `alpha`  | The branch to try                                              | At once                                 | Nightly        |
 | `stable` | `main`, or a `fix/…` branch started from the latest stable tag | When its version pull request is merged | Live           |
 
-The type (`patch`, `minor` or `major`) is counted from the latest stable version, and the largest one
-since then wins. "dry run" only shows the number and the notes.
+The version bump (`patch`, `minor` or `major`) is counted from the latest stable version, and the
+largest one since then wins. A dry run only shows the number, the notes and what was merged.
 
 | Workflow      | Role                                                                                          |
 | ------------- | --------------------------------------------------------------------------------------------- |
