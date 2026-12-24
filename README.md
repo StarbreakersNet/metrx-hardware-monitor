@@ -145,14 +145,18 @@ only published in beta edits its line. Tooling, CI or dev dependency changes are
 
 To publish a version, run the "release" workflow (Actions > release > Run workflow):
 
-| Channel  | Run it on                                                      | Published                               |
-| -------- | -------------------------------------------------------------- | --------------------------------------- |
-| `beta`   | `main`                                                         | At once                                 |
-| `alpha`  | The branch to try                                              | At once                                 |
-| `stable` | `main`, or a `fix/…` branch started from the latest stable tag | When its version pull request is merged |
+| Channel  | Run it on                                                      | Published                                               |
+| -------- | -------------------------------------------------------------- | ------------------------------------------------------- |
+| `beta`   | `main`                                                         | Once approved in the run                                |
+| `alpha`  | The branch to try                                              | Once approved in the run                                |
+| `stable` | `main`, or a `fix/…` branch started from the latest stable tag | When its version pull request, once approved, is merged |
 
 The version bump (`patch`, `minor` or `major`) is counted from the latest stable version, and the
 largest one since then wins. A dry run only shows the number, the notes and what was merged.
+
+Versions are approved by the `release-approvers` team. A beta or an alpha waits for it after its build:
+a member opens the run, then clicks "Review deployments" and "Approve and deploy". Until a version is
+published, do not merge a pull request that changes `.github/workflows`: the release would fail.
 
 | Workflow      | Role                                                                                          |
 | ------------- | --------------------------------------------------------------------------------------------- |
