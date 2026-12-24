@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- On Windows, uninstalling Metrx no longer leaves its start on login behind, even when it was run as administrator
+
 ## [2.1.0] - 2026-12-24
 
 ### Changed

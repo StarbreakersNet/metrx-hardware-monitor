@@ -7,6 +7,10 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Corrections
+
+- Sous Windows, la désinstallation de Metrx ne laisse plus de trace de son lancement au démarrage, même s'il a été lancé en administrateur
+
 ## [2.1.0] - 2026-12-24
 
 ### Changements

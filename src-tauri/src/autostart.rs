@@ -4,7 +4,10 @@
 //!   dans Réglages Système > Général > Ouverture, rubrique « Ouvrir à l'ouverture de session ».
 //!   tauri-plugin-autostart 2.x passe par un LaunchAgent, que macOS range dans « Autoriser en
 //!   arrière-plan » sous le nom du titulaire du certificat de signature.
-//! - Windows / Linux : tauri-plugin-autostart.
+//! - Windows : clé « Run » de l'utilisateur. tauri-plugin-autostart 2.x écrit dans celle de tout
+//!   l'ordinateur quand Metrx est lancé en administrateur, que le désinstallateur ne peut pas
+//!   retirer sans ces droits (voir aussi windows/hooks.nsh).
+//! - Linux : tauri-plugin-autostart.
 //!
 //! Rien n'est modifié en développement, pour ne pas inscrire le binaire de debug.
 
@@ -86,7 +89,47 @@ mod platform {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "windows")]
+mod platform {
+    use auto_launch::{AutoLaunch, AutoLaunchBuilder, WindowsEnableMode};
+    use tauri::{AppHandle, Runtime};
+
+    /// Réinscrit l'app selon la préférence
+    pub fn init<R: Runtime>(app: &AppHandle<R>, enabled: bool) -> Result<Option<bool>, String> {
+        set(app, enabled)?;
+        Ok(None)
+    }
+
+    pub fn set<R: Runtime>(app: &AppHandle<R>, enabled: bool) -> Result<(), String> {
+        let launcher = launcher(app)?;
+
+        // Retire aussi l'entrée de tout l'ordinateur laissée par les versions jusqu'à la 2.1.0, si
+        // Metrx est lancé en administrateur : sinon elle s'ajouterait à celle de l'utilisateur
+        let removed = launcher.disable().map_err(|e| e.to_string());
+        if !enabled {
+            return removed;
+        }
+
+        if let Err(error) = removed {
+            eprintln!("[autostart] Impossible de retirer l'ancienne entrée : {error}");
+        }
+
+        launcher.enable().map_err(|e| e.to_string())
+    }
+
+    fn launcher<R: Runtime>(app: &AppHandle<R>) -> Result<AutoLaunch, String> {
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+
+        AutoLaunchBuilder::new()
+            .set_app_name(&app.package_info().name)
+            .set_app_path(&exe.display().to_string())
+            .set_windows_enable_mode(WindowsEnableMode::CurrentUser)
+            .build()
+            .map_err(|e| e.to_string())
+    }
+}
+
+#[cfg(target_os = "linux")]
 mod platform {
     use tauri::{AppHandle, Runtime};
     use tauri_plugin_autostart::ManagerExt;
