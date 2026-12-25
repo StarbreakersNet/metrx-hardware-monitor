@@ -11,6 +11,7 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 - Nouvelle icône : une puce turquoise avec un œil, pour l'app, la zone de notification, la barre des menus sur Mac et l'installeur Windows
 - Sur Mac, la fenêtre de l'image disque a un fond aux mêmes couleurs, avec une flèche de Metrx vers le dossier Applications
+- Sous Windows, la première et la dernière page de l'installeur montrent la puce de Metrx au lieu de l'image par défaut
 
 ### Corrections
 

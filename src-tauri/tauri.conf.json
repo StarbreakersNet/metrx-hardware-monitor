@@ -48,6 +48,7 @@
         "languages": ["English", "French"],
         "installerIcon": "icons/icon.ico",
         "uninstallerIcon": "icons/icon.ico",
+        "sidebarImage": "./windows/setup-sidebar.bmp",
         "installerHooks": "./windows/hooks.nsh"
       }
     },
