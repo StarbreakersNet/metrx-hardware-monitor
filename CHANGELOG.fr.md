@@ -13,7 +13,7 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 - Le menu passe dans la barre du haut, à côté des boutons de la fenêtre, et la barre du bas disparaît. Le réglage du menu latéral reste, et À propos s'ouvre maintenant en un clic
 - Le titre de l'accueil dit comment va la machine, d'après les seuils choisis pour chaque graphique
 - Graphiques : la valeur actuelle est plus grande et la courbe arrive sur une colonne de broches, qui situe la valeur sur l'échelle
-- Le mode édition s'ouvre avec un bouton « Organiser » en haut de l'accueil, chaque tuile peut y être masquée, et le menu rond nomme ses actions
+- Mode édition : chaque tuile peut être masquée, et le menu rond nomme ses actions
 - Paramètres : ils sont rangés en Général, Apparence, Graphiques, Mesures, Mises à jour et Réinitialisation, avec les onglets sur le côté quand la fenêtre est assez large
 - Une tuile garde sa courbe quand elle est fusionnée, défusionnée, ou masquée puis réaffichée
 

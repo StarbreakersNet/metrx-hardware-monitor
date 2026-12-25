@@ -1,6 +1,5 @@
 <script setup>
 import AppSpin from "@/components/AppSpin.vue";
-import SButton from "@/components/c/sButton.vue";
 import SEmpty from "@/components/c/sEmpty.vue";
 import SFloatButton from "@/components/c/sFloatButton.vue";
 import STooltip from "@/components/c/sTooltip.vue";
@@ -179,21 +178,15 @@ onMounted(() => {
   );
 });
 
-function hideChart(id) {
-  user.settings.chartsHidden[id] = true;
+function hideChart({ id, mergedGraphs = [] }) {
+  [id, ...mergedGraphs.map(graph => graph.id)].forEach(tileId => {
+    user.settings.chartsHidden[tileId] = true;
+  });
 }
 </script>
 
 <template>
   <app-page :description="description" :title="editMode ? t('charts.organize') : sentence">
-    <template #actions>
-      <s-button v-if="listSummary.length" quaternary @click="toggleEditMode()">
-        <template #icon>
-          <app-icon :name="editMode ? 'check' : 'edit'" />
-        </template>
-        {{ t(editMode ? "charts.done" : "charts.arrange") }}
-      </s-button>
-    </template>
     <app-spin :show="!hasMetrics">
       <vue-draggable
         ref="draggableListRef"
@@ -225,7 +218,7 @@ function hideChart(id) {
             :unit="item.unit"
             class="graph-item"
             @edit-orders="toggleEditMode()"
-            @hide="hideChart(item.id)" />
+            @hide="hideChart(item)" />
         </transition-group>
       </vue-draggable>
       <s-empty

@@ -68,7 +68,6 @@
         "description": "systeminformation ne la fournit pas pour ce matériel. Tu peux masquer cette tuile depuis ici ou depuis la page Sondes.",
         "hide": "Masquer cette tuile"
       },
-      "arrange": "Organiser",
       "organizeHint": "Glisse les tuiles pour les ranger. Une tuile masquée se réaffiche depuis la page Sondes.",
       "merge": "Fusionner",
       "resetOrder": "Réinitialiser l'ordre",

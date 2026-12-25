@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - The menu moves to the top bar, next to the window buttons, and the bottom bar disappears. The side menu setting stays, and About is now one click away
 - The title of the home page says how the machine is doing, from the thresholds you chose for each chart
 - Charts: the current value is larger and the line ends on a column of pins, which shows where the value stands on the scale
-- Edit mode opens from an "Arrange" button at the top of the home page, each tile can be hidden there, and the round menu names its actions
+- Edit mode: each tile can be hidden, and the round menu names its actions
 - Settings: they are sorted into General, Appearance, Charts, Metrics, Updates and Reset, with the tabs on the side when the window is wide enough
 - A tile keeps its line when it is merged, unmerged, or hidden then shown again
 

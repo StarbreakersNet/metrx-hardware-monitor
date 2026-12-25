@@ -68,7 +68,6 @@
         "description": "systeminformation does not provide it for this hardware. You can hide this tile here or from the Probes page.",
         "hide": "Hide this tile"
       },
-      "arrange": "Arrange",
       "organizeHint": "Drag the tiles to sort them. A hidden tile can be shown again from the Probes page.",
       "merge": "Merge",
       "resetOrder": "Reset order",
