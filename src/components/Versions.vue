@@ -1,5 +1,6 @@
 <script setup>
-import HTag from "@/components/c/hTag.vue";
+import SFlex from "@/components/c/sFlex.vue";
+import STag from "@/components/c/sTag.vue";
 import { useSystemStore } from "@/stores/system";
 import { computed } from "vue";
 
@@ -16,9 +17,9 @@ const tags = computed(() => {
 </script>
 
 <template>
-  <n-flex>
-    <h-tag v-for="tag in tags" :key="tag.label + '#' + tag.value" bordered type="info">
+  <s-flex>
+    <s-tag v-for="tag in tags" :key="tag.label + '#' + tag.value" bordered type="info">
       {{ tag.label }} v{{ tag.value }}
-    </h-tag>
-  </n-flex>
+    </s-tag>
+  </s-flex>
 </template>

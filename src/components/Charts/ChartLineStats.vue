@@ -2,8 +2,9 @@
 import { getCommonScale, getValueUnit } from "@/appUtils";
 import { UNITS } from "@/models/units";
 import AppSkeletonInput from "@/components/AppSkeletonInput.vue";
-import HTag from "@/components/c/hTag.vue";
-import HTooltip from "@/components/c/hTooltip.vue";
+import SNumberAnimation from "@/components/c/sNumberAnimation.vue";
+import STag from "@/components/c/sTag.vue";
+import STooltip from "@/components/c/sTooltip.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useUserStore } from "@/stores/user";
 import { computed, ref, watch } from "vue";
@@ -155,13 +156,13 @@ function formatStat(value) {
 <template>
   <transition-group class="stats" name="insert" tag="div">
     <div v-for="stat in stats" :key="stat.key">
-      <h-tooltip :disabled="!isMerged || editMode" placement="top-start">
+      <s-tooltip :disabled="!isMerged || editMode" placement="top-start">
         <template #trigger>
-          <h-tag size="small">
+          <s-tag size="small">
             <span class="stat-label">{{ t(`charts.stats.${stat.key}`) }}</span>
             <app-skeleton-input :show="editMode">
               <span class="stat-value">
-                <n-number-animation
+                <s-number-animation
                   :duration="animationDuration"
                   :from="stat.from"
                   :precision="displayPrecision"
@@ -169,7 +170,7 @@ function formatStat(value) {
                 <template v-if="showUnit">&nbsp;{{ scale.symbol }}</template>
               </span>
             </app-skeleton-input>
-          </h-tag>
+          </s-tag>
         </template>
         <dl class="series">
           <div v-for="serie in seriesStats" :key="serie.id">
@@ -180,7 +181,7 @@ function formatStat(value) {
             <dd>{{ formatStat(serie.stats[stat.key]) }}</dd>
           </div>
         </dl>
-      </h-tooltip>
+      </s-tooltip>
     </div>
   </transition-group>
 </template>

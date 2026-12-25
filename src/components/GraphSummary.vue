@@ -1,7 +1,9 @@
 <script setup>
 import AppSpin from "@/components/AppSpin.vue";
-import HFloatButton from "@/components/c/hFloatButton.vue";
-import HTooltip from "@/components/c/hTooltip.vue";
+import SButton from "@/components/c/sButton.vue";
+import SEmpty from "@/components/c/sEmpty.vue";
+import SFloatButton from "@/components/c/sFloatButton.vue";
+import STooltip from "@/components/c/sTooltip.vue";
 import ChartLine from "@/components/Charts/ChartLine.vue";
 import GraphSummaryMergeModal from "@/components/GraphSummaryMergeModal.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
@@ -185,12 +187,12 @@ function hideChart(id) {
 <template>
   <app-page :description="description" :title="editMode ? t('charts.organize') : sentence">
     <template #actions>
-      <n-button v-if="listSummary.length" quaternary @click="toggleEditMode()">
+      <s-button v-if="listSummary.length" quaternary @click="toggleEditMode()">
         <template #icon>
           <app-icon :name="editMode ? 'check' : 'edit'" />
         </template>
         {{ t(editMode ? "charts.done" : "charts.arrange") }}
-      </n-button>
+      </s-button>
     </template>
     <app-spin :show="!hasMetrics">
       <vue-draggable
@@ -226,13 +228,13 @@ function hideChart(id) {
             @hide="hideChart(item.id)" />
         </transition-group>
       </vue-draggable>
-      <n-empty
+      <s-empty
         v-if="hasMetrics && !listSummary.length"
         :description="t('charts.empty')"
         class="tw:py-12" />
     </app-spin>
     <transition name="insert">
-      <h-float-button
+      <s-float-button
         v-if="editMode"
         :aria-label="t('charts.organize')"
         bottom="2em"
@@ -244,16 +246,16 @@ function hideChart(id) {
         type="primary">
         <app-icon name="dots-vertical" />
         <template #menu>
-          <h-tooltip v-for="action in editActions" :key="action.icon" placement="right">
+          <s-tooltip v-for="action in editActions" :key="action.icon" placement="right">
             <template #trigger>
-              <h-float-button :aria-label="action.label" @click="action.run()">
+              <s-float-button :aria-label="action.label" @click="action.run()">
                 <app-icon :name="action.icon" />
-              </h-float-button>
+              </s-float-button>
             </template>
             {{ action.label }}
-          </h-tooltip>
+          </s-tooltip>
         </template>
-      </h-float-button>
+      </s-float-button>
     </transition>
     <graph-summary-merge-modal v-model:show="showMergeModal" />
   </app-page>

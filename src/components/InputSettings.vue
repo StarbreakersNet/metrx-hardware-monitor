@@ -1,5 +1,10 @@
 <script setup>
-import HSwitch from "@/components/c/hSwitch.vue";
+import SFlex from "@/components/c/sFlex.vue";
+import SInputNumber from "@/components/c/sInputNumber.vue";
+import SRadioButton from "@/components/c/sRadioButton.vue";
+import SRadioGroup from "@/components/c/sRadioGroup.vue";
+import SSelect from "@/components/c/sSelect.vue";
+import SSwitch from "@/components/c/sSwitch.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { computed } from "vue";
 
@@ -72,29 +77,29 @@ const value = computed({
 </script>
 
 <template>
-  <n-radio-group v-if="type === 'choice'" :value="value" @update:value="updateValue($event)">
-    <n-radio-button v-for="option in options" :key="option.value" :value="option.value">
-      <n-flex :size="6" :wrap="false" align="center">
+  <s-radio-group v-if="type === 'choice'" :value="value" @update:value="updateValue($event)">
+    <s-radio-button v-for="option in options" :key="option.value" :value="option.value">
+      <s-flex :size="6" :wrap="false" align="center">
         <app-icon v-if="option.icon" :name="option.icon" size="1.1em" />
         {{ option.label }}
-      </n-flex>
-    </n-radio-button>
-  </n-radio-group>
-  <n-select
+      </s-flex>
+    </s-radio-button>
+  </s-radio-group>
+  <s-select
     v-else-if="type === 'select'"
     class="field"
     :options="options"
     :value="value"
     filterable
     @update:value="updateValue($event)" />
-  <n-input-number
+  <s-input-number
     v-else-if="type === 'number'"
     :value="value"
     :min="min"
     :max="max"
     class="field"
     @update:value="updateValue($event)" />
-  <h-switch v-else-if="type === 'switch'" :value="value" @update:value="updateValue($event)" />
+  <s-switch v-else-if="type === 'switch'" :value="value" @update:value="updateValue($event)" />
 </template>
 
 <style lang="sass" scoped>

@@ -2,11 +2,23 @@
 import { getNaiveOverrideTheme, getNaiveTheme, Loader, preferedOsTheme, Timer } from "@/appUtils";
 import { notifyWindowReady } from "@/api/app";
 import { onThemeChanged } from "@/api/window";
+import SFlex from "@/components/c/sFlex.vue";
+import SLayout from "@/components/c/sLayout.vue";
+import SLayoutSider from "@/components/c/sLayoutSider.vue";
 import ChipMark from "@/components/Identity/ChipMark.vue";
 import { useSystemStore } from "@/stores/system";
 import { useUserStore } from "@/stores/user";
 import { setLocale } from "@/i18n";
-import { dateEnUS, dateFrFR, enUS, frFR } from "naive-ui";
+import {
+  dateEnUS,
+  dateFrFR,
+  enUS,
+  frFR,
+  NConfigProvider,
+  NGlobalStyle,
+  NLoadingBarProvider,
+  NMessageProvider,
+} from "naive-ui";
 import { computed, onBeforeMount, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import AppHeaderMenu from "@/components/Layouts/AppHeaderMenu.vue";
@@ -106,30 +118,29 @@ onBeforeUnmount(() => {
     inline-theme-disabled>
     <n-loading-bar-provider>
       <n-message-provider :keep-alive-on-hover="true" :max="5" placement="bottom">
-        <n-flex class="main-view" vertical>
+        <s-flex class="main-view" vertical>
           <app-header-menu :ready="!loaders.initial.loading" />
           <transition mode="out-in">
-            <n-flex v-if="loaders.initial.loading" class="tw:grow">
+            <s-flex v-if="loaders.initial.loading" class="tw:grow">
               <div class="loading-view tw:fixed tw:size-full">
                 <loader-spinner :size-ratio="7">
-                  <n-flex align="center" class="loader-title" vertical>
+                  <s-flex align="center" class="loader-title" vertical>
                     <chip-mark :size="220" class="loader-img" closed />
                     <span>{{ t("loading.starting") }}</span>
                     <transition name="insert">
                       <span v-if="showLoadingHints">{{ t("loading.slow") }}</span>
                     </transition>
-                  </n-flex>
+                  </s-flex>
                 </loader-spinner>
               </div>
-            </n-flex>
-            <n-layout v-else>
-              <n-layout has-sider position="absolute">
+            </s-flex>
+            <s-layout v-else>
+              <s-layout has-sider position="absolute">
                 <transition name="insert-side">
-                  <n-layout-sider
+                  <s-layout-sider
                     v-if="user.settings.showSideMenu"
                     :collapsed="user.settings.sideMenuCollapsed"
                     :collapsed-width="menuConfig.collapsedWidth"
-                    :native-scrollbar="false"
                     bordered
                     collapse-mode="width"
                     default-collapsed
@@ -141,7 +152,7 @@ onBeforeUnmount(() => {
                       :collapsed="user.settings.sideMenuCollapsed"
                       :collapsed-width="menuConfig.collapsedWidth"
                       mode="vertical" />
-                  </n-layout-sider>
+                  </s-layout-sider>
                 </transition>
                 <app-scroll-layout>
                   <div
@@ -156,10 +167,10 @@ onBeforeUnmount(() => {
                     </router-view>
                   </div>
                 </app-scroll-layout>
-              </n-layout>
-            </n-layout>
+              </s-layout>
+            </s-layout>
           </transition>
-        </n-flex>
+        </s-flex>
       </n-message-provider>
     </n-loading-bar-provider>
     <n-global-style />

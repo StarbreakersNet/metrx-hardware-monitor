@@ -1,4 +1,7 @@
 <script setup>
+import SFlex from "@/components/c/sFlex.vue";
+import SH1 from "@/components/c/sH1.vue";
+import SText from "@/components/c/sText.vue";
 import { computed } from "vue";
 
 /** En-tête commun des pages : titre, phrase, actions à droite */
@@ -18,20 +21,20 @@ const titleKey = computed(() => props.title.replace(/\d+/g, ""));
 </script>
 
 <template>
-  <n-flex size="large" vertical>
-    <n-flex align="center" justify="space-between">
-      <n-flex :size="4" class="page-intro" vertical>
-        <n-h1 class="mx-title">
+  <s-flex size="large" vertical>
+    <s-flex align="center" justify="space-between">
+      <s-flex :size="4" class="page-intro" vertical>
+        <s-h1 class="mx-title">
           <transition mode="out-in" name="fade-title">
             <span :key="titleKey">{{ props.title }}</span>
           </transition>
-        </n-h1>
-        <n-text v-if="props.description" depth="3">{{ props.description }}</n-text>
-      </n-flex>
-      <n-flex v-if="$slots.actions"><slot name="actions" /></n-flex>
-    </n-flex>
+        </s-h1>
+        <s-text v-if="props.description" depth="3">{{ props.description }}</s-text>
+      </s-flex>
+      <s-flex v-if="$slots.actions"><slot name="actions" /></s-flex>
+    </s-flex>
     <slot />
-  </n-flex>
+  </s-flex>
 </template>
 
 <style lang="sass" scoped>

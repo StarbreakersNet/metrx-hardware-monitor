@@ -1,18 +1,13 @@
 <script setup>
-import { NAvatar } from "naive-ui";
+import { NSelect } from "naive-ui";
 
 defineOptions({ inheritAttrs: false });
 </script>
 
 <template>
-  <n-avatar class="h-avatar" v-bind="$attrs">
+  <n-select v-bind="$attrs">
     <template v-for="(_, name) in $slots" #[name]="slotProps">
       <slot :name="name" v-bind="slotProps ?? {}" />
     </template>
-  </n-avatar>
+  </n-select>
 </template>
-
-<style lang="sass" scoped>
-.h-avatar.n-avatar
-  color: var(--mx-brand)
-</style>

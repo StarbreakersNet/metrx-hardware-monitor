@@ -1,5 +1,6 @@
 <script setup>
 import { renderAppIcon } from "@/appUtils";
+import SMenu from "@/components/c/sMenu.vue";
 import appMenuOptions from "@/models/appMenuOptions";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -57,7 +58,7 @@ onBeforeUnmount(() => resizeObserver.disconnect());
 </script>
 
 <template>
-  <n-menu
+  <s-menu
     ref="menu"
     :class="[`menu-${props.mode}`, { 'with-pins': pins }]"
     :collapsed="props.collapsed"

@@ -1,7 +1,13 @@
 <script setup>
 import AppSpin from "@/components/AppSpin.vue";
-import HSwitch from "@/components/c/hSwitch.vue";
-import HTag from "@/components/c/hTag.vue";
+import SButton from "@/components/c/sButton.vue";
+import SEmpty from "@/components/c/sEmpty.vue";
+import SFlex from "@/components/c/sFlex.vue";
+import SInput from "@/components/c/sInput.vue";
+import SRadioButton from "@/components/c/sRadioButton.vue";
+import SRadioGroup from "@/components/c/sRadioGroup.vue";
+import SSwitch from "@/components/c/sSwitch.vue";
+import STag from "@/components/c/sTag.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
 import StatsDetailedView from "@/components/Stats/StatsDetailedView.vue";
 import StatsSummaryView from "@/components/Stats/StatsSummaryView.vue";
@@ -110,25 +116,25 @@ async function copyJson() {
 <template>
   <app-page :description="t('stats.description')" :title="t('stats.title')">
     <template #actions>
-      <n-button type="primary" @click="copyJson()">
+      <s-button type="primary" @click="copyJson()">
         <template #icon>
           <app-icon name="copy" />
         </template>
         {{ t("stats.copyJson") }}
-      </n-button>
+      </s-button>
     </template>
 
-    <n-flex :size="[16, 10]" align="center">
-      <n-radio-group v-model:value="view" :aria-label="t('stats.views.label')">
-        <n-radio-button v-for="item in VIEWS" :key="item.value" :value="item.value">
-          <n-flex :size="6" :wrap="false" align="center">
+    <s-flex :size="[16, 10]" align="center">
+      <s-radio-group v-model:value="view" :aria-label="t('stats.views.label')">
+        <s-radio-button v-for="item in VIEWS" :key="item.value" :value="item.value">
+          <s-flex :size="6" :wrap="false" align="center">
             <app-icon :name="item.icon" size="1.1em" />
             {{ t(`stats.views.${item.value}`) }}
-          </n-flex>
-        </n-radio-button>
-      </n-radio-group>
-      <n-flex :aria-label="t('stats.filters')" :size="4" class="filters" role="group">
-        <h-tag
+          </s-flex>
+        </s-radio-button>
+      </s-radio-group>
+      <s-flex :aria-label="t('stats.filters')" :size="4" class="filters" role="group">
+        <s-tag
           v-for="chip in chips"
           :key="chip.key"
           :checked="component === chip.key"
@@ -136,9 +142,9 @@ async function copyJson() {
           @update:checked="component = chip.key">
           {{ chip.key === "all" ? t("stats.all") : t(`stats.components.${chip.key}`) }}
           <span class="chip-count">{{ chip.count }}</span>
-        </h-tag>
-      </n-flex>
-      <n-input
+        </s-tag>
+      </s-flex>
+      <s-input
         v-model:value="query"
         :placeholder="t('stats.searchPlaceholder')"
         class="search"
@@ -146,15 +152,15 @@ async function copyJson() {
         <template #prefix>
           <app-icon name="search" />
         </template>
-      </n-input>
-      <n-flex :size="8" :wrap="false" align="center" tag="label">
-        <h-switch v-model:value="user.settings.statsShowKeys" size="small" />
+      </s-input>
+      <s-flex :size="8" :wrap="false" align="center" tag="label">
+        <s-switch v-model:value="user.settings.statsShowKeys" size="small" />
         {{ t("stats.keys") }}
-      </n-flex>
-    </n-flex>
+      </s-flex>
+    </s-flex>
 
     <app-spin :show="!summary.length">
-      <n-empty v-if="noResult" :description="t('stats.noResult', { query })" class="no-result" />
+      <s-empty v-if="noResult" :description="t('stats.noResult', { query })" class="no-result" />
       <stats-summary-view
         v-else-if="view === 'summary'"
         :detail-counts="detailCounts"

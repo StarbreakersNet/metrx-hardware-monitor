@@ -1,7 +1,14 @@
 <script setup>
 import { BYTES_BASE, formatValue, getCommonScale, withOpacity } from "@/appUtils";
-import HPopover from "@/components/c/hPopover.vue";
-import HTag from "@/components/c/hTag.vue";
+import SButton from "@/components/c/sButton.vue";
+import SCard from "@/components/c/sCard.vue";
+import SEllipsis from "@/components/c/sEllipsis.vue";
+import SEmpty from "@/components/c/sEmpty.vue";
+import SFlex from "@/components/c/sFlex.vue";
+import SPopover from "@/components/c/sPopover.vue";
+import SSkeleton from "@/components/c/sSkeleton.vue";
+import STag from "@/components/c/sTag.vue";
+import SText from "@/components/c/sText.vue";
 import { UNITS } from "@/models/units";
 import { continuousRefresh, registerTooltipCustoms } from "@/components/Charts/ChartJsCustoms";
 import { PIN_COLUMN_GAP, PIN_GAP, PIN_WIDTH, pinsPlugin } from "@/components/Charts/ChartJsPins";
@@ -584,7 +591,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <n-card
+  <s-card
     :key="'#' + chartId"
     :class="{
       'edit-mode': editMode,
@@ -599,7 +606,7 @@ onUnmounted(() => {
     <template #header>
       <div class="chart-title">
         <app-icon v-if="user.settings.showChartTitle" :name="props.icon" class="chart-icon" />
-        <n-ellipsis v-if="user.settings.showChartTitle" :line-clamp="1">
+        <s-ellipsis v-if="user.settings.showChartTitle" :line-clamp="1">
           <template #default>
             <strong v-if="series.length === 1" class="chart-component">
               {{ props.description }}
@@ -607,13 +614,13 @@ onUnmounted(() => {
             {{ props.title }}
           </template>
           <template #tooltip>{{ props.title }} {{ props.description }}</template>
-        </n-ellipsis>
+        </s-ellipsis>
       </div>
     </template>
     <template #header-extra>
-      <h-tag v-if="!props.available" size="small" type="warning">
+      <s-tag v-if="!props.available" size="small" type="warning">
         {{ t("charts.unavailable.tag") }}
-      </h-tag>
+      </s-tag>
       <chart-line-last-value
         v-else
         :animation-duration="numberAnimationDuration"
@@ -623,31 +630,31 @@ onUnmounted(() => {
         :unit="props.unit" />
     </template>
     <template #default>
-      <n-empty v-if="!props.available" :show-icon="false" class="chart-unavailable">
-        <n-text strong>{{ t("charts.unavailable.title") }}</n-text>
+      <s-empty v-if="!props.available" :show-icon="false" class="chart-unavailable">
+        <s-text strong>{{ t("charts.unavailable.title") }}</s-text>
         <br />
         {{ t("charts.unavailable.description") }}
         <template #extra>
-          <n-button secondary size="small" @click="emit('hide')">
+          <s-button secondary size="small" @click="emit('hide')">
             <template #icon>
               <app-icon name="eye-off" />
             </template>
             {{ t("charts.unavailable.hide") }}
-          </n-button>
+          </s-button>
         </template>
-      </n-empty>
+      </s-empty>
       <div v-else v-show="isChartVisible" class="chart-wrapper">
         <Line ref="chartRef" :data="lineChartData" :options="lineChartOptions" />
       </div>
       <transition name="fade-skeleton">
         <div v-if="editMode" class="chart-edit">
-          <n-skeleton :animated="false" :sharp="false" class="chart-skeleton" />
-          <n-button size="small" @click="emit('hide')">
+          <s-skeleton :animated="false" :sharp="false" class="chart-skeleton" />
+          <s-button size="small" @click="emit('hide')">
             <template #icon>
               <app-icon name="eye-off" />
             </template>
             {{ t("charts.hideTile") }}
-          </n-button>
+          </s-button>
           <app-icon class="chart-grip" name="grip-vertical" size="22" />
         </div>
       </transition>
@@ -662,10 +669,10 @@ onUnmounted(() => {
         :precision="labelPrecision"
         :unit="props.unit" />
       <transition name="scale">
-        <n-flex v-show="showTools && !editMode" class="card-tools" justify="flex-end">
-          <h-popover v-if="!props.preview">
+        <s-flex v-show="showTools && !editMode" class="card-tools" justify="flex-end">
+          <s-popover v-if="!props.preview">
             <template #trigger>
-              <n-button
+              <s-button
                 :aria-label="t('charts.organize')"
                 size="small"
                 text
@@ -673,19 +680,19 @@ onUnmounted(() => {
                 <template #icon>
                   <app-icon name="edit" />
                 </template>
-              </n-button>
+              </s-button>
             </template>
             <template #default>{{ t("charts.organize") }}</template>
-          </h-popover>
+          </s-popover>
           <chart-line-tools
             ref="chartTools"
             v-model:thresholds-data="thresholdsData"
             :chart-id="chartId"
             :max="props.max" />
-        </n-flex>
+        </s-flex>
       </transition>
     </template>
-  </n-card>
+  </s-card>
 </template>
 
 <style lang="sass" scoped>

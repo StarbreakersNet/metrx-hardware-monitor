@@ -5,7 +5,10 @@ import {
   waitForNetwork,
 } from "@/api/updater";
 import AppUtils, { delay, formatBytes } from "@/appUtils";
-import HPopover from "@/components/c/hPopover.vue";
+import SButton from "@/components/c/sButton.vue";
+import SFlex from "@/components/c/sFlex.vue";
+import SPopover from "@/components/c/sPopover.vue";
+import SText from "@/components/c/sText.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useSystemStore } from "@/stores/system";
 import { useUserStore } from "@/stores/user";
@@ -397,9 +400,9 @@ watch(
   <app-icon v-if="buildType === 'loading'" class="tw:animate-spin" name="compass-filled" />
   <transition v-else mode="out-in" name="insert">
     <div v-if="!isUpdateAvailable">
-      <h-popover trigger="hover">
+      <s-popover trigger="hover">
         <template #trigger>
-          <n-button
+          <s-button
             :aria-label="t('updater.check')"
             :focusable="false"
             :loading="loaders.main.loading"
@@ -413,20 +416,20 @@ watch(
               <app-icon :name="buildType.icon" size="1.1em" />
               {{ system.app.version }}
             </span>
-          </n-button>
+          </s-button>
         </template>
         <template #default>
-          <n-flex :size="0" vertical>
+          <s-flex :size="0" vertical>
             <span>{{ t("updater.buildVersion", { type: buildType.label, version }) }}</span>
-            <n-text depth="3">{{ t("updater.check") }}</n-text>
-          </n-flex>
+            <s-text depth="3">{{ t("updater.check") }}</s-text>
+          </s-flex>
         </template>
-      </h-popover>
+      </s-popover>
     </div>
     <div v-else>
-      <h-popover trigger="hover">
+      <s-popover trigger="hover">
         <template #trigger>
-          <n-button
+          <s-button
             :aria-label="t('updater.install')"
             :loading="loaders.main.loading"
             class="install-button"
@@ -437,10 +440,10 @@ watch(
               <app-icon class="tw:animate-pulse" name="download" />
             </template>
             <span class="install-label">{{ t("updater.newVersion") }}</span>
-          </n-button>
+          </s-button>
         </template>
         <template #default>{{ t("updater.install") }}</template>
-      </h-popover>
+      </s-popover>
     </div>
   </transition>
 </template>

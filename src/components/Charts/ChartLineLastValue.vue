@@ -1,8 +1,10 @@
 <script setup>
 import { formatValue, getCommonScale, getValueUnit, withOpacity } from "@/appUtils";
 import AppSkeletonInput from "@/components/AppSkeletonInput.vue";
-import HTag from "@/components/c/hTag.vue";
-import HTooltip from "@/components/c/hTooltip.vue";
+import SColorPicker from "@/components/c/sColorPicker.vue";
+import SNumberAnimation from "@/components/c/sNumberAnimation.vue";
+import STag from "@/components/c/sTag.vue";
+import STooltip from "@/components/c/sTooltip.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { UNITS } from "@/models/units";
 import { useUserStore } from "@/stores/user";
@@ -91,14 +93,14 @@ function onSerieColorRemove(serie) {
 
 <template>
   <div :class="{ 'is-merged': isMerged }" class="last-values">
-    <h-tooltip v-for="lastValue in lastValueCollection" :key="lastValue.id">
+    <s-tooltip v-for="lastValue in lastValueCollection" :key="lastValue.id">
       <template #trigger>
         <component
-          :is="isMerged ? HTag : 'div'"
+          :is="isMerged ? STag : 'div'"
           :class="`is-${lastValue.colorType}`"
           v-bind="isMerged ? getTagProps(lastValue) : null"
           class="last-value">
-          <n-color-picker
+          <s-color-picker
             :actions="['clear']"
             :modes="['hsl', 'hex']"
             :value="lastValue.color"
@@ -115,11 +117,11 @@ function onSerieColorRemove(serie) {
                 <app-icon :name="lastValue.icon" size="18" />
               </button>
             </template>
-          </n-color-picker>
+          </s-color-picker>
           <app-skeleton-input :show="props.editMode">
             <span v-if="!hasValue(lastValue)" class="mx-figure number">—</span>
             <span v-else class="mx-figure number">
-              <n-number-animation
+              <s-number-animation
                 :duration="props.animationDuration"
                 :from="getAnimationStart(lastValue)"
                 :precision="getPrecision(lastValue.value)"
@@ -133,7 +135,7 @@ function onSerieColorRemove(serie) {
       <template v-if="hasAlert(lastValue)">
         · {{ t(`charts.level.${lastValue.colorType}`) }}
       </template>
-    </h-tooltip>
+    </s-tooltip>
   </div>
 </template>
 

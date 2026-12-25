@@ -1,6 +1,8 @@
 <script setup>
-import HProgress from "@/components/c/hProgress.vue";
-import HTag from "@/components/c/hTag.vue";
+import SFlex from "@/components/c/sFlex.vue";
+import SProgress from "@/components/c/sProgress.vue";
+import STag from "@/components/c/sTag.vue";
+import SText from "@/components/c/sText.vue";
 import { useI18n } from "vue-i18n";
 
 /** Valeur d'une ligne de la page Données : jauge éventuelle, valeur ou « Non remonté », note */
@@ -20,20 +22,20 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <n-flex :size="4" align="end" vertical>
-    <n-flex :wrap="false" align="center" justify="end">
-      <h-progress
+  <s-flex :size="4" align="end" vertical>
+    <s-flex :wrap="false" align="center" justify="end">
+      <s-progress
         v-if="props.showBar && props.row.percent !== undefined"
         :percentage="props.row.percent"
         :status="props.row.warn ? 'error' : 'default'"
         class="value-bar" />
-      <h-tag v-if="props.row.missing" size="small">
+      <s-tag v-if="props.row.missing" size="small">
         {{ t("stats.notReported") }}
-      </h-tag>
-      <n-text v-else class="value-text" strong>{{ props.row.value }}</n-text>
-    </n-flex>
-    <n-text v-if="props.row.note" class="value-note" type="info">{{ props.row.note }}</n-text>
-  </n-flex>
+      </s-tag>
+      <s-text v-else class="value-text" strong>{{ props.row.value }}</s-text>
+    </s-flex>
+    <s-text v-if="props.row.note" class="value-note" type="info">{{ props.row.note }}</s-text>
+  </s-flex>
 </template>
 
 <style lang="sass" scoped>

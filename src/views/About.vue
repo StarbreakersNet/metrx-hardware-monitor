@@ -1,6 +1,14 @@
 <script setup>
 import { currentPlatform } from "@/api/app";
-import HTag from "@/components/c/hTag.vue";
+import SA from "@/components/c/sA.vue";
+import SAlert from "@/components/c/sAlert.vue";
+import SButton from "@/components/c/sButton.vue";
+import SCard from "@/components/c/sCard.vue";
+import SFlex from "@/components/c/sFlex.vue";
+import SGrid from "@/components/c/sGrid.vue";
+import SGridItem from "@/components/c/sGridItem.vue";
+import STag from "@/components/c/sTag.vue";
+import SText from "@/components/c/sText.vue";
 import ChipMark from "@/components/Identity/ChipMark.vue";
 import WordMark from "@/components/Identity/WordMark.vue";
 import LoaderSpinner from "@/components/LoaderSpinner.vue";
@@ -58,7 +66,7 @@ function followPointer(event) {
 }
 </script>
 <template>
-  <n-grid
+  <s-grid
     :x-gap="40"
     :y-gap="24"
     class="about"
@@ -66,79 +74,79 @@ function followPointer(event) {
     responsive="self"
     @pointerleave="gaze = GAZE_REST"
     @pointermove="followPointer">
-    <n-gi>
-      <n-flex :size="0" align="center" vertical>
+    <s-grid-item>
+      <s-flex :size="0" align="center" vertical>
         <loader-spinner :size-ratio="4" lap-duration="2s">
           <div ref="chip">
             <chip-mark :gaze="gaze" :size="140" alive />
           </div>
         </loader-spinner>
         <word-mark :height="32" class="about-name" />
-        <n-text class="mx-figure about-version" depth="3">{{ system.app.version }}</n-text>
+        <s-text class="mx-figure about-version" depth="3">{{ system.app.version }}</s-text>
         <p class="about-tagline">{{ t("about.tagline") }}</p>
-        <n-flex justify="center">
-          <n-button :href="REPOSITORY_URL" tag="a" target="_blank" type="primary">
+        <s-flex justify="center">
+          <s-button :href="REPOSITORY_URL" tag="a" target="_blank" type="primary">
             <template #icon>
               <app-icon name="brand-github" />
             </template>
             {{ t("about.legal.sourceCode") }}
-          </n-button>
-          <n-button :href="bugReportUrl" tag="a" target="_blank">
+          </s-button>
+          <s-button :href="bugReportUrl" tag="a" target="_blank">
             <template #icon>
               <app-icon name="bug-filled" />
             </template>
             {{ t("about.reportBug") }}
-          </n-button>
-        </n-flex>
-      </n-flex>
-    </n-gi>
+          </s-button>
+        </s-flex>
+      </s-flex>
+    </s-grid-item>
 
-    <n-gi>
-      <n-flex size="large" vertical>
+    <s-grid-item>
+      <s-flex size="large" vertical>
         <versions />
-        <n-flex :size="[18, 4]">
-          <n-a v-for="link in LINKS" :key="link.href" :href="link.href" target="_blank">
+        <s-flex :size="[18, 4]">
+          <s-a v-for="link in LINKS" :key="link.href" :href="link.href" target="_blank">
             {{ link.label }}
-          </n-a>
-        </n-flex>
-        <n-alert v-if="user.isEnvDev" type="info">
+          </s-a>
+        </s-flex>
+        <s-alert v-if="user.isEnvDev" type="info">
           <template #header>
             <span>{{ t("common.devEnvironment") }}</span>
           </template>
           <template #default>
             <i18n-t keypath="about.devToolsHint" scope="global" tag="span">
               <template #shortcut>
-                <h-tag v-if="isMacos">⌘ + ⌥ + i</h-tag>
-                <h-tag v-else>CTRL + SHIFT + i</h-tag>
+                <s-tag v-if="isMacos">⌘ + ⌥ + i</s-tag>
+                <s-tag v-else>CTRL + SHIFT + i</s-tag>
               </template>
             </i18n-t>
           </template>
-        </n-alert>
-        <n-alert type="info">
+        </s-alert>
+        <s-alert type="info">
           <template #header>{{ t("about.refreshTitle") }}</template>
           <template #default>
             <i18n-t keypath="about.refreshHint" scope="global" tag="span">
               <template #shortcut>
-                <h-tag v-if="isMacos">⌘ + r</h-tag>
-                <h-tag v-else>CTRL + r</h-tag>
+                <s-tag v-if="isMacos">⌘ + r</s-tag>
+                <s-tag v-else>CTRL + r</s-tag>
               </template>
             </i18n-t>
           </template>
-        </n-alert>
-        <n-card size="small">{{ t("about.osTheme", { theme: osThemeLabel }) }}</n-card>
-        <n-card size="small">
-          <n-flex size="small" vertical>
-            <n-text strong>{{ t("about.legal.copyright", { year: currentYear }) }}</n-text>
+        </s-alert>
+        <s-card size="small">{{ t("about.osTheme", { theme: osThemeLabel }) }}</s-card>
+        <s-card size="small">
+          <s-flex size="small" vertical>
+            <s-text strong>{{ t("about.legal.copyright", { year: currentYear }) }}</s-text>
             <i18n-t keypath="about.legal.license" scope="global" tag="span">
               <template #license>
-                <n-a :href="LICENSE_URL" target="_blank">{{ t("about.legal.licenseName") }}</n-a>
+                <s-a :href="LICENSE_URL" target="_blank">{{ t("about.legal.licenseName") }}</s-a>
               </template>
             </i18n-t>
-          </n-flex>
-        </n-card>
-      </n-flex>
-    </n-gi>
-  </n-grid>
+          </s-flex>
+        </s-card>
+      </s-flex>
+    </s-grid-item>
+  </s-grid>
 </template>
 <style lang="sass" scoped>
 .about

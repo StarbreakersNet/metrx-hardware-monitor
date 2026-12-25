@@ -1,9 +1,13 @@
 <script setup>
 import { currentPlatform, openDevTools } from "@/api/app";
 import { close, getGnomeButtonPosition, minimize, toggleMaximize } from "@/api/window";
-import HPopover from "@/components/c/hPopover.vue";
-import HSwitch from "@/components/c/hSwitch.vue";
-import HTag from "@/components/c/hTag.vue";
+import SButton from "@/components/c/sButton.vue";
+import SButtonGroup from "@/components/c/sButtonGroup.vue";
+import SLayoutHeader from "@/components/c/sLayoutHeader.vue";
+import SPopover from "@/components/c/sPopover.vue";
+import SSpace from "@/components/c/sSpace.vue";
+import SSwitch from "@/components/c/sSwitch.vue";
+import STag from "@/components/c/sTag.vue";
 import ChipMark from "@/components/Identity/ChipMark.vue";
 import WordMark from "@/components/Identity/WordMark.vue";
 import AppMenu from "@/components/Layouts/AppMenu.vue";
@@ -69,7 +73,7 @@ const themeSelector = computed({
 </script>
 
 <template>
-  <n-layout-header
+  <s-layout-header
     :class="{
       'is-mac': currentPlatform === 'macos',
       'controls-left': windowControls.position === 'left',
@@ -78,7 +82,7 @@ const themeSelector = computed({
     :bordered="user.settings.showSideMenu"
     class="header-view"
     data-tauri-drag-region="deep">
-    <h-popover :disabled="!props.ready" placement="bottom-start">
+    <s-popover :disabled="!props.ready" placement="bottom-start">
       <template #trigger>
         <div ref="chip" class="header-brand">
           <chip-mark :closed="!props.ready" :gaze="gaze" :level="level" :size="26" alive />
@@ -86,7 +90,7 @@ const themeSelector = computed({
         </div>
       </template>
       {{ sentence }}
-    </h-popover>
+    </s-popover>
 
     <transition name="fade-y">
       <app-menu v-if="props.ready && !user.settings.showSideMenu" class="header-menu" />
@@ -95,7 +99,7 @@ const themeSelector = computed({
     <div class="header-actions">
       <template v-if="props.ready">
         <transition name="fade-y">
-          <h-switch
+          <s-switch
             v-if="user.settings.theme !== 'system'"
             v-model:value="themeSelector"
             :aria-label="t('header.darkTheme')">
@@ -105,11 +109,11 @@ const themeSelector = computed({
             <template #unchecked>
               <app-icon name="sun-filled" size="1em" />
             </template>
-          </h-switch>
+          </s-switch>
         </transition>
-        <h-popover trigger="hover">
+        <s-popover trigger="hover">
           <template #trigger>
-            <n-button
+            <s-button
               :aria-label="t('header.reportIssue')"
               :focusable="false"
               :href="bugReportUrl"
@@ -122,27 +126,27 @@ const themeSelector = computed({
               <template #icon>
                 <app-icon name="bug-filled" />
               </template>
-            </n-button>
+            </s-button>
           </template>
-          <n-space align="center" size="small">
+          <s-space align="center" size="small">
             <app-icon name="brand-github" />
             {{ t("header.reportIssue") }}
-          </n-space>
-        </h-popover>
-        <h-tag v-if="user.isEnvDev" type="primary">
-          <h-popover trigger="hover">
+          </s-space>
+        </s-popover>
+        <s-tag v-if="user.isEnvDev" type="primary">
+          <s-popover trigger="hover">
             <template #trigger>
               <app-icon name="crane" />
             </template>
             {{ t("common.devEnvironment") }}
-          </h-popover>
-        </h-tag>
+          </s-popover>
+        </s-tag>
         <updater />
       </template>
     </div>
 
-    <n-button-group v-if="windowControls.show" class="header-controls">
-      <n-button
+    <s-button-group v-if="windowControls.show" class="header-controls">
+      <s-button
         :aria-label="t('header.minimize')"
         :focusable="false"
         quaternary
@@ -150,8 +154,8 @@ const themeSelector = computed({
         <template #icon>
           <app-icon name="minus" />
         </template>
-      </n-button>
-      <n-button
+      </s-button>
+      <s-button
         :aria-label="t('header.maximize')"
         :focusable="false"
         quaternary
@@ -159,14 +163,14 @@ const themeSelector = computed({
         <template #icon>
           <app-icon name="square" size=".75em" />
         </template>
-      </n-button>
-      <n-button :aria-label="t('header.close')" :focusable="false" quaternary @click="close()">
+      </s-button>
+      <s-button :aria-label="t('header.close')" :focusable="false" quaternary @click="close()">
         <template #icon>
           <app-icon name="x" />
         </template>
-      </n-button>
-    </n-button-group>
-  </n-layout-header>
+      </s-button>
+    </s-button-group>
+  </s-layout-header>
 </template>
 
 <style lang="sass" scoped>

@@ -1,20 +1,18 @@
 <script setup>
-import { NThing } from "naive-ui";
+import { NAvatar } from "naive-ui";
 
 defineOptions({ inheritAttrs: false });
 </script>
 
 <template>
-  <n-thing class="h-thing" v-bind="$attrs">
+  <n-avatar class="s-avatar" v-bind="$attrs">
     <template v-for="(_, name) in $slots" #[name]="slotProps">
       <slot :name="name" v-bind="slotProps ?? {}" />
     </template>
-  </n-thing>
+  </n-avatar>
 </template>
 
 <style lang="sass" scoped>
-.h-thing :deep(.n-thing-main__description)
-  font-size: 13px
-  font-weight: 400
-  color: var(--mx-muted)
+.s-avatar.n-avatar
+  color: var(--mx-brand)
 </style>

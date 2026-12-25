@@ -24,26 +24,30 @@ export default [
     },
   },
   {
-    // Ces composants de Naive UI passent par leur wrapper, qui porte les valeurs par défaut de l'app
-    files: ["src/**/*.vue"],
+    // Un composant de Naive UI ne s'utilise que par son wrapper, qui porte les valeurs par défaut de l'app
+    files: ["src/**/*.{js,vue}"],
     ignores: ["src/components/c/**"],
     rules: {
-      "vue/no-restricted-html-elements": [
+      "vue/no-undef-components": ["error", { ignorePatterns: ["^router-view$", "^i18n-t$"] }],
+      "no-restricted-imports": [
         "error",
-        ...[
-          "avatar",
-          "float-button",
-          "popover",
-          "progress",
-          "switch",
-          "tag",
-          "thing",
-          "tooltip",
-        ].map(name => ({
-          element: `n-${name}`,
-          message: `Utilise <h-${name}> (src/components/c/).`,
-        })),
+        {
+          patterns: [
+            {
+              group: ["naive-ui"],
+              importNamePattern: "^N[A-Z]",
+              message: "Utilise le wrapper s-* de src/components/c/, à créer s'il n'existe pas.",
+            },
+          ],
+        },
       ],
+    },
+  },
+  {
+    // App.vue pose les providers de Naive UI (thème, langue, messages, barre de chargement)
+    files: ["src/App.vue"],
+    rules: {
+      "no-restricted-imports": "off",
     },
   },
   {

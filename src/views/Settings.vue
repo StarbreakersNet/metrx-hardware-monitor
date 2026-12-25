@@ -1,5 +1,14 @@
 <script setup>
-import HThing from "@/components/c/hThing.vue";
+import SAlert from "@/components/c/sAlert.vue";
+import SButton from "@/components/c/sButton.vue";
+import SFlex from "@/components/c/sFlex.vue";
+import SList from "@/components/c/sList.vue";
+import SListItem from "@/components/c/sListItem.vue";
+import SPopconfirm from "@/components/c/sPopconfirm.vue";
+import STabPane from "@/components/c/sTabPane.vue";
+import STabs from "@/components/c/sTabs.vue";
+import SText from "@/components/c/sText.vue";
+import SThing from "@/components/c/sThing.vue";
 import ChartLine from "@/components/Charts/ChartLine.vue";
 import InputSettings from "@/components/InputSettings.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
@@ -65,23 +74,23 @@ function translateOptions(options) {
 <template>
   <app-page :title="t('menu.settings')">
     <div ref="tabsBox">
-      <n-tabs
+      <s-tabs
         v-model:value="tab"
         :placement="isWide ? 'left' : 'top'"
         :class="slideDirection && `slide-${slideDirection}`"
         animated
         class="settings-tabs"
         type="line">
-        <n-tab-pane v-for="category in categories" :key="category.key" :name="category.key">
+        <s-tab-pane v-for="category in categories" :key="category.key" :name="category.key">
           <template #tab>
-            <n-flex :wrap="false" align="center">
+            <s-flex :wrap="false" align="center">
               <app-icon :name="category.icon" />
               {{ t(`settings.categories.${category.key}`) }}
-            </n-flex>
+            </s-flex>
           </template>
-          <n-flex vertical>
+          <s-flex vertical>
             <template v-if="category.preview && preview">
-              <n-text depth="3">{{ t("settings.preview") }}</n-text>
+              <s-text depth="3">{{ t("settings.preview") }}</s-text>
               <chart-line
                 :buffer-size="user.settings.chartBufferSize"
                 :chart-key="preview.id"
@@ -94,21 +103,21 @@ function translateOptions(options) {
                 :unit="preview.unit"
                 preview />
             </template>
-            <n-list bordered>
-              <n-list-item v-for="setting in category.children" :key="setting.key">
+            <s-list bordered>
+              <s-list-item v-for="setting in category.children" :key="setting.key">
                 <template #prefix>
                   <app-icon :name="setting.icon" size="1.5em" />
                 </template>
-                <h-thing
+                <s-thing
                   :description="t(`settings.items.${setting.key}.description`)"
                   :title="t(`settings.items.${setting.key}.label`)">
-                  <n-alert v-if="setting.info" type="info">
+                  <s-alert v-if="setting.info" type="info">
                     <template #icon>
                       <app-icon name="info-square-rounded" />
                     </template>
                     {{ t(`settings.items.${setting.key}.info`) }}
-                  </n-alert>
-                </h-thing>
+                  </s-alert>
+                </s-thing>
                 <template #suffix>
                   <input-settings
                     :max="setting.max"
@@ -118,19 +127,19 @@ function translateOptions(options) {
                     :store="user"
                     :type="setting.type" />
                 </template>
-              </n-list-item>
-            </n-list>
-          </n-flex>
-        </n-tab-pane>
-        <n-tab-pane name="danger">
+              </s-list-item>
+            </s-list>
+          </s-flex>
+        </s-tab-pane>
+        <s-tab-pane name="danger">
           <template #tab>
-            <n-flex :wrap="false" align="center">
+            <s-flex :wrap="false" align="center">
               <app-icon name="rotate-2" />
               {{ t("settings.categories.danger") }}
-            </n-flex>
+            </s-flex>
           </template>
-          <n-flex align="start" size="large" vertical>
-            <n-alert :show-icon="false" type="info">
+          <s-flex align="start" size="large" vertical>
+            <s-alert :show-icon="false" type="info">
               <i18n-t keypath="settings.reset.info" scope="global" tag="span">
                 <template #allSettings>
                   <strong>{{ t("settings.reset.allSettings") }}</strong>
@@ -142,21 +151,21 @@ function translateOptions(options) {
                   <strong>{{ t("settings.reset.charts") }}</strong>
                 </template>
               </i18n-t>
-            </n-alert>
-            <n-popconfirm
+            </s-alert>
+            <s-popconfirm
               :negative-button-props="{ secondary: true }"
               :positive-button-props="{ type: 'error' }"
               @positive-click="user.resetAllSettings()">
               <template #trigger>
-                <n-button secondary type="error">{{ t("settings.reset.button") }}</n-button>
+                <s-button secondary type="error">{{ t("settings.reset.button") }}</s-button>
               </template>
               <template #default>
-                <n-text>{{ t("settings.reset.confirm") }}</n-text>
+                <s-text>{{ t("settings.reset.confirm") }}</s-text>
               </template>
-            </n-popconfirm>
-          </n-flex>
-        </n-tab-pane>
-      </n-tabs>
+            </s-popconfirm>
+          </s-flex>
+        </s-tab-pane>
+      </s-tabs>
     </div>
   </app-page>
 </template>

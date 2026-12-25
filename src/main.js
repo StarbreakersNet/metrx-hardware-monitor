@@ -12,7 +12,6 @@ import Home from "@/views/Home.vue";
 import NodesList from "@/views/NodesList.vue";
 import ProbesSettings from "@/views/ProbesSettings.vue";
 import Settings from "@/views/Settings.vue";
-import naive from "naive-ui";
 import { createPinia } from "pinia";
 import { createPersistedState } from "pinia-plugin-persistedstate";
 import { createApp } from "vue";
@@ -49,7 +48,6 @@ async function bootstrap() {
 
   app.use(pinia);
   app.use(i18n);
-  app.use(naive);
   app.use(router);
   app.mount("#app");
 }

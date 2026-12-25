@@ -1,4 +1,5 @@
 <script setup>
+import SLayoutContent from "@/components/c/sLayoutContent.vue";
 const props = defineProps({
   color: {
     type: String,
@@ -12,11 +13,11 @@ const props = defineProps({
 </script>
 
 <template>
-  <n-layout-content :native-scrollbar="false" class="scroll-layout-container">
+  <s-layout-content class="scroll-layout-container">
     <div class="scroll-layout-content">
       <slot name="default" />
     </div>
-  </n-layout-content>
+  </s-layout-content>
 </template>
 
 <style lang="sass" scoped>
