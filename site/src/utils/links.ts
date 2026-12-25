@@ -1,0 +1,10 @@
+export const REPOSITORY_URL = "https://github.com/StarbreakersNet/metrx-hardware-monitor";
+export const RELEASES_URL = `${REPOSITORY_URL}/releases`;
+export const ISSUES_URL = `${REPOSITORY_URL}/issues`;
+export const LATEST_RELEASE_URL = `${RELEASES_URL}/latest`;
+export const WINDOWS_DOWNLOAD_URL = `${LATEST_RELEASE_URL}/download/Metrx-Windows.exe`;
+export const MACOS_DOWNLOAD_URL = `${LATEST_RELEASE_URL}/download/Metrx-macOS.dmg`;
+export const DEB_DOWNLOAD_URL = `${LATEST_RELEASE_URL}/download/Metrx-Linux.deb`;
+export const APPIMAGE_DOWNLOAD_URL = `${LATEST_RELEASE_URL}/download/Metrx-Linux.AppImage`;
+export const MIROAR_URL = "https://github.com/StarbreakersNet/miroar";
+export const BASKUL_URL = "https://github.com/StarbreakersNet/baskul";

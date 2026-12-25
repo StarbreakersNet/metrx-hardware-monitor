@@ -1,0 +1,252 @@
+{
+  "meta": {
+    "title": "Metrx, gardez un œil sur la puce",
+    "description": "Metrx affiche en direct les températures, la charge et la mémoire de votre ordinateur. Gratuit et open source, pour Windows, macOS et Linux."
+  },
+  "nav": {
+    "label": "Principale",
+    "dashboard": "Tableau de bord",
+    "thresholds": "Seuils",
+    "data": "Données",
+    "story": "Histoire",
+    "download": "Télécharger",
+    "language": "English"
+  },
+  "controls": {
+    "top": "Revenir en haut",
+    "play": "Lancer les animations",
+    "pause": "Mettre les animations en pause"
+  },
+  "hero": {
+    "title": "Gardez un œil sur la puce",
+    "text": "Metrx montre en direct ce que vit votre ordinateur : températures, charge, mémoire. Descendez, on entre dans la machine.",
+    "download": "Télécharger",
+    "downloadHint": "C'est gratuit",
+    "code": "Voir le code",
+    "codeHint": "Tout est public"
+  },
+  "chapters": [
+    {
+      "title": "Au repos, elle ne dort que d'un œil",
+      "text": "Presque rien ne tourne, presque rien ne chauffe. Regardez bien ces chiffres : c'est votre machine quand tout va bien."
+    },
+    {
+      "title": "Vous lancez un jeu, elle ouvre l'œil",
+      "text": "Le processeur s'éveille, et les données partent dans tous les sens. En une seconde, ce n'est plus la même machine."
+    },
+    {
+      "title": "La mémoire se remplit",
+      "text": "Décors, sons, personnages : tout ce qui doit être prêt tout de suite vient s'y ranger. Vous voyez la place qu'il reste."
+    },
+    {
+      "title": "Et puis ça se met à souffler",
+      "text": "La carte graphique travaille à fond, les ventilateurs accélèrent. Sans Metrx, vous n'auriez que le bruit."
+    },
+    {
+      "title": "83 °C. Voilà pourquoi.",
+      "text": "La température a dépassé la limite que vous aviez choisie, alors le chiffre a changé de couleur. Un coup d'œil suffit."
+    },
+    {
+      "title": "Vous fermez le jeu, tout redescend",
+      "text": "Les ventilateurs se calment, les courbes retombent. La prochaine fois, vous saurez ce qui est normal chez vous."
+    },
+    {
+      "title": "Tout ça tient dans une fenêtre",
+      "text": "C'est Metrx. Voici ce que vous pouvez en faire."
+    }
+  ],
+  "units": {
+    "gigabytes": "Go"
+  },
+  "readings": {
+    "cpuTemperature": "Processeur",
+    "memory": "Mémoire",
+    "gpuTemperature": "Carte graphique",
+    "cpuUsage": "Charge du CPU",
+    "gpuUsage": "Charge du GPU",
+    "gpuFan": "Ventilateur"
+  },
+  "dashboard": {
+    "title": "Rangez-le comme votre bureau",
+    "text": "Dix mesures au choix. Gardez celles qui vous parlent, déplacez-les, fusionnez deux courbes pour les comparer.",
+    "columns": "Colonnes",
+    "merge": "Fusionner les mémoires",
+    "split": "Séparer les mémoires",
+    "dark": "Thème sombre",
+    "light": "Thème clair",
+    "shown": "Tuiles affichées",
+    "merged": "Mémoire et vidéo",
+    "empty": "Vous avez tout masqué. La puce fait la sieste.",
+    "move": "Déplacer « {name} », avec les flèches du clavier",
+    "tiles": {
+      "cpuTemperature": "Température CPU",
+      "gpuTemperature": "Température GPU",
+      "memory": "Mémoire",
+      "cpuUsage": "Utilisation CPU",
+      "gpuUsage": "Utilisation GPU",
+      "gpuFan": "Ventilateur GPU",
+      "videoMemory": "Mémoire vidéo",
+      "gpuPower": "Puissance GPU",
+      "cpuClock": "Horloge CPU",
+      "gpuClock": "Horloge GPU"
+    }
+  },
+  "thresholds": {
+    "title": "C'est vous qui dites quand c'est trop",
+    "text": "Chaque graphique a deux seuils. Déplacez-les : dès que la valeur en passe un, elle change de couleur.",
+    "warning": "Avertissement",
+    "danger": "Danger",
+    "drawing": "Une courbe de température et ses deux seuils",
+    "states": {
+      "normal": "Tout va bien",
+      "warning": "Ça chauffe",
+      "danger": "C'est trop"
+    }
+  },
+  "data": {
+    "title": "Et si vous voulez tout savoir",
+    "text": "La page Données montre chaque valeur que votre machine donne. Cherchez, tout le reste s'efface.",
+    "search": "Rechercher une donnée",
+    "showKeys": "Afficher les clés",
+    "showNames": "Afficher les noms",
+    "copy": "Copier en JSON",
+    "copied": "Copié",
+    "refused": "Copie refusée",
+    "countNone": "Aucune donnée ne correspond",
+    "countOne": "1 valeur d'exemple",
+    "countMany": "{count} valeurs d'exemple",
+    "examples": ["temp", "swap", "cache", "ventil"]
+  },
+  "tray": {
+    "title": "Le reste du temps, on l'oublie",
+    "text": "Metrx se range dans la barre de menus du Mac ou près de l'horloge de Windows. Il attend là, l'œil ouvert.",
+    "menu": "Menu de Metrx",
+    "open": "Ouvrir",
+    "startOnLogin": "Lancer au démarrage",
+    "openMinimized": "Ouvrir minimisé",
+    "quit": "Quitter",
+    "facts": {
+      "measured": {
+        "title": "Il ne mesure que ce qui s'affiche",
+        "text": "Une tuile masquée n'est plus interrogée. Vous choisissez aussi la fréquence des mesures."
+      },
+      "updated": {
+        "title": "Il se met à jour",
+        "text": "La nouvelle version se télécharge pendant que vous travaillez, et s'installe quand vous fermez Metrx."
+      },
+      "unavailable": {
+        "title": "Il dit quand il ne sait pas",
+        "text": "Votre matériel ne donne pas une valeur ? Metrx affiche « Non disponible », pas un faux zéro."
+      }
+    }
+  },
+  "privacy": {
+    "title": "Vos mesures ne sortent pas",
+    "text": "Elles restent sur votre ordinateur. Metrx ne contacte que GitHub, pour savoir s'il existe une nouvelle version.",
+    "cut": "Couper les mises à jour",
+    "restore": "Remettre les mises à jour",
+    "connected": "Un seul fil sort : les mises à jour.",
+    "isolated": "Plus rien ne sort tout seul.",
+    "drawing": "Une puce dont tous les fils font demi-tour, sauf un qui rejoint GitHub"
+  },
+  "family": {
+    "title": "Trois apps, un même atelier",
+    "text": "Metrx surveille le PC. Miroar en montre l'écran sur votre Mac. Baskul y emmène votre clavier et votre souris.",
+    "miroar": {
+      "text": "L'écran de votre PC, en direct dans une fenêtre du Mac.",
+      "link": "Découvrir Miroar"
+    },
+    "baskul": {
+      "text": "Un clavier, une souris et un presse-papiers pour tous vos ordinateurs.",
+      "link": "Découvrir Baskul"
+    }
+  },
+  "story": {
+    "title": "Metrx, depuis 2022",
+    "paragraphs": [],
+    "author": "TheRedfoox, à l'origine de Metrx",
+    "steps": [
+      {
+        "date": "9 février 2022",
+        "text": "Une fenêtre, deux températures : celle du processeur et celle de la carte graphique."
+      },
+      {
+        "date": "12 mai 2024",
+        "text": "Tout est réécrit avec Vue 3. Metrx devient une app de bureau."
+      },
+      {
+        "date": "7 novembre 2026",
+        "text": "Metrx 2.0 quitte Electron pour Tauri, et parle aussi anglais."
+      },
+      {
+        "date": "24 décembre 2026",
+        "text": "Metrx 2.1 ouvre la page Données et fusionne les courbes."
+      }
+    ]
+  },
+  "download": {
+    "title": "Réveillez la vôtre",
+    "text": "Gratuit et open source, sous licence GPL-3.0.",
+    "windows": {
+      "name": "Metrx pour Windows",
+      "action": "Télécharger l'installeur",
+      "text": "Windows 10 ou 11, 64 bits."
+    },
+    "macos": {
+      "name": "Metrx pour macOS",
+      "action": "Télécharger le .dmg",
+      "text": "macOS 13 ou plus récent, puce Apple."
+    },
+    "linux": {
+      "name": "Metrx pour Linux",
+      "action": "Choisir le paquet",
+      "text": "64 bits, en {deb} ou en {appimage}.",
+      "deb": "paquet .deb",
+      "appimage": "AppImage"
+    }
+  },
+  "trust": {
+    "title": "Windows et macOS peuvent vous avertir, une fois",
+    "text": "L'installeur Windows n'est pas encore signé, et l'app macOS n'est pas encore vérifiée par Apple. Les deux systèmes peuvent donc hésiter au premier lancement.",
+    "proof": "Le code est public, et chaque version est fabriquée par GitHub à partir de ce code.",
+    "link": "Lire le code",
+    "windows": {
+      "title": "Sur Windows",
+      "steps": ["Cliquez sur Informations complémentaires", "Puis sur Exécuter quand même"]
+    },
+    "macos": {
+      "title": "Sur macOS",
+      "steps": [
+        "Fermez le message, puis ouvrez Réglages Système",
+        "Dans Confidentialité et sécurité, cliquez sur Ouvrir quand même"
+      ]
+    }
+  },
+  "faq": {
+    "title": "Avant de vous lancer",
+    "items": [
+      {
+        "question": "Pourquoi une valeur est-elle « Non disponible » ?",
+        "answer": "Votre matériel ou votre système ne la donne pas. Beaucoup de portables ne communiquent pas la vitesse de leur ventilateur, par exemple. Vous pouvez masquer la tuile."
+      },
+      {
+        "question": "Est-ce que Metrx ralentit l'ordinateur ?",
+        "answer": "Mesurer demande toujours un peu de travail. C'est pour ça que Metrx n'interroge que les tuiles affichées, et que vous réglez la fréquence."
+      },
+      {
+        "question": "Peut-il régler mes ventilateurs ?",
+        "answer": "Non. Metrx regarde, il ne touche à rien."
+      },
+      {
+        "question": "Il parle quelles langues ?",
+        "answer": "Français et anglais. Il suit la langue de votre système, et vous pouvez en changer."
+      }
+    ]
+  },
+  "footer": {
+    "releases": "Versions",
+    "code": "GitHub",
+    "issue": "Signaler un problème",
+    "note": "Les mesures de cette page sont des exemples."
+  }
+}

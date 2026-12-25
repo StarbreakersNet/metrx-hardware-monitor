@@ -1,0 +1,115 @@
+@use "@fontsource-variable/inter/wght.css" as inter;
+@use "@fontsource-variable/oxanium/wght.css" as oxanium;
+@use "@/assets/variables";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  overflow-x: clip;
+  background: variables.$night;
+  color-scheme: light;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: variables.$paper;
+  color: variables.$ink;
+  font: 400 18px/1.55 variables.$text-font;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-family: variables.$title-font;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(46px, 7.4vw, 122px);
+  line-height: 0.94;
+
+  @media (max-width: variables.$narrow) {
+    font-size: clamp(44px, 13.4vw, 92px);
+  }
+}
+
+h2 {
+  max-width: 11.5em;
+  font-size: clamp(38px, 5.4vw, 84px);
+}
+
+h3 {
+  font-size: 24px;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+p {
+  max-width: 34em;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+svg text {
+  font-family: variables.$title-font;
+  font-weight: 700;
+}
+
+:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,76 @@
+@use "@/assets/variables";
+
+@mixin page {
+  width: min(variables.$page-width, 100% - 2 * variables.$gutter);
+  margin-inline: auto;
+}
+
+@mixin section {
+  position: relative;
+  padding-block: clamp(76px, 13vh, 150px);
+
+  p {
+    font-size: 20px;
+
+    @media (max-width: variables.$narrow) {
+      font-size: 18px;
+    }
+  }
+}
+
+/// Deux colonnes, puis une seule sur un petit écran.
+@mixin columns($first: 1fr, $second: 1fr) {
+  display: grid;
+  grid-template-columns: minmax(0, $first) minmax(0, $second);
+
+  @media (max-width: variables.$narrow) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@mixin controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+@mixin figure($size, $line-height: 1.1) {
+  font: 700 #{$size}/#{$line-height} variables.$title-font;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@mixin menu-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 7px;
+    height: 3px;
+    border-radius: 2px;
+    background: variables.$bright;
+    clip-path: inset(0 50%);
+    transition: clip-path 0.35s variables.$lid;
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    clip-path: inset(0);
+  }
+}

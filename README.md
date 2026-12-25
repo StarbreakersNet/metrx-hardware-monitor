@@ -7,6 +7,8 @@
 
 A [Tauri](https://tauri.app) application with Vue that allows users to monitor their hardware status in real-time. This application provides a user-friendly interface to display various hardware metrics, making it easier for users to keep an eye on their system's health and performance.
 
+**Website**: <https://starbreakersnet.github.io/metrx-hardware-monitor/>
+
 ## Download
 
 Download the installer for your system from the [latest release](https://github.com/StarbreakersNet/metrx-hardware-monitor/releases/latest):
@@ -43,6 +45,7 @@ src/            Vue 3 interface (Naive UI, Chart.js, Pinia)
   api/          Thin wrappers around the Tauri APIs used by the interface
 src-tauri/      Rust backend: window, tray, settings, auto-updater, sidecar relay
 src-sidecar/    Metrics collector: Bun + systeminformation, compiled to a standalone binary
+site/           Website: Vue 3 and three.js, on its own (dependencies, checks, translations)
 ```
 
 Hardware metrics are collected by [systeminformation](https://systeminformation.io) running in a
@@ -127,6 +130,20 @@ yarn lint
 ```bash
 yarn format
 ```
+
+### Website
+
+The website lives in `site/`, with its own dependencies:
+
+```sh
+cd site
+yarn install
+yarn dev
+```
+
+`yarn build` writes one ready-made page per language in `site/dist`. A merge into `main` that
+changes `site/` or `locales/` puts it online on GitHub Pages (`site.yml` workflow). Its texts are in
+`site/src/locales`, except the names on the data wall, which come from the application's `locales/`.
 
 ## Releases
 

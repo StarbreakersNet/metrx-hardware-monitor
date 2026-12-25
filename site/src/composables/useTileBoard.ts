@@ -1,0 +1,77 @@
+import { computed, reactive, ref } from "vue";
+import type { TileKey } from "@/utils/dashboard/samples";
+
+const HIDDEN_AT_FIRST: TileKey[] = ["videoMemory", "gpuPower", "cpuClock", "gpuClock"];
+
+/** Ce qu'on peut faire du tableau de bord : ranger, masquer, fusionner, changer de thème. */
+export function useTileBoard() {
+  const order = ref<TileKey[]>([
+    "cpuTemperature",
+    "gpuTemperature",
+    "memory",
+    "cpuUsage",
+    "gpuUsage",
+    "gpuFan",
+    "videoMemory",
+    "gpuPower",
+    "cpuClock",
+    "gpuClock",
+  ]);
+  const hidden = reactive(new Set(HIDDEN_AT_FIRST));
+  const columns = ref(3);
+  const isMerged = ref(false);
+  const isDark = ref(false);
+
+  const shown = computed(() =>
+    order.value.filter(key => !hidden.has(key) && !(isMerged.value && key === "videoMemory"))
+  );
+
+  function moveTo(key: TileKey, index: number) {
+    const other = shown.value[index];
+    if (other && other !== key) {
+      const target = order.value.indexOf(other);
+      const rest = order.value.filter(item => item !== key);
+      rest.splice(target, 0, key);
+      order.value = rest;
+    }
+  }
+
+  function toggleTile(key: TileKey) {
+    if (key === "videoMemory") {
+      isMerged.value = false;
+    }
+    if (hidden.has(key)) {
+      hidden.delete(key);
+    } else {
+      hidden.add(key);
+    }
+  }
+
+  function setMerged(value: boolean) {
+    isMerged.value = value;
+    if (value) {
+      hidden.delete("memory");
+    }
+  }
+
+  /** Ce que la démonstration montre toute seule, dans l'ordre. */
+  const showcase = [
+    () => moveTo("gpuTemperature", 0),
+    () => setMerged(true),
+    () => hidden.delete("gpuPower"),
+    () => (isDark.value = true),
+    () => moveTo("memory", 0),
+    () => {
+      setMerged(false);
+      hidden.delete("videoMemory");
+    },
+    () => {
+      hidden.add("gpuPower");
+      hidden.add("videoMemory");
+    },
+    () => (isDark.value = false),
+    () => moveTo("cpuTemperature", 0),
+  ];
+
+  return { hidden, columns, isMerged, isDark, shown, showcase, moveTo, toggleTile, setMerged };
+}
