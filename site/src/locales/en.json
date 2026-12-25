@@ -1,0 +1,252 @@
+{
+  "meta": {
+    "title": "Metrx, keep an eye on your chip",
+    "description": "Metrx shows your computer's temperatures, load and memory, live. Free and open source, for Windows, macOS and Linux."
+  },
+  "nav": {
+    "label": "Main",
+    "dashboard": "Dashboard",
+    "thresholds": "Thresholds",
+    "data": "Data",
+    "story": "Story",
+    "download": "Download",
+    "language": "Français"
+  },
+  "controls": {
+    "top": "Back to top",
+    "play": "Play the animations",
+    "pause": "Pause the animations"
+  },
+  "hero": {
+    "title": "Keep an eye on your chip",
+    "text": "Metrx shows what your computer is going through, live: temperatures, load, memory. Scroll down, we're going inside.",
+    "download": "Download",
+    "downloadHint": "It's free",
+    "code": "See the code",
+    "codeHint": "It's all public"
+  },
+  "chapters": [
+    {
+      "title": "At rest, it sleeps with one eye open",
+      "text": "Hardly anything runs, hardly anything warms up. Take a good look at these numbers: this is your machine when all is well."
+    },
+    {
+      "title": "You start a game, and it's wide awake",
+      "text": "The processor wakes up, and data rushes off in every direction. Within a second, it's a different machine."
+    },
+    {
+      "title": "The memory fills up",
+      "text": "Scenery, sounds, characters: everything that must be ready at once goes in here. You can see how much room is left."
+    },
+    {
+      "title": "Then it starts to blow",
+      "text": "The graphics card is flat out, the fans speed up. Without Metrx, all you would get is the noise."
+    },
+    {
+      "title": "83 °C. That's why.",
+      "text": "The temperature went over the limit you had chosen, so the number changed colour. One glance is enough."
+    },
+    {
+      "title": "You quit the game, it all settles",
+      "text": "The fans calm down, the curves drop. Next time, you'll know what is normal for your machine."
+    },
+    {
+      "title": "All of it fits in one window",
+      "text": "That's Metrx. Here is what you can do with it."
+    }
+  ],
+  "units": {
+    "gigabytes": "GB"
+  },
+  "readings": {
+    "cpuTemperature": "Processor",
+    "memory": "Memory",
+    "gpuTemperature": "Graphics card",
+    "cpuUsage": "CPU load",
+    "gpuUsage": "GPU load",
+    "gpuFan": "Fan"
+  },
+  "dashboard": {
+    "title": "Arrange it like your desk",
+    "text": "Ten readings to choose from. Keep the ones that speak to you, move them around, merge two curves to compare them.",
+    "columns": "Columns",
+    "merge": "Merge the memories",
+    "split": "Split the memories",
+    "dark": "Dark theme",
+    "light": "Light theme",
+    "shown": "Tiles shown",
+    "merged": "Memory and video",
+    "empty": "You hid everything. The chip is taking a nap.",
+    "move": "Move \"{name}\" with the arrow keys",
+    "tiles": {
+      "cpuTemperature": "CPU temperature",
+      "gpuTemperature": "GPU temperature",
+      "memory": "Memory",
+      "cpuUsage": "CPU usage",
+      "gpuUsage": "GPU usage",
+      "gpuFan": "GPU fan",
+      "videoMemory": "Video memory",
+      "gpuPower": "GPU power",
+      "cpuClock": "CPU clock",
+      "gpuClock": "GPU clock"
+    }
+  },
+  "thresholds": {
+    "title": "You say when it's too much",
+    "text": "Every chart has two thresholds. Move them: as soon as the value crosses one, it changes colour.",
+    "warning": "Warning",
+    "danger": "Danger",
+    "drawing": "A temperature curve and its two thresholds",
+    "states": {
+      "normal": "All is well",
+      "warning": "Getting warm",
+      "danger": "Too much"
+    }
+  },
+  "data": {
+    "title": "And if you want to know it all",
+    "text": "The Data page shows every value your machine gives. Search, and everything else fades away.",
+    "search": "Search for a reading",
+    "showKeys": "Show keys",
+    "showNames": "Show names",
+    "copy": "Copy as JSON",
+    "copied": "Copied",
+    "refused": "Copy refused",
+    "countNone": "Nothing matches",
+    "countOne": "1 sample value",
+    "countMany": "{count} sample values",
+    "examples": ["temp", "swap", "cache", "fan"]
+  },
+  "tray": {
+    "title": "The rest of the time, forget it",
+    "text": "Metrx tucks itself into the Mac menu bar, or next to the Windows clock. It waits there, eye open.",
+    "menu": "Metrx menu",
+    "open": "Open",
+    "startOnLogin": "Start on login",
+    "openMinimized": "Open minimised",
+    "quit": "Quit",
+    "facts": {
+      "measured": {
+        "title": "It only measures what's on show",
+        "text": "A hidden tile is no longer queried. You choose how often it measures, too."
+      },
+      "updated": {
+        "title": "It updates itself",
+        "text": "The new version downloads while you work, and installs when you close Metrx."
+      },
+      "unavailable": {
+        "title": "It says when it doesn't know",
+        "text": "Your hardware doesn't give a value? Metrx shows \"Unavailable\", not a false zero."
+      }
+    }
+  },
+  "privacy": {
+    "title": "Your readings stay home",
+    "text": "They stay on your computer. Metrx only contacts GitHub, to find out whether there is a new version.",
+    "cut": "Turn updates off",
+    "restore": "Turn updates back on",
+    "connected": "Only one wire goes out: updates.",
+    "isolated": "Nothing goes out by itself any more.",
+    "drawing": "A chip whose wires all turn back, except one that reaches GitHub"
+  },
+  "family": {
+    "title": "Three apps, one workshop",
+    "text": "Metrx watches the PC. Miroar shows its screen on your Mac. Baskul takes your keyboard and mouse there.",
+    "miroar": {
+      "text": "Your PC's screen, live in a window on the Mac.",
+      "link": "Discover Miroar"
+    },
+    "baskul": {
+      "text": "One keyboard, mouse and clipboard for all your computers.",
+      "link": "Discover Baskul"
+    }
+  },
+  "story": {
+    "title": "Metrx, since 2022",
+    "paragraphs": [],
+    "author": "TheRedfoox, who started Metrx",
+    "steps": [
+      {
+        "date": "9 February 2022",
+        "text": "One window, two temperatures: the processor's and the graphics card's."
+      },
+      {
+        "date": "12 May 2024",
+        "text": "Everything is rewritten with Vue 3. Metrx becomes a desktop app."
+      },
+      {
+        "date": "7 November 2026",
+        "text": "Metrx 2.0 leaves Electron for Tauri, and speaks English too."
+      },
+      {
+        "date": "24 December 2026",
+        "text": "Metrx 2.1 opens the Data page and merges curves."
+      }
+    ]
+  },
+  "download": {
+    "title": "Wake yours up",
+    "text": "Free and open source, under the GPL-3.0 licence.",
+    "windows": {
+      "name": "Metrx for Windows",
+      "action": "Download the installer",
+      "text": "Windows 10 or 11, 64-bit."
+    },
+    "macos": {
+      "name": "Metrx for macOS",
+      "action": "Download the .dmg",
+      "text": "macOS 13 or later, Apple chip."
+    },
+    "linux": {
+      "name": "Metrx for Linux",
+      "action": "Pick a package",
+      "text": "64-bit, as a {deb} or an {appimage}.",
+      "deb": ".deb package",
+      "appimage": "AppImage"
+    }
+  },
+  "trust": {
+    "title": "Windows and macOS may warn you, once",
+    "text": "The Windows installer is not signed yet, and the macOS app is not yet checked by Apple. Both systems may hesitate on first launch.",
+    "proof": "The code is public, and GitHub builds every version from that code.",
+    "link": "Read the code",
+    "windows": {
+      "title": "On Windows",
+      "steps": ["Click More info", "Then Run anyway"]
+    },
+    "macos": {
+      "title": "On macOS",
+      "steps": [
+        "Close the message, then open System Settings",
+        "Under Privacy & Security, click Open Anyway"
+      ]
+    }
+  },
+  "faq": {
+    "title": "Before you start",
+    "items": [
+      {
+        "question": "Why is a value \"Unavailable\"?",
+        "answer": "Your hardware or your system doesn't give it. Many laptops don't report their fan speed, for example. You can hide the tile."
+      },
+      {
+        "question": "Does Metrx slow the computer down?",
+        "answer": "Measuring always takes a little work. That's why Metrx only queries the tiles on show, and why you set how often."
+      },
+      {
+        "question": "Can it control my fans?",
+        "answer": "No. Metrx looks, it doesn't touch anything."
+      },
+      {
+        "question": "Which languages does it speak?",
+        "answer": "French and English. It follows your system language, and you can change it."
+      }
+    ]
+  },
+  "footer": {
+    "releases": "Releases",
+    "code": "GitHub",
+    "issue": "Report a problem",
+    "note": "The readings on this page are examples."
+  }
+}

@@ -1,0 +1,30 @@
+$night: #0b2025;
+$night-field: #17414a;
+$night-text: #eef6f6;
+$night-soft: #b4cbcf;
+$ink: #0e1b1e;
+$soft: #50646a;
+$paper: #eff4f4;
+$line: #d3dee0;
+$field: #dfe9e9;
+$hover: #d8f3f1;
+$brand: #007a80;
+$bright: #2bdddd;
+$deep: #04211f;
+$aqua: #c2f3ef;
+$aqua-soft: #16474b;
+$window: #f7fafa;
+$square: #c9d6d8;
+$sun: #ffc65c;
+$red: #c81e1e;
+
+$narrow: 900px;
+$short: "(max-height: 540px) and (min-aspect-ratio: 5/4)";
+
+$gutter: clamp(20px, 5vw, 72px);
+$page-width: 1320px;
+// La paupière qui s'ouvre : tous les mouvements du site en viennent
+$lid: cubic-bezier(0.3, 0.9, 0.25, 1);
+
+$title-font: "Oxanium Variable", system-ui, sans-serif;
+$text-font: "Inter Variable", system-ui, sans-serif;
