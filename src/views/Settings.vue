@@ -7,7 +7,7 @@ import { getChartEntries, getVisibleEntries } from "@/models/chartEntries";
 import settingsAvailable from "@/models/settingsAvailable";
 import { useSystemStore } from "@/stores/system";
 import { useUserStore } from "@/stores/user";
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 const user = useUserStore();
@@ -30,6 +30,17 @@ const resizeObserver = new ResizeObserver(([{ contentRect }]) => {
 
 onMounted(() => resizeObserver.observe(tabsBox.value));
 onBeforeUnmount(() => resizeObserver.disconnect());
+
+// Naive UI n'anime le contenu des onglets que s'ils sont au-dessus ou en dessous
+const slideDirection = ref(null);
+const tabNames = [...categories.map(({ key }) => key), "danger"];
+
+watch(tab, (name, previous) => {
+  slideDirection.value = tabNames.indexOf(name) > tabNames.indexOf(previous) ? "next" : "prev";
+});
+onDeactivated(() => {
+  slideDirection.value = null;
+});
 
 // Une tuile de l'accueil, pour voir l'effet des réglages des graphiques sans changer de page
 const preview = computed(() =>
@@ -56,6 +67,7 @@ function translateOptions(options) {
       <n-tabs
         v-model:value="tab"
         :placement="isWide ? 'left' : 'top'"
+        :class="slideDirection && `slide-${slideDirection}`"
         animated
         class="settings-tabs"
         type="line">
@@ -148,7 +160,21 @@ function translateOptions(options) {
   </app-page>
 </template>
 <style lang="sass" scoped>
+@keyframes slide-pane
+  from
+    opacity: 0
+    transform: translateY(var(--slide-from))
+
 .settings-tabs
+  &.slide-next
+    --slide-from: 32px
+
+  &.slide-prev
+    --slide-from: -32px
+
+  &.n-tabs--left:is(.slide-next, .slide-prev) :deep(.n-tab-pane)
+    animation: slide-pane .2s cubic-bezier(.4, 0, .2, 1)
+
   :deep(.n-list-item__prefix)
     display: flex
     color: var(--mx-muted)
