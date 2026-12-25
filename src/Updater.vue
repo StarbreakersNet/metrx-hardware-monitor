@@ -5,6 +5,7 @@ import {
   waitForNetwork,
 } from "@/api/updater";
 import AppUtils, { delay, formatBytes } from "@/appUtils";
+import HPopover from "@/components/c/hPopover.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useSystemStore } from "@/stores/system";
 import { useUserStore } from "@/stores/user";
@@ -396,7 +397,7 @@ watch(
   <app-icon v-if="buildType === 'loading'" class="tw:animate-spin" name="compass-filled" />
   <transition v-else mode="out-in" name="insert">
     <div v-if="!isUpdateAvailable">
-      <n-popover :show-arrow="false" trigger="hover">
+      <h-popover trigger="hover">
         <template #trigger>
           <n-button
             :aria-label="t('updater.check')"
@@ -420,10 +421,10 @@ watch(
             <n-text depth="3">{{ t("updater.check") }}</n-text>
           </n-flex>
         </template>
-      </n-popover>
+      </h-popover>
     </div>
     <div v-else>
-      <n-popover :show-arrow="false" trigger="hover">
+      <h-popover trigger="hover">
         <template #trigger>
           <n-button
             :aria-label="t('updater.install')"
@@ -439,7 +440,7 @@ watch(
           </n-button>
         </template>
         <template #default>{{ t("updater.install") }}</template>
-      </n-popover>
+      </h-popover>
     </div>
   </transition>
 </template>

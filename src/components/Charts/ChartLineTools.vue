@@ -1,4 +1,5 @@
 <script setup>
+import HPopover from "@/components/c/hPopover.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import chartLineToolsAvailable from "@/models/chartLineToolsAvailable";
 import { useUserStore } from "@/stores/user";
@@ -147,7 +148,7 @@ defineExpose({
 </script>
 
 <template>
-  <n-popover :show-arrow="false" style="padding: 0" trigger="click">
+  <h-popover style="padding: 0" trigger="click">
     <template #trigger>
       <n-button :aria-label="t('charts.tools.title')" size="small" text>
         <template #icon>
@@ -164,7 +165,7 @@ defineExpose({
           </n-flex>
         </template>
         <template #header-extra>
-          <n-popover :show-arrow="false" placement="right" trigger="hover">
+          <h-popover placement="right" trigger="hover">
             <template #trigger>
               <n-button :disabled="!canResetThresholds" size="small" text @click="resetThresholds">
                 <template #icon>
@@ -173,7 +174,7 @@ defineExpose({
               </n-button>
             </template>
             <template #default>{{ t("common.reset") }}</template>
-          </n-popover>
+          </h-popover>
         </template>
         <template #default>
           <n-flex vertical>
@@ -222,7 +223,7 @@ defineExpose({
         </template>
       </n-card>
     </template>
-  </n-popover>
+  </h-popover>
 </template>
 
 <style lang="sass" scoped>

@@ -1,4 +1,5 @@
 <script setup>
+import HSwitch from "@/components/c/hSwitch.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { computed } from "vue";
 
@@ -93,11 +94,7 @@ const value = computed({
     :max="max"
     class="field"
     @update:value="updateValue($event)" />
-  <n-switch
-    v-else-if="type === 'switch'"
-    :round="false"
-    :value="value"
-    @update:value="updateValue($event)" />
+  <h-switch v-else-if="type === 'switch'" :value="value" @update:value="updateValue($event)" />
 </template>
 
 <style lang="sass" scoped>

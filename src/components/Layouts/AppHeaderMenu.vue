@@ -1,6 +1,9 @@
 <script setup>
 import { currentPlatform, openDevTools } from "@/api/app";
 import { close, getGnomeButtonPosition, minimize, toggleMaximize } from "@/api/window";
+import HPopover from "@/components/c/hPopover.vue";
+import HSwitch from "@/components/c/hSwitch.vue";
+import HTag from "@/components/c/hTag.vue";
 import ChipMark from "@/components/Identity/ChipMark.vue";
 import WordMark from "@/components/Identity/WordMark.vue";
 import AppMenu from "@/components/Layouts/AppMenu.vue";
@@ -75,7 +78,7 @@ const themeSelector = computed({
     :bordered="user.settings.showSideMenu"
     class="header-view"
     data-tauri-drag-region="deep">
-    <n-popover :disabled="!props.ready" :show-arrow="false" placement="bottom-start">
+    <h-popover :disabled="!props.ready" placement="bottom-start">
       <template #trigger>
         <div ref="chip" class="header-brand">
           <chip-mark :closed="!props.ready" :gaze="gaze" :level="level" :size="26" alive />
@@ -83,7 +86,7 @@ const themeSelector = computed({
         </div>
       </template>
       {{ sentence }}
-    </n-popover>
+    </h-popover>
 
     <transition name="fade-y">
       <app-menu v-if="props.ready && !user.settings.showSideMenu" class="header-menu" />
@@ -92,10 +95,9 @@ const themeSelector = computed({
     <div class="header-actions">
       <template v-if="props.ready">
         <transition name="fade-y">
-          <n-switch
+          <h-switch
             v-if="user.settings.theme !== 'system'"
             v-model:value="themeSelector"
-            :round="false"
             :aria-label="t('header.darkTheme')">
             <template #checked>
               <app-icon name="moon-filled" size="1em" />
@@ -103,9 +105,9 @@ const themeSelector = computed({
             <template #unchecked>
               <app-icon name="sun-filled" size="1em" />
             </template>
-          </n-switch>
+          </h-switch>
         </transition>
-        <n-popover :show-arrow="false" trigger="hover">
+        <h-popover trigger="hover">
           <template #trigger>
             <n-button
               :aria-label="t('header.reportIssue')"
@@ -126,15 +128,15 @@ const themeSelector = computed({
             <app-icon name="brand-github" />
             {{ t("header.reportIssue") }}
           </n-space>
-        </n-popover>
-        <n-tag v-if="user.isEnvDev" :bordered="false" type="primary">
-          <n-popover :show-arrow="false" trigger="hover">
+        </h-popover>
+        <h-tag v-if="user.isEnvDev" type="primary">
+          <h-popover trigger="hover">
             <template #trigger>
               <app-icon name="crane" />
             </template>
             {{ t("common.devEnvironment") }}
-          </n-popover>
-        </n-tag>
+          </h-popover>
+        </h-tag>
         <updater />
       </template>
     </div>

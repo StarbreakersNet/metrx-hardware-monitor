@@ -3,6 +3,9 @@ import { isIntelMac } from "@/api/app";
 import { formatValue } from "@/appUtils";
 import AppMasonry from "@/components/AppMasonry.vue";
 import AppSpin from "@/components/AppSpin.vue";
+import HSwitch from "@/components/c/hSwitch.vue";
+import HTag from "@/components/c/hTag.vue";
+import HThing from "@/components/c/hThing.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { getChartEntries } from "@/models/chartEntries";
@@ -164,8 +167,7 @@ function showAll() {
             <template #header-extra>
               <n-flex :wrap="false" align="center">
                 <n-text depth="3">{{ group.summary }}</n-text>
-                <n-switch
-                  :round="false"
+                <h-switch
                   :aria-label="t('probes.groupSwitchLabel', { group: group.title })"
                   :value="group.shown > 0"
                   @update:value="setGroupVisible(group, $event)" />
@@ -173,17 +175,17 @@ function showAll() {
             </template>
             <n-list>
               <n-list-item v-for="row in group.rows" :key="row.entry.id">
-                <n-thing :class="{ 'row-hidden': row.hidden }" :title="row.title">
+                <h-thing :class="{ 'row-hidden': row.hidden }" :title="row.title">
                   <template #description>
                     <n-text code depth="3">{{ row.source }}</n-text>
                   </template>
-                </n-thing>
+                </h-thing>
                 <template #suffix>
                   <n-flex :wrap="false" align="center" size="large">
                     <!-- Masquée : la mesure reste visible pour aider à choisir, mais en retrait -->
-                    <n-tag v-if="row.hidden" :bordered="false" size="small">
+                    <h-tag v-if="row.hidden" size="small">
                       {{ t("probes.hiddenTag") }}
-                    </n-tag>
+                    </h-tag>
                     <n-flex
                       :class="{ 'row-hidden': row.hidden }"
                       :size="2"
@@ -191,13 +193,12 @@ function showAll() {
                       class="row-value"
                       vertical>
                       <n-text v-if="row.entry.available" strong>{{ row.value }}</n-text>
-                      <n-tag v-else :bordered="false" size="small" type="warning">
+                      <h-tag v-else size="small" type="warning">
                         {{ t("charts.unavailable.tag") }}
-                      </n-tag>
+                      </h-tag>
                       <n-text v-if="row.note" class="row-note" type="info">{{ row.note }}</n-text>
                     </n-flex>
-                    <n-switch
-                      :round="false"
+                    <h-switch
                       :aria-label="t('probes.switchLabel', { name: row.title, group: group.title })"
                       :value="!row.hidden"
                       @update:value="setVisible(row.entry, $event)" />

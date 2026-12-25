@@ -1,5 +1,7 @@
 <script setup>
 import AppSpin from "@/components/AppSpin.vue";
+import HSwitch from "@/components/c/hSwitch.vue";
+import HTag from "@/components/c/hTag.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
 import StatsDetailedView from "@/components/Stats/StatsDetailedView.vue";
 import StatsSummaryView from "@/components/Stats/StatsSummaryView.vue";
@@ -126,7 +128,7 @@ async function copyJson() {
         </n-radio-button>
       </n-radio-group>
       <n-flex :aria-label="t('stats.filters')" :size="4" class="filters" role="group">
-        <n-tag
+        <h-tag
           v-for="chip in chips"
           :key="chip.key"
           :checked="component === chip.key"
@@ -134,7 +136,7 @@ async function copyJson() {
           @update:checked="component = chip.key">
           {{ chip.key === "all" ? t("stats.all") : t(`stats.components.${chip.key}`) }}
           <span class="chip-count">{{ chip.count }}</span>
-        </n-tag>
+        </h-tag>
       </n-flex>
       <n-input
         v-model:value="query"
@@ -146,7 +148,7 @@ async function copyJson() {
         </template>
       </n-input>
       <n-flex :size="8" :wrap="false" align="center" tag="label">
-        <n-switch v-model:value="user.settings.statsShowKeys" :round="false" size="small" />
+        <h-switch v-model:value="user.settings.statsShowKeys" size="small" />
         {{ t("stats.keys") }}
       </n-flex>
     </n-flex>

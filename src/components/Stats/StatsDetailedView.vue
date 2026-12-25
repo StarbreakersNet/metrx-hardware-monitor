@@ -1,5 +1,9 @@
 <script setup>
 import AppMasonry from "@/components/AppMasonry.vue";
+import HAvatar from "@/components/c/hAvatar.vue";
+import HProgress from "@/components/c/hProgress.vue";
+import HTag from "@/components/c/hTag.vue";
+import HTooltip from "@/components/c/hTooltip.vue";
 import StatsValue from "@/components/Stats/StatsValue.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useThemeVars } from "naive-ui";
@@ -41,9 +45,9 @@ function getBarStyle(bars, bar) {
       <n-card class="section-card" size="small">
         <template #header>
           <n-flex :wrap="false" align="center" class="section-header">
-            <n-avatar :size="36" class="section-icon">
+            <h-avatar :size="36" class="section-icon">
               <app-icon :name="section.icon" />
-            </n-avatar>
+            </h-avatar>
             <n-flex :size="0" align="start" vertical>
               <n-text strong>{{ section.title }}</n-text>
               <n-text class="section-meta" depth="3">
@@ -67,31 +71,28 @@ function getBarStyle(bars, bar) {
                 <n-text v-if="section.figure.value" class="mx-figure figure-value">
                   {{ section.figure.value }}
                 </n-text>
-                <n-tag v-else :bordered="false">{{ t("stats.notReported") }}</n-tag>
-                <n-tag v-if="section.figure.note" :bordered="false" size="small" type="warning">
+                <h-tag v-else>{{ t("stats.notReported") }}</h-tag>
+                <h-tag v-if="section.figure.note" size="small" type="warning">
                   {{ section.figure.note }}
-                </n-tag>
+                </h-tag>
               </n-flex>
               <n-text v-if="section.figure.details" depth="3">{{ section.figure.details }}</n-text>
-              <n-progress
+              <h-progress
                 v-if="section.figure.percent !== undefined"
-                :height="6"
                 :percentage="section.figure.percent"
-                :show-indicator="false"
-                :status="section.figure.percent >= 90 ? 'error' : 'default'"
-                type="line" />
+                :status="section.figure.percent >= 90 ? 'error' : 'default'" />
             </n-flex>
           </n-card>
 
           <n-flex v-if="section.bars && !props.searching" :size="6" vertical>
             <n-text class="bars-title" depth="3">{{ section.bars.title }}</n-text>
             <div class="bars" role="img" :aria-label="section.bars.title">
-              <n-tooltip v-for="bar in section.bars.values" :key="bar.index" :show-arrow="false">
+              <h-tooltip v-for="bar in section.bars.values" :key="bar.index">
                 <template #trigger>
                   <div :style="getBarStyle(section.bars, bar)" class="bar" />
                 </template>
                 {{ t("stats.barTooltip", { index: bar.index, value: bar.label }) }}
-              </n-tooltip>
+              </h-tooltip>
             </div>
             <n-flex class="bars-legend" justify="space-between">
               <n-text depth="3">{{ t("stats.barIndex", { index: 0 }) }}</n-text>

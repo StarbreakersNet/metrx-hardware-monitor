@@ -24,6 +24,29 @@ export default [
     },
   },
   {
+    // Ces composants de Naive UI passent par leur wrapper, qui porte les valeurs par défaut de l'app
+    files: ["src/**/*.vue"],
+    ignores: ["src/components/c/**"],
+    rules: {
+      "vue/no-restricted-html-elements": [
+        "error",
+        ...[
+          "avatar",
+          "float-button",
+          "popover",
+          "progress",
+          "switch",
+          "tag",
+          "thing",
+          "tooltip",
+        ].map(name => ({
+          element: `n-${name}`,
+          message: `Utilise <h-${name}> (src/components/c/).`,
+        })),
+      ],
+    },
+  },
+  {
     // Scripts exécutés par Node / Bun (configs, sidecar)
     files: ["*.config.js", "src-sidecar/**/*.js", ".github/scripts/**/*.js"],
     languageOptions: {

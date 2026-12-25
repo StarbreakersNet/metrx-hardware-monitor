@@ -1,5 +1,6 @@
 <script setup>
 import AppMasonry from "@/components/AppMasonry.vue";
+import HAvatar from "@/components/c/hAvatar.vue";
 import StatsValue from "@/components/Stats/StatsValue.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useI18n } from "vue-i18n";
@@ -32,9 +33,9 @@ const { t } = useI18n();
       <n-card class="summary-card" size="small">
         <template #header>
           <n-flex :wrap="false" align="center" class="group-header">
-            <n-avatar :size="36" class="group-icon">
+            <h-avatar :size="36" class="group-icon">
               <app-icon :name="group.icon" />
-            </n-avatar>
+            </h-avatar>
             <n-flex :size="0" align="start" class="group-titles" vertical>
               <n-text strong>{{ group.title }}</n-text>
               <n-text v-if="props.showKeys" class="group-sources" code depth="3">

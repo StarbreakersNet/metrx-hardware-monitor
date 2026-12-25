@@ -1,5 +1,7 @@
 <script setup>
 import AppSpin from "@/components/AppSpin.vue";
+import HFloatButton from "@/components/c/hFloatButton.vue";
+import HTooltip from "@/components/c/hTooltip.vue";
 import ChartLine from "@/components/Charts/ChartLine.vue";
 import GraphSummaryMergeModal from "@/components/GraphSummaryMergeModal.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
@@ -230,7 +232,7 @@ function hideChart(id) {
         class="tw:py-12" />
     </app-spin>
     <transition name="insert">
-      <n-float-button
+      <h-float-button
         v-if="editMode"
         :aria-label="t('charts.organize')"
         bottom="2em"
@@ -238,25 +240,20 @@ function hideChart(id) {
         menu-trigger="hover"
         position="fixed"
         right="0"
-        shape="square"
         style="margin: auto"
         type="primary">
         <app-icon name="dots-vertical" />
         <template #menu>
-          <n-tooltip
-            v-for="action in editActions"
-            :key="action.icon"
-            :show-arrow="false"
-            placement="right">
+          <h-tooltip v-for="action in editActions" :key="action.icon" placement="right">
             <template #trigger>
-              <n-float-button :aria-label="action.label" shape="square" @click="action.run()">
+              <h-float-button :aria-label="action.label" @click="action.run()">
                 <app-icon :name="action.icon" />
-              </n-float-button>
+              </h-float-button>
             </template>
             {{ action.label }}
-          </n-tooltip>
+          </h-tooltip>
         </template>
-      </n-float-button>
+      </h-float-button>
     </transition>
     <graph-summary-merge-modal v-model:show="showMergeModal" />
   </app-page>

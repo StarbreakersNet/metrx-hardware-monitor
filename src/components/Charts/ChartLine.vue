@@ -1,5 +1,7 @@
 <script setup>
 import { BYTES_BASE, formatValue, getCommonScale, withOpacity } from "@/appUtils";
+import HPopover from "@/components/c/hPopover.vue";
+import HTag from "@/components/c/hTag.vue";
 import { UNITS } from "@/models/units";
 import { continuousRefresh, registerTooltipCustoms } from "@/components/Charts/ChartJsCustoms";
 import { PIN_COLUMN_GAP, PIN_GAP, PIN_WIDTH, pinsPlugin } from "@/components/Charts/ChartJsPins";
@@ -609,9 +611,9 @@ onUnmounted(() => {
       </div>
     </template>
     <template #header-extra>
-      <n-tag v-if="!props.available" :bordered="false" size="small" type="warning">
+      <h-tag v-if="!props.available" size="small" type="warning">
         {{ t("charts.unavailable.tag") }}
-      </n-tag>
+      </h-tag>
       <chart-line-last-value
         v-else
         :animation-duration="numberAnimationDuration"
@@ -661,7 +663,7 @@ onUnmounted(() => {
         :unit="props.unit" />
       <transition name="scale">
         <n-flex v-show="showTools && !editMode" class="card-tools" justify="flex-end">
-          <n-popover v-if="!props.preview" :show-arrow="false">
+          <h-popover v-if="!props.preview">
             <template #trigger>
               <n-button
                 :aria-label="t('charts.organize')"
@@ -674,7 +676,7 @@ onUnmounted(() => {
               </n-button>
             </template>
             <template #default>{{ t("charts.organize") }}</template>
-          </n-popover>
+          </h-popover>
           <chart-line-tools
             ref="chartTools"
             v-model:thresholds-data="thresholdsData"

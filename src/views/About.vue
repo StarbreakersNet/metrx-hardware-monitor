@@ -1,5 +1,6 @@
 <script setup>
 import { currentPlatform } from "@/api/app";
+import HTag from "@/components/c/hTag.vue";
 import ChipMark from "@/components/Identity/ChipMark.vue";
 import WordMark from "@/components/Identity/WordMark.vue";
 import LoaderSpinner from "@/components/LoaderSpinner.vue";
@@ -107,8 +108,8 @@ function followPointer(event) {
           <template #default>
             <i18n-t keypath="about.devToolsHint" scope="global" tag="span">
               <template #shortcut>
-                <n-tag v-if="isMacos" :bordered="false">⌘ + ⌥ + i</n-tag>
-                <n-tag v-else :bordered="false">CTRL + SHIFT + i</n-tag>
+                <h-tag v-if="isMacos">⌘ + ⌥ + i</h-tag>
+                <h-tag v-else>CTRL + SHIFT + i</h-tag>
               </template>
             </i18n-t>
           </template>
@@ -118,8 +119,8 @@ function followPointer(event) {
           <template #default>
             <i18n-t keypath="about.refreshHint" scope="global" tag="span">
               <template #shortcut>
-                <n-tag v-if="isMacos" :bordered="false">⌘ + r</n-tag>
-                <n-tag v-else :bordered="false">CTRL + r</n-tag>
+                <h-tag v-if="isMacos">⌘ + r</h-tag>
+                <h-tag v-else>CTRL + r</h-tag>
               </template>
             </i18n-t>
           </template>

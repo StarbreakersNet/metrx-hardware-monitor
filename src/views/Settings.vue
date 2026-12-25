@@ -1,4 +1,5 @@
 <script setup>
+import HThing from "@/components/c/hThing.vue";
 import ChartLine from "@/components/Charts/ChartLine.vue";
 import InputSettings from "@/components/InputSettings.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
@@ -98,7 +99,7 @@ function translateOptions(options) {
                 <template #prefix>
                   <app-icon :name="setting.icon" size="1.5em" />
                 </template>
-                <n-thing
+                <h-thing
                   :description="t(`settings.items.${setting.key}.description`)"
                   :title="t(`settings.items.${setting.key}.label`)">
                   <n-alert v-if="setting.info" type="info">
@@ -107,7 +108,7 @@ function translateOptions(options) {
                     </template>
                     {{ t(`settings.items.${setting.key}.info`) }}
                   </n-alert>
-                </n-thing>
+                </h-thing>
                 <template #suffix>
                   <input-settings
                     :max="setting.max"
