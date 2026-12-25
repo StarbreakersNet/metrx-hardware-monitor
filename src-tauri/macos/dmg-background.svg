@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="400" viewBox="0 0 660 400">
+  <defs>
+    <linearGradient id="background" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbfdfd" />
+      <stop offset="1" stop-color="#bfe9e8" />
+    </linearGradient>
+    <radialGradient id="glow" cx="330" cy="350" r="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2bdddd" stop-opacity="0.5" />
+      <stop offset="1" stop-color="#2bdddd" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="arrow" x1="280" x2="382" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#007a80" stop-opacity="0" />
+      <stop offset="0.45" stop-color="#007a80" />
+    </linearGradient>
+  </defs>
+  <rect width="660" height="400" fill="url(#background)" />
+  <rect width="660" height="400" fill="url(#glow)" />
+  <g fill="none" stroke="#007a80" stroke-width="3" stroke-linejoin="round" opacity="0.32">
+    <path d="M258 328.75H232L210 306.75H-2" />
+    <path d="M258 358H214L194 338H68" />
+    <path d="M402 328.75H428L450 306.75H662" />
+    <path d="M402 358H446L466 338H592" />
+    <path d="M300.75 286v-10l-14 -14H276" />
+    <path d="M359.25 286v-10l14 -14H384" />
+    <circle cx="62" cy="338" r="6" />
+    <circle cx="598" cy="338" r="6" />
+    <circle cx="270" cy="262" r="6" />
+    <circle cx="390" cy="262" r="6" />
+  </g>
+  <g transform="translate(258 286) scale(2.25)">
+    <path fill="#007a80" d="M17.7 0h2.6a2.2 2.2 0 0 1 2.2 2.2v5.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-5.6a2.2 2.2 0 0 1 2.2 -2.2zM30.7 0h2.6a2.2 2.2 0 0 1 2.2 2.2v5.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-5.6a2.2 2.2 0 0 1 2.2 -2.2zM43.7 0h2.6a2.2 2.2 0 0 1 2.2 2.2v5.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-5.6a2.2 2.2 0 0 1 2.2 -2.2zM2.2 15.5h5.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-5.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM56.2 15.5h5.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-5.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM2.2 28.5h5.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-5.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM56.2 28.5h5.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-5.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2z" />
+    <path fill="#007a80" d="M19.5 8h25a11.5 11.5 0 0 1 11.5 11.5v25a11.5 11.5 0 0 1 -11.5 11.5h-25a11.5 11.5 0 0 1 -11.5 -11.5v-25a11.5 11.5 0 0 1 11.5 -11.5z" />
+    <path fill="#0b1013" d="M26 18h12a8 8 0 0 1 8 8v12a8 8 0 0 1 -8 8h-12a8 8 0 0 1 -8 -8v-12a8 8 0 0 1 8 -8z" />
+    <path fill="#fff" d="M36.2 21.5h3.6a3.2 3.2 0 0 1 3.2 3.2v3.6a3.2 3.2 0 0 1 -3.2 3.2h-3.6a3.2 3.2 0 0 1 -3.2 -3.2v-3.6a3.2 3.2 0 0 1 3.2 -3.2z" />
+  </g>
+  <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M280 170.01H380" stroke="url(#arrow)" />
+    <path d="M364 154l16 16-16 16" stroke="#007a80" />
+  </g>
+</svg>

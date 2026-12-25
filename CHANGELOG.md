@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- New icon: a turquoise chip with an eye, for the app, the notification area, the menu bar on Mac and the Windows installer
+- On Mac, the window of the disk image has a background in the same colors, with an arrow from Metrx to the Applications folder
+
 ### Fixed
 
 - On Mac, the window of the disk image shows large icons, with Metrx on the left and the Applications folder to drag it to on the right

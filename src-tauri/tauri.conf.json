@@ -46,13 +46,18 @@
       "nsis": {
         "installMode": "currentUser",
         "languages": ["English", "French"],
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
         "installerHooks": "./windows/hooks.nsh"
       }
     },
     "macOS": {
       "minimumSystemVersion": "13.0",
       "hardenedRuntime": true,
-      "entitlements": "./Entitlements.plist"
+      "entitlements": "./Entitlements.plist",
+      "dmg": {
+        "background": "./macos/dmg-background.png"
+      }
     },
     "linux": {
       "deb": {
