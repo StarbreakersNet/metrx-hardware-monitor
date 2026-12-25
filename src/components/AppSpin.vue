@@ -1,4 +1,5 @@
 <script setup>
+import SSpin from "@/components/c/sSpin.vue";
 import LoaderSpinner from "@/components/LoaderSpinner.vue";
 
 defineProps({
@@ -42,7 +43,7 @@ defineProps({
 </script>
 
 <template>
-  <n-spin
+  <s-spin
     :content-classer="contentClasser"
     :content-style="contentStyle"
     :delay="delay"
@@ -63,7 +64,7 @@ defineProps({
         <loader-spinner />
       </slot>
     </template>
-  </n-spin>
+  </s-spin>
 </template>
 
 <style lang="sass" scoped></style>

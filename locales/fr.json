@@ -14,11 +14,13 @@
       "nodes": "Données",
       "probes": "Sondes",
       "settings": "Paramètres",
-      "other": "Autres",
-      "about": "À propos",
-      "unknownVersion": "Version ?"
+      "about": "À propos"
     },
-    "footer": {
+    "header": {
+      "darkTheme": "Thème sombre",
+      "minimize": "Réduire",
+      "maximize": "Agrandir",
+      "close": "Fermer",
       "reportIssue": "Signaler un problème sur GitHub"
     },
     "units": {
@@ -46,7 +48,8 @@
         "temperature": "Température",
         "vramUsage": "Utilisation VRAM",
         "power": "Puissance",
-        "fanSpeed": "Vitesse des ventilateurs"
+        "fanSpeed": "Vitesse des ventilateurs",
+        "memory": "Mémoire"
       },
       "organize": "Organiser les graphiques",
       "mergeTitle": "Fusion des graphiques",
@@ -64,14 +67,28 @@
         "title": "Ta machine ne remonte pas cette valeur",
         "description": "systeminformation ne la fournit pas pour ce matériel. Tu peux masquer cette tuile depuis ici ou depuis la page Sondes.",
         "hide": "Masquer cette tuile"
+      },
+      "organizeHint": "Glisse les tuiles pour les ranger. Une tuile masquée se réaffiche depuis la page Sondes.",
+      "merge": "Fusionner",
+      "resetOrder": "Réinitialiser l'ordre",
+      "done": "Terminé",
+      "hideTile": "Masquer",
+      "empty": "Toutes les tuiles sont masquées. Choisis-en dans la page Sondes.",
+      "serieColor": "Couleur de {name}",
+      "level": {
+        "warning": "Au-dessus du seuil d'avertissement",
+        "error": "Au-dessus du seuil de danger"
+      },
+      "stats": {
+        "min": "min.",
+        "average": "moy.",
+        "max": "max."
       }
     },
     "stats": {
       "title": "Données",
       "description": "Tout ce que remonte systeminformation sur cette machine. La synthèse montre l'essentiel, le tableau et la vue détaillée chaque valeur.",
       "searchPlaceholder": "Rechercher (ex. swap, température…)",
-      "hideKeys": "Masquer les clés",
-      "showKeys": "Afficher les clés",
       "copyJson": "Copier en JSON",
       "copied": "Données copiées en JSON",
       "copyFailed": "Impossible de copier les données",
@@ -266,7 +283,8 @@
           "timezone": "Fuseau horaire",
           "timezoneName": "Nom du fuseau"
         }
-      }
+      },
+      "keys": "Clés"
     },
     "probes": {
       "title": "Sondes",
@@ -274,9 +292,9 @@
       "hideUnavailable": "Masquer les non disponibles",
       "showAll": "Tout afficher",
       "counters": {
-        "shown": "Tuiles affichées",
-        "hidden": "Tuiles masquées",
-        "unavailable": "Non disponibles sur cette machine"
+        "shown": "affichées",
+        "hidden": "masquées",
+        "unavailable": "non disponibles sur cette machine"
       },
       "collectionInfo": "La collecte suit l'affichage : Metrx n'interroge que les sources dont une tuile est affichée, et toutes quand la page Données ou Sondes est ouverte.",
       "groups": {
@@ -290,11 +308,12 @@
     },
     "settings": {
       "categories": {
-        "interface": "Interface",
+        "general": "Général",
+        "appearance": "Apparence",
         "charts": "Graphiques",
-        "system": "Système",
-        "update": "Mise à jour",
-        "danger": "Zone de danger"
+        "metrics": "Mesures",
+        "update": "Mises à jour",
+        "danger": "Réinitialisation"
       },
       "items": {
         "language": {
@@ -316,6 +335,10 @@
         "showSideMenu": {
           "label": "Menu latéral",
           "description": "Affiche le menu de l'application sur le côté gauche"
+        },
+        "showMenuLabels": {
+          "label": "Noms dans le menu",
+          "description": "Affiche le nom des pages à côté de leur icône dans la barre du haut"
         },
         "chartFrequency": {
           "label": "Fréquence des courbes",
@@ -369,27 +392,30 @@
         }
       },
       "reset": {
-        "info": "Permet de restaurer {allSettings} à leurs valeurs {defaults}, y compris les {charts}. Cette réinitialisation peut être utile lorsque vous rencontrez des problèmes d'affichage ou des comportements inattendus dans l'interface après une mise à jour. Si c'est le cas, cette option vous permet de repartir sur une base saine.",
+        "info": "Permet de restaurer {allSettings} à leurs valeurs {defaults}, y compris les {charts}. Cette réinitialisation peut être utile si tu rencontres des problèmes d'affichage ou des comportements inattendus dans l'interface après une mise à jour. Si c'est le cas, cette option te permet de repartir sur une base saine.",
         "allSettings": "tous les paramètres de l'application",
         "defaults": "par défaut",
         "charts": "configurations des graphiques",
         "button": "Réinitialiser tous les paramètres",
-        "confirm": "Êtes-vous sûr de vouloir réinitialiser tous vos paramètres ?"
-      }
+        "confirm": "Es-tu sûr de vouloir réinitialiser tous tes paramètres ?"
+      },
+      "preview": "Aperçu en direct"
     },
     "about": {
-      "devToolsHint": "Appuyez sur {shortcut} pour ouvrir les outils de développement.",
+      "devToolsHint": "Appuie sur {shortcut} pour ouvrir les outils de développement.",
       "refreshTitle": "Des problèmes d'actualisation ?",
-      "refreshHint": "Vous pouvez appuyer sur {shortcut} pour forcer un rafraîchissement de l'application",
-      "osTheme": "Le thème actuel de votre système est {theme}",
+      "refreshHint": "Tu peux appuyer sur {shortcut} pour forcer un rafraîchissement de l'application",
+      "osTheme": "Le thème actuel de ton système est {theme}",
       "themeDark": "sombre 🌙",
       "themeLight": "clair ☀️",
       "legal": {
         "copyright": "Copyright © 2022-{year} StarbreakersNet",
-        "license": "Metrx est un logiciel libre : vous pouvez le redistribuer et le modifier selon les termes de la {license}. Il est fourni sans aucune garantie.",
+        "license": "Metrx est un logiciel libre : tu peux le redistribuer et le modifier selon les termes de la {license}. Il est fourni sans aucune garantie.",
         "licenseName": "licence GNU GPL v3 ou ultérieure",
         "sourceCode": "Code source sur GitHub"
-      }
+      },
+      "tagline": "Un œil sur tout, sans rien toucher.",
+      "reportBug": "Signaler un bug"
     },
     "updater": {
       "checking": "Vérification des mises à jour... (actuelle : {version})",
@@ -402,7 +428,18 @@
       "buildVersion": "Version {type} {version}",
       "check": "Vérifier les mises à jour",
       "newVersion": "Nouvelle version disponible",
-      "install": "Une mise à jour est disponible. Cliquez pour l'installer."
+      "install": "Une mise à jour est disponible. Clique pour l'installer."
+    },
+    "state": {
+      "calm": "Rien à signaler",
+      "temperature_cpu": "Le processeur chauffe : {value}",
+      "temperature_gpu": "La carte graphique chauffe : {value}",
+      "vramUsage_gpu": "La mémoire vidéo est presque pleine : {value}",
+      "usage_ram": "La mémoire est presque pleine : {value}",
+      "usage_cpu": "Le processeur travaille dur : {value}",
+      "usage_gpu": "La carte graphique tourne à fond : {value}",
+      "power_gpu": "La carte graphique consomme {value}",
+      "also": "Aussi au-dessus du seuil : {list}"
     }
   },
   "native": {

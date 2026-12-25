@@ -14,11 +14,13 @@
       "nodes": "Data",
       "probes": "Probes",
       "settings": "Settings",
-      "other": "More",
-      "about": "About",
-      "unknownVersion": "Version ?"
+      "about": "About"
     },
-    "footer": {
+    "header": {
+      "darkTheme": "Dark theme",
+      "minimize": "Minimize",
+      "maximize": "Maximize",
+      "close": "Close",
       "reportIssue": "Report an issue on GitHub"
     },
     "units": {
@@ -46,7 +48,8 @@
         "temperature": "Temperature",
         "vramUsage": "VRAM usage",
         "power": "Power",
-        "fanSpeed": "Fan speed"
+        "fanSpeed": "Fan speed",
+        "memory": "Memory"
       },
       "organize": "Arrange charts",
       "mergeTitle": "Merge charts",
@@ -64,14 +67,28 @@
         "title": "Your machine does not report this value",
         "description": "systeminformation does not provide it for this hardware. You can hide this tile here or from the Probes page.",
         "hide": "Hide this tile"
+      },
+      "organizeHint": "Drag the tiles to sort them. A hidden tile can be shown again from the Probes page.",
+      "merge": "Merge",
+      "resetOrder": "Reset order",
+      "done": "Done",
+      "hideTile": "Hide",
+      "empty": "Every tile is hidden. Pick some on the Probes page.",
+      "serieColor": "Color of {name}",
+      "level": {
+        "warning": "Above the warning threshold",
+        "error": "Above the danger threshold"
+      },
+      "stats": {
+        "min": "min",
+        "average": "avg",
+        "max": "max"
       }
     },
     "stats": {
       "title": "Data",
       "description": "Everything systeminformation reports on this machine. The summary shows the essentials, the table and the detailed view every value.",
       "searchPlaceholder": "Search (e.g. swap, temperature…)",
-      "hideKeys": "Hide keys",
-      "showKeys": "Show keys",
       "copyJson": "Copy as JSON",
       "copied": "Data copied as JSON",
       "copyFailed": "Could not copy the data",
@@ -266,7 +283,8 @@
           "timezone": "Time zone",
           "timezoneName": "Time zone name"
         }
-      }
+      },
+      "keys": "Keys"
     },
     "probes": {
       "title": "Probes",
@@ -274,9 +292,9 @@
       "hideUnavailable": "Hide unavailable",
       "showAll": "Show all",
       "counters": {
-        "shown": "Tiles shown",
-        "hidden": "Hidden tiles",
-        "unavailable": "Unavailable on this machine"
+        "shown": "shown",
+        "hidden": "hidden",
+        "unavailable": "unavailable on this machine"
       },
       "collectionInfo": "Collection follows what is displayed: Metrx only queries the sources with a visible tile, and all of them while the Data or Probes page is open.",
       "groups": {
@@ -290,11 +308,12 @@
     },
     "settings": {
       "categories": {
-        "interface": "Interface",
+        "general": "General",
+        "appearance": "Appearance",
         "charts": "Charts",
-        "system": "System",
+        "metrics": "Metrics",
         "update": "Updates",
-        "danger": "Danger zone"
+        "danger": "Reset"
       },
       "items": {
         "language": {
@@ -316,6 +335,10 @@
         "showSideMenu": {
           "label": "Side menu",
           "description": "Shows the application menu on the left side"
+        },
+        "showMenuLabels": {
+          "label": "Names in the menu",
+          "description": "Shows the name of the pages next to their icon in the top bar"
         },
         "chartFrequency": {
           "label": "Chart line rate",
@@ -375,7 +398,8 @@
         "charts": "chart configurations",
         "button": "Reset all settings",
         "confirm": "Are you sure you want to reset all your settings?"
-      }
+      },
+      "preview": "Live preview"
     },
     "about": {
       "devToolsHint": "Press {shortcut} to open the developer tools.",
@@ -389,7 +413,9 @@
         "license": "Metrx is free software: you can redistribute it and/or modify it under the terms of the {license}. It comes with absolutely no warranty.",
         "licenseName": "GNU GPL v3 or later license",
         "sourceCode": "Source code on GitHub"
-      }
+      },
+      "tagline": "An eye on everything, touching nothing.",
+      "reportBug": "Report a bug"
     },
     "updater": {
       "checking": "Checking for updates... (current: {version})",
@@ -403,6 +429,17 @@
       "check": "Check for updates",
       "newVersion": "New version available",
       "install": "An update is available. Click to install it."
+    },
+    "state": {
+      "calm": "Nothing to report",
+      "temperature_cpu": "The processor is running hot: {value}",
+      "temperature_gpu": "The graphics card is running hot: {value}",
+      "vramUsage_gpu": "Video memory is almost full: {value}",
+      "usage_ram": "Memory is almost full: {value}",
+      "usage_cpu": "The processor is working hard: {value}",
+      "usage_gpu": "The graphics card is flat out: {value}",
+      "power_gpu": "The graphics card is drawing {value}",
+      "also": "Also above their threshold: {list}"
     }
   },
   "native": {

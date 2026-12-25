@@ -1,8 +1,13 @@
 <script setup>
 import AppSpin from "@/components/AppSpin.vue";
+import SEmpty from "@/components/c/sEmpty.vue";
+import SFloatButton from "@/components/c/sFloatButton.vue";
+import STooltip from "@/components/c/sTooltip.vue";
 import ChartLine from "@/components/Charts/ChartLine.vue";
 import GraphSummaryMergeModal from "@/components/GraphSummaryMergeModal.vue";
+import AppPage from "@/components/Layouts/AppPage.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
+import { useMachineState } from "@/composables/useMachineState";
 import { useSystemStore } from "@/stores/system";
 import {
   getActiveMerges,
@@ -10,6 +15,7 @@ import {
   getMergeableEntries,
   getVisibleEntries,
 } from "@/models/chartEntries";
+import { UNITS } from "@/models/units";
 import { useUserStore } from "@/stores/user";
 import _ from "lodash";
 import { useLoadingBar } from "naive-ui";
@@ -21,13 +27,37 @@ const system = useSystemStore();
 const user = useUserStore();
 const loadingBar = useLoadingBar();
 const { t, locale } = useI18n();
+const { sentence, level, alerts, machine, describe } = useMachineState();
+
+const TILE_GAP = 12;
+const TILE_MIN_WIDTH = 250;
 
 const listSummary = ref([]);
 const editMode = ref(false);
 const showMergeModal = ref(false);
 
+const hasMetrics = computed(() => Object.keys(system.metrics).length > 0);
+
 const colNumber = computed(() => {
   return user.settings.chartColumns ?? 2;
+});
+
+/** Largeur d'une tuile : le nombre de colonnes choisi, moins quand la fenêtre est trop étroite */
+const tileBasis = computed(() => {
+  const gaps = (colNumber.value - 1) * TILE_GAP;
+
+  return `max(${TILE_MIN_WIDTH}px, calc((100% - ${gaps}px) / ${colNumber.value} - 1px))`;
+});
+
+const description = computed(() => {
+  if (editMode.value) {
+    return t("charts.organizeHint");
+  }
+
+  // La phrase attend qu'un seuil reste dépassé (useMachineState) : la liste suit
+  const others = level.value === "normal" ? "" : alerts.value.slice(1).map(describe).join(", ");
+
+  return others ? t("state.also", { list: others }) : machine.value.join(" · ");
 });
 
 function setSummary() {
@@ -72,6 +102,8 @@ function processMergedCharts(list) {
 
     return {
       ...graph,
+      // RAM et VRAM ensemble : « Mémoire » plutôt que le titre de la première tuile
+      title: graph.unit === UNITS.BYTES ? t("charts.titles.memory") : graph.title,
       // L'échelle couvre toutes les séries fusionnées (ex. VRAM 8 Go + RAM 32 Go)
       min: getMergedBound(
         allLinked.map(item => item.min),
@@ -105,7 +137,7 @@ function getMergedBound(bounds, pick) {
 function getFormatedStyle(index) {
   return {
     "transition-delay": index * 0.05 + "s",
-    "min-width": "calc(100% / " + (colNumber.value + 1) + ")",
+    "flex-basis": tileBasis.value,
   };
 }
 
@@ -127,6 +159,12 @@ function resetChartsOrder() {
   editMode.value = false;
 }
 
+const editActions = computed(() => [
+  { icon: "rotate-2", label: t("charts.resetOrder"), run: resetChartsOrder },
+  { icon: "layers-linked", label: t("charts.merge"), run: () => (showMergeModal.value = true) },
+  { icon: "check", label: t("charts.done"), run: () => (editMode.value = false) },
+]);
+
 onMounted(() => {
   loadingBar.start();
   watch(
@@ -140,50 +178,59 @@ onMounted(() => {
   );
 });
 
-function hideChart(id) {
-  user.settings.chartsHidden[id] = true;
+function hideChart({ id, mergedGraphs = [] }) {
+  [id, ...mergedGraphs.map(graph => graph.id)].forEach(tileId => {
+    user.settings.chartsHidden[tileId] = true;
+  });
 }
 </script>
 
 <template>
-  <app-spin :show="listSummary.length <= 0">
-    <vue-draggable
-      ref="draggableListRef"
-      v-model="listSummary"
-      :animation="300"
-      :disabled="!editMode"
-      target=".sort-target"
-      @update="updateChartsOrder()">
-      <transition-group
-        class="graph-grid sort-target tw:gap-3"
-        name="fade-y"
-        tag="div"
-        type="transition">
-        <chart-line
-          v-for="(item, index) in listSummary"
-          :key="item.id"
-          :buffer-size="user.settings.chartBufferSize"
-          :chart-key="item.id"
-          :data="item.value"
-          :available="item.available"
-          :description="item.description"
-          :edit-mode="editMode"
-          :icon="item.icon"
-          :max="item.max"
-          :merged-graphs="item.mergedGraphs"
-          :min="item.min"
-          :style="getFormatedStyle(index)"
-          :title="item.title"
-          :unit="item.unit"
-          class="graph-item"
-          @edit-orders="toggleEditMode()"
-          @hide="hideChart(item.id)" />
-      </transition-group>
-    </vue-draggable>
+  <app-page :description="description" :title="editMode ? t('charts.organize') : sentence">
+    <app-spin :show="!hasMetrics">
+      <vue-draggable
+        ref="draggableListRef"
+        v-model="listSummary"
+        :animation="300"
+        :disabled="!editMode"
+        target=".sort-target"
+        @update="updateChartsOrder()">
+        <transition-group
+          class="graph-grid sort-target tw:gap-3"
+          name="fade-y"
+          tag="div"
+          type="transition">
+          <chart-line
+            v-for="(item, index) in listSummary"
+            :key="item.id"
+            :buffer-size="user.settings.chartBufferSize"
+            :chart-key="item.id"
+            :data="item.value"
+            :available="item.available"
+            :description="item.description"
+            :edit-mode="editMode"
+            :icon="item.icon"
+            :max="item.max"
+            :merged-graphs="item.mergedGraphs"
+            :min="item.min"
+            :style="getFormatedStyle(index)"
+            :title="item.title"
+            :unit="item.unit"
+            class="graph-item"
+            @edit-orders="toggleEditMode()"
+            @hide="hideChart(item)" />
+        </transition-group>
+      </vue-draggable>
+      <s-empty
+        v-if="hasMetrics && !listSummary.length"
+        :description="t('charts.empty')"
+        class="tw:py-12" />
+    </app-spin>
     <transition name="insert">
-      <n-float-button
+      <s-float-button
         v-if="editMode"
-        bottom="4em"
+        :aria-label="t('charts.organize')"
+        bottom="2em"
         left="0"
         menu-trigger="hover"
         position="fixed"
@@ -192,20 +239,19 @@ function hideChart(id) {
         type="primary">
         <app-icon name="dots-vertical" />
         <template #menu>
-          <n-float-button @click="resetChartsOrder()">
-            <app-icon name="rotate-2" />
-          </n-float-button>
-          <n-float-button @click="showMergeModal = true">
-            <app-icon name="layers-linked" />
-          </n-float-button>
-          <n-float-button @click="editMode = false">
-            <app-icon name="check" />
-          </n-float-button>
+          <s-tooltip v-for="action in editActions" :key="action.icon" placement="right">
+            <template #trigger>
+              <s-float-button :aria-label="action.label" @click="action.run()">
+                <app-icon :name="action.icon" />
+              </s-float-button>
+            </template>
+            {{ action.label }}
+          </s-tooltip>
         </template>
-      </n-float-button>
+      </s-float-button>
     </transition>
     <graph-summary-merge-modal v-model:show="showMergeModal" />
-  </app-spin>
+  </app-page>
 </template>
 
 <style lang="sass" scoped>
@@ -217,5 +263,6 @@ function hideChart(id) {
 .graph-item
   flex-grow: 1
   flex-shrink: 1
-  flex-basis: 0
+  width: auto
+  min-width: 0
 </style>

@@ -1,4 +1,11 @@
 <script setup>
+import SButton from "@/components/c/sButton.vue";
+import SCard from "@/components/c/sCard.vue";
+import SCheckbox from "@/components/c/sCheckbox.vue";
+import SFlex from "@/components/c/sFlex.vue";
+import SInputNumber from "@/components/c/sInputNumber.vue";
+import SPopover from "@/components/c/sPopover.vue";
+import SText from "@/components/c/sText.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import chartLineToolsAvailable from "@/models/chartLineToolsAvailable";
 import { useUserStore } from "@/stores/user";
@@ -147,53 +154,53 @@ defineExpose({
 </script>
 
 <template>
-  <n-popover :show-arrow="false" style="padding: 0" trigger="click">
+  <s-popover style="padding: 0" trigger="click">
     <template #trigger>
-      <n-button size="small" text>
+      <s-button :aria-label="t('charts.tools.title')" size="small" text>
         <template #icon>
           <app-icon name="dots" />
         </template>
-      </n-button>
+      </s-button>
     </template>
     <template #default>
-      <n-card :bordered="false" size="small">
+      <s-card :bordered="false" size="small">
         <template #header>
-          <n-flex align="center">
+          <s-flex align="center">
             <app-icon name="tools" />
-            <n-text>{{ t("charts.tools.title") }}</n-text>
-          </n-flex>
+            <s-text>{{ t("charts.tools.title") }}</s-text>
+          </s-flex>
         </template>
         <template #header-extra>
-          <n-popover placement="right" trigger="hover">
+          <s-popover placement="right" trigger="hover">
             <template #trigger>
-              <n-button :disabled="!canResetThresholds" size="small" text @click="resetThresholds">
+              <s-button :disabled="!canResetThresholds" size="small" text @click="resetThresholds">
                 <template #icon>
                   <app-icon name="rotate-2" />
                 </template>
-              </n-button>
+              </s-button>
             </template>
             <template #default>{{ t("common.reset") }}</template>
-          </n-popover>
+          </s-popover>
         </template>
         <template #default>
-          <n-flex vertical>
+          <s-flex vertical>
             <template v-for="setting in chartLineToolsAvailable" :key="setting.storeKey">
               <template v-if="setting.type === 'checkbox'">
-                <n-checkbox
+                <s-checkbox
                   :checked="chartConfigValues[setting.storeKey]"
                   :label="t(setting.labelKey)"
                   @update:checked="udpateChartSettings(setting.storeKey, $event)" />
               </template>
             </template>
-            <n-checkbox
+            <s-checkbox
               :checked="showThresholds"
               @update:checked="setThresholds({ newShowThresholds: $event })">
               {{ t("charts.tools.showThresholds") }}
-            </n-checkbox>
-            <n-flex align="flex-end" vertical>
-              <n-flex>
+            </s-checkbox>
+            <s-flex align="flex-end" vertical>
+              <s-flex>
                 <span>{{ t("charts.tools.warningThreshold") }}</span>
-                <n-input-number
+                <s-input-number
                   :disabled="!showThresholds"
                   :loading="!thresholdWarning"
                   :max="thresholdDanger"
@@ -202,11 +209,11 @@ defineExpose({
                   size="small"
                   @update:value="setThresholds({ newWarningThreshold: $event })">
                   <template #suffix>%</template>
-                </n-input-number>
-              </n-flex>
-              <n-flex>
+                </s-input-number>
+              </s-flex>
+              <s-flex>
                 <span>{{ t("charts.tools.dangerThreshold") }}</span>
-                <n-input-number
+                <s-input-number
                   :disabled="!showThresholds"
                   :loading="!thresholdDanger"
                   :max="100"
@@ -215,14 +222,14 @@ defineExpose({
                   size="small"
                   @update:value="setThresholds({ newDangerThreshold: $event })">
                   <template #suffix>%</template>
-                </n-input-number>
-              </n-flex>
-            </n-flex>
-          </n-flex>
+                </s-input-number>
+              </s-flex>
+            </s-flex>
+          </s-flex>
         </template>
-      </n-card>
+      </s-card>
     </template>
-  </n-popover>
+  </s-popover>
 </template>
 
 <style lang="sass" scoped>
