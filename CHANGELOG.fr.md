@@ -10,6 +10,9 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 ### Changements
 
 - Nouvelle apparence pour toute l'app, en turquoise, autour d'une puce avec un œil. Les thèmes clair et sombre la suivent tous les deux
+- Nouvelle icône : une puce turquoise avec un œil, pour l'app, la zone de notification, la barre des menus sur Mac et l'installeur Windows
+- Sur Mac, la fenêtre de l'image disque a un fond aux mêmes couleurs, avec une flèche de Metrx vers le dossier Applications
+- Sous Windows, la première et la dernière page de l'installeur montrent la puce de Metrx au lieu de l'image par défaut
 - Le menu passe dans la barre du haut, en icônes avec leur nom au survol, et la barre du bas disparaît. Le réglage du menu latéral reste, et À propos s'ouvre maintenant en un clic
 - Le titre de l'accueil dit comment va la machine, d'après les seuils choisis pour chaque graphique
 - Graphiques : la valeur actuelle est plus grande et la courbe arrive sur une colonne de broches, qui situe la valeur sur l'échelle
