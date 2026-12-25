@@ -14,18 +14,20 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 - Le titre de l'accueil dit comment va la machine, d'après les seuils choisis pour chaque graphique
 - Graphiques : la valeur actuelle est plus grande et la courbe arrive sur une colonne de broches, qui situe la valeur sur l'échelle
 - Le mode édition s'ouvre avec un bouton « Organiser » en haut de l'accueil, chaque tuile peut y être masquée, et le menu rond nomme ses actions
-- Les graphiques fusionnés donnent le minimum, la moyenne et le maximum de chaque mesure, au lieu de les mélanger
 - Paramètres : ils sont rangés en Général, Apparence, Graphiques, Mesures, Mises à jour et Réinitialisation, avec les onglets sur le côté quand la fenêtre est assez large
 - Une tuile garde sa courbe quand elle est fusionnée, défusionnée, ou masquée puis réaffichée
 
 ### Nouveautés
 
+- Graphiques fusionnés : chaque valeur actuelle a son étiquette, avec une icône selon le type de mesure
+- Graphiques fusionnés : au survol du minimum, de la moyenne et du maximum, une bulle donne ceux de chaque mesure
 - Paramètres : un graphique en direct montre l'effet des réglages des graphiques et des mesures sans quitter la page
 
 ### Corrections
 
 - Mises à jour : le pourcentage du téléchargement avance, au lieu de rester à sa première valeur
 - La valeur affichée ne passe plus par un nombre faux quand son unité change, par exemple de 680 MHz à 1,4 GHz
+- Fusionner deux mesures du même GPU affiche leurs deux courbes, au lieu de les mélanger en une seule
 - Un thème choisi dans les paramètres ne change plus quand le système passe du clair au sombre
 - Sur Mac, la fenêtre de l'image disque affiche de grandes icônes, avec Metrx à gauche et le dossier Applications où le glisser à droite
 - Sous Windows, la désinstallation de Metrx ne laisse plus de trace de son lancement au démarrage, même s'il a été lancé en administrateur

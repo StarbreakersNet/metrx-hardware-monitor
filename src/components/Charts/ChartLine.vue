@@ -9,6 +9,7 @@ import ChartLineTools from "@/components/Charts/ChartLineTools.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { getChartHistory, setChartHistory } from "@/composables/chartHistory";
 import { useChartTheme } from "@/composables/chartJsThemeBuilder";
+import { getSerieIcon } from "@/models/chartEntries";
 import { useUserStore } from "@/stores/user";
 import {
   Chart as ChartJS,
@@ -129,10 +130,25 @@ const isChartVisible = computed(() => {
 });
 
 /** Tuiles réunies dans celle-ci : la sienne, puis celles fusionnées avec elle */
-const series = computed(() => [
-  { id: chartId.value, description: props.description },
-  ...(props.mergedGraphs ?? []),
-]);
+const series = computed(() => {
+  const list = [
+    { id: chartId.value, title: props.title, description: props.description },
+    ...(props.mergedGraphs ?? []),
+  ];
+  const names = list.map(getSerieName);
+
+  return list.map(({ id, title, description }, index) => {
+    const isAmbiguous = names.indexOf(names[index]) !== names.lastIndexOf(names[index]);
+
+    return {
+      id,
+      // Utilisation et ventilateur du même GPU : le nom du GPU ne suffit pas
+      name: isAmbiguous ? `${names[index]} · ${title}` : names[index],
+      icon: getSerieIcon(id),
+      colorKey: isAmbiguous && index > 0 ? id : description,
+    };
+  });
+});
 const rawChartData = {};
 
 function initChartData() {
@@ -140,11 +156,11 @@ function initChartData() {
     delete rawChartData[key];
   });
 
-  series.value.forEach(({ id, description }) => {
-    rawChartData[description] = getChartHistory(id);
+  series.value.forEach(({ id }) => {
+    rawChartData[id] = getChartHistory(id);
 
     if (!props.preview) {
-      setChartHistory(id, rawChartData[description]);
+      setChartHistory(id, rawChartData[id]);
     }
   });
 }
@@ -157,27 +173,28 @@ const lineChartData = ref({
   datasets: [],
 });
 const lastValuesCollection = computed(() => {
-  const values = Array.isArray(props.data)
-    ? props.data
-    : [{ description: props.description, value: props.data }];
+  const values = getValues(props.data);
 
-  return values.map(({ description, value }, index) => ({
-    id: series.value[index]?.id,
-    description,
-    name: getSerieName(series.value[index]?.id, description),
-    value,
-    color: getSerieColor(description, index),
-    colorType: getValueColorType(value),
+  return series.value.map((serie, index) => ({
+    ...serie,
+    value: values[index],
+    color: getSerieColor(serie, index),
+    colorType: getValueColorType(values[index]),
   }));
 });
 
 /** À côté de la RAM, « GPU » ne dit pas que c'est sa mémoire */
-function getSerieName(id, description) {
-  return id?.startsWith("vramusage#") ? description.replace("GPU", "VRAM") : description;
+function getSerieName({ id, description }) {
+  return id.startsWith("vramusage#") ? description.replace("GPU", "VRAM") : description;
 }
 
-function getSerieColor(description, index) {
-  return user.settings.chartsColors[description] || chartTheme.getDatasetColor(index);
+function getSerieColor({ colorKey }, index) {
+  return user.settings.chartsColors[colorKey] || chartTheme.getDatasetColor(index);
+}
+
+/** Une valeur par série, dans le même ordre */
+function getValues(data) {
+  return Array.isArray(data) ? data.map(({ value }) => value) : [data];
 }
 
 const thresholdsData = ref([]);
@@ -345,11 +362,11 @@ const lineChartOptions = ref({
   },
 });
 
-function createDataset(description, index = 0) {
-  const color = getSerieColor(description, index);
+function createDataset(serie, index) {
+  const color = getSerieColor(serie, index);
   return {
-    label: description,
-    data: rawChartData[description],
+    label: serie.name,
+    data: rawChartData[serie.id],
     borderColor: color,
     backgroundColor: withOpacity(color, series.value.length > 1 ? 0.08 : 0.16),
     tension: 0.5,
@@ -361,40 +378,24 @@ function createDataset(description, index = 0) {
 }
 
 function initializeDatasets() {
-  const datasets = [];
-
-  datasets.push(createDataset(props.description));
-
-  if (props.mergedGraphs) {
-    props.mergedGraphs.forEach((metric, index) => {
-      datasets.push(createDataset(metric.description, index + 1));
-    });
-  }
-
-  lineChartData.value = { datasets };
+  lineChartData.value = { datasets: series.value.map(createDataset) };
 }
 
 function updateDatasets(newData) {
   const updateDate = new Date();
   const maxPoints = (props.bufferSize * 60 * 1000) / user.chartInterval;
 
-  function updateDataset(description, value) {
-    if (rawChartData[description]) {
-      rawChartData[description].unshift({ x: updateDate, y: value });
+  getValues(newData).forEach((value, index) => {
+    const points = rawChartData[series.value[index]?.id];
 
-      if (rawChartData[description].length > maxPoints + 10) {
-        rawChartData[description].pop();
+    if (points) {
+      points.unshift({ x: updateDate, y: value });
+
+      if (points.length > maxPoints + 10) {
+        points.pop();
       }
     }
-  }
-
-  if (Array.isArray(newData)) {
-    newData.forEach(dataPoint => {
-      updateDataset(dataPoint.description, dataPoint.value);
-    });
-  } else {
-    updateDataset(props.description, newData);
-  }
+  });
 
   updateTimeRange(updateDate);
 }
@@ -615,7 +616,6 @@ onUnmounted(() => {
         v-else
         :animation-duration="numberAnimationDuration"
         :edit-mode="editMode"
-        :icon="props.icon"
         :last-value-collection="lastValuesCollection"
         :precision="labelPrecision"
         :unit="props.unit" />
@@ -732,14 +732,14 @@ onUnmounted(() => {
   font-weight: 600
   color: var(--mx-text)
 
-// Tuile étroite : les valeurs d'un graphique fusionné passent sous son titre
-@container tile (max-width: 385px)
-  .is-merged :deep(> .n-card-header)
+// Les valeurs d'un graphique fusionné passent sous son titre quand la place manque
+.is-merged
+  :deep(> .n-card-header)
     flex-wrap: wrap
-    row-gap: 2px
+    row-gap: 4px
 
-  .is-merged :deep(> .n-card-header .n-card-header__main)
-    flex-basis: 100%
+  :deep(> .n-card-header .n-card-header__main)
+    flex: 1 0 auto
 
 .chart-wrapper
   position: relative

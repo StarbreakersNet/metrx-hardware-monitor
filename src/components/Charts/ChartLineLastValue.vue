@@ -1,21 +1,18 @@
 <script setup>
-import { formatValue, getCommonScale, getValueUnit } from "@/appUtils";
+import { formatValue, getCommonScale, getValueUnit, withOpacity } from "@/appUtils";
 import AppSkeletonInput from "@/components/AppSkeletonInput.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { UNITS } from "@/models/units";
 import { useUserStore } from "@/stores/user";
+import { NTag } from "naive-ui";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 const props = defineProps({
-  // Une entrée par série : { description, name, value, color, colorType }
+  // Une entrée par série : { id, name, icon, colorKey, value, color, colorType }
   lastValueCollection: {
     type: Array,
     required: true,
-  },
-  icon: {
-    type: String,
-    default: undefined,
   },
   unit: {
     type: String,
@@ -43,8 +40,8 @@ const previousValues = ref({});
 watch(
   () => props.lastValueCollection,
   (values, oldValues) => {
-    oldValues.forEach(({ description, value }) => {
-      previousValues.value[description] = value;
+    oldValues.forEach(({ id, value }) => {
+      previousValues.value[id] = value;
     });
   }
 );
@@ -53,7 +50,7 @@ watch(
 function getAnimationStart(serie) {
   const { divisor } = getCommonScale(serie.value, props.unit);
 
-  return (previousValues.value[serie.description] ?? 0) / divisor;
+  return (previousValues.value[serie.id] ?? 0) / divisor;
 }
 
 function getAnimationEnd(serie) {
@@ -71,63 +68,71 @@ function getPrecision(value) {
   return props.unit === UNITS.HERTZ && value < 1e9 ? 0 : props.precision;
 }
 
+function hasAlert(serie) {
+  return ["warning", "error"].includes(serie.colorType);
+}
+
+// Un tag par série, à sa couleur, sauf si la valeur dépasse un seuil
+function getTagProps(serie) {
+  return hasAlert(serie)
+    ? { bordered: false, type: serie.colorType }
+    : { bordered: false, color: { color: withOpacity(serie.color, 0.14) } };
+}
+
 function onSerieColorChange(serie, color) {
-  settings.chartsColors[serie.description] = color;
+  settings.chartsColors[serie.colorKey] = color;
 }
 
 function onSerieColorRemove(serie) {
-  delete settings.chartsColors[serie.description];
+  delete settings.chartsColors[serie.colorKey];
 }
 </script>
 
 <template>
   <div :class="{ 'is-merged': isMerged }" class="last-values">
-    <div
-      v-for="lastValue in lastValueCollection"
-      :key="'value#' + lastValue.description"
-      :class="`is-${lastValue.colorType}`"
-      class="last-value">
-      <n-color-picker
-        :actions="['clear']"
-        :modes="['hsl', 'hex']"
-        :value="lastValue.color"
-        @clear="onSerieColorRemove(lastValue)"
-        @update:value="onSerieColorChange(lastValue, $event)">
-        <template #trigger="{ onClick, ref: setTriggerRef }">
-          <button
-            :ref="setTriggerRef"
-            :aria-label="t('charts.serieColor', { name: lastValue.name })"
-            :style="{ color: lastValue.color }"
-            class="serie-swatch"
-            type="button"
-            @click="onClick">
-            <app-icon v-if="!settings.showChartTitle" :name="props.icon" />
-            <i v-else />
-          </button>
-        </template>
-      </n-color-picker>
-      <span v-if="isMerged || !settings.showChartTitle" class="serie-name">
-        {{ lastValue.name }}
-      </span>
-      <app-skeleton-input :show="props.editMode">
-        <span v-if="!hasValue(lastValue)" class="mx-figure number">—</span>
-        <span v-else class="mx-figure number">
-          <app-icon
-            v-if="['warning', 'error'].includes(lastValue.colorType)"
-            :aria-label="t(`charts.level.${lastValue.colorType}`)"
-            class="level-icon"
-            name="alert-triangle-filled"
-            role="img"
-            size=".62em" />
-          <n-number-animation
-            :duration="props.animationDuration"
-            :from="getAnimationStart(lastValue)"
-            :precision="getPrecision(lastValue.value)"
-            :to="getAnimationEnd(lastValue)" />
-          <small>{{ getValueUnit(lastValue.value, props.unit) }}</small>
-        </span>
-      </app-skeleton-input>
-    </div>
+    <n-tooltip v-for="lastValue in lastValueCollection" :key="lastValue.id" :show-arrow="false">
+      <template #trigger>
+        <component
+          :is="isMerged ? NTag : 'div'"
+          :class="`is-${lastValue.colorType}`"
+          v-bind="isMerged ? getTagProps(lastValue) : null"
+          class="last-value">
+          <n-color-picker
+            :actions="['clear']"
+            :modes="['hsl', 'hex']"
+            :value="lastValue.color"
+            @clear="onSerieColorRemove(lastValue)"
+            @update:value="onSerieColorChange(lastValue, $event)">
+            <template #trigger="{ onClick, ref: setTriggerRef }">
+              <button
+                :ref="setTriggerRef"
+                :aria-label="t('charts.serieColor', { name: lastValue.name })"
+                :style="{ color: lastValue.color }"
+                class="serie-icon"
+                type="button"
+                @click="onClick">
+                <app-icon :name="lastValue.icon" size="18" />
+              </button>
+            </template>
+          </n-color-picker>
+          <app-skeleton-input :show="props.editMode">
+            <span v-if="!hasValue(lastValue)" class="mx-figure number">—</span>
+            <span v-else class="mx-figure number">
+              <n-number-animation
+                :duration="props.animationDuration"
+                :from="getAnimationStart(lastValue)"
+                :precision="getPrecision(lastValue.value)"
+                :to="getAnimationEnd(lastValue)" />
+              <small>{{ getValueUnit(lastValue.value, props.unit) }}</small>
+            </span>
+          </app-skeleton-input>
+        </component>
+      </template>
+      {{ lastValue.name }}
+      <template v-if="hasAlert(lastValue)">
+        · {{ t(`charts.level.${lastValue.colorType}`) }}
+      </template>
+    </n-tooltip>
   </div>
 </template>
 
@@ -143,29 +148,20 @@ function onSerieColorRemove(serie) {
   align-items: center
   gap: 6px
 
-.serie-swatch
+.serie-icon
   display: grid
   place-items: center
-  min-width: 24px
   height: 28px
   padding: 0
   border: 0
   background: none
   cursor: pointer
 
-  i
-    width: 10px
-    height: 10px
-    border-radius: 3px
-    background: currentColor
+  svg
     transition: transform .2s ease
 
-  &:hover i
-    transform: scale(1.3)
-
-.serie-name
-  font-size: 13px
-  color: var(--mx-muted)
+  &:hover svg
+    transform: scale(1.15)
 
 .number
   display: inline-flex
@@ -181,9 +177,6 @@ function onSerieColorRemove(serie) {
     font-size: .52em
     font-weight: 600
 
-.level-icon
-  align-self: center
-
 .is-warning .number
   color: var(--mx-warning)
 
@@ -191,18 +184,21 @@ function onSerieColorRemove(serie) {
   color: var(--mx-danger)
 
 .is-merged
-  gap: 0 12px
+  justify-content: flex-start
+  gap: 5px
 
-  .serie-swatch
-    min-width: 16px
+  .last-value
+    height: 30px
+    padding: 0 8px 0 7px
+
+    :deep(.n-tag__content)
+      display: flex
+      align-items: center
+      gap: 5px
 
   .number
-    font-size: 23px
+    font-size: 20px
 
     small
-      font-size: 13px
-
-@container tile (max-width: 385px)
-  .is-merged .number
-    font-size: 20px
+      font-size: 12px
 </style>

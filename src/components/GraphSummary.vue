@@ -243,7 +243,11 @@ function hideChart(id) {
         type="primary">
         <app-icon name="dots-vertical" />
         <template #menu>
-          <n-tooltip v-for="action in editActions" :key="action.icon" placement="right">
+          <n-tooltip
+            v-for="action in editActions"
+            :key="action.icon"
+            :show-arrow="false"
+            placement="right">
             <template #trigger>
               <n-float-button :aria-label="action.label" shape="square" @click="action.run()">
                 <app-icon :name="action.icon" />

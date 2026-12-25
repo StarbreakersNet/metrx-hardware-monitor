@@ -74,7 +74,7 @@ export default {
     colorOpacitySecondaryHover: "0.15",
     colorOpacitySecondaryPressed: "0.2",
   },
-  Tag: { colorBorderedInfo: "#ffffff" },
+  Tag: { colorBorderedInfo: "#ffffff", colorWarning: "rgba(180, 83, 9, 0.07)" },
   Checkbox: { border: "1px solid #50646a" },
   Empty: { textColor: "#50646a" },
   Input: { border: "1px solid #d3dee0" },

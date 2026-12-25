@@ -14,18 +14,20 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - The title of the home page says how the machine is doing, from the thresholds you chose for each chart
 - Charts: the current value is larger and the line ends on a column of pins, which shows where the value stands on the scale
 - Edit mode opens from an "Arrange" button at the top of the home page, each tile can be hidden there, and the round menu names its actions
-- Merged charts give the minimum, average and maximum of each metric, instead of mixing them
 - Settings: they are sorted into General, Appearance, Charts, Metrics, Updates and Reset, with the tabs on the side when the window is wide enough
 - A tile keeps its line when it is merged, unmerged, or hidden then shown again
 
 ### Added
 
+- Merged charts: each current value has its own tag, with an icon for the type of metric
+- Merged charts: hovering the minimum, average and maximum shows those of each metric
 - Settings: a live chart shows the effect of the chart and metric settings without leaving the page
 
 ### Fixed
 
 - Updates: the download percentage moves forward instead of staying at its first value
 - The displayed value no longer jumps to a false number when its unit changes, for example from 680 MHz to 1.4 GHz
+- Merging two metrics of the same GPU shows both lines, instead of mixing them into one
 - A theme chosen in the settings no longer changes when the system switches between light and dark
 - On Mac, the window of the disk image shows large icons, with Metrx on the left and the Applications folder to drag it to on the right
 - On Windows, uninstalling Metrx no longer leaves its start on login behind, even when it was run as administrator

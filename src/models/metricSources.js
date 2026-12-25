@@ -109,7 +109,7 @@ export const STAT_SOURCES = [
   {
     key: "gpu",
     component: "gpu",
-    icon: "cpu2",
+    icon: "gpu",
     doc: DOC.gpu,
     perItem: true,
     figure: {
@@ -147,7 +147,7 @@ export const STAT_SOURCES = [
   {
     key: "mem",
     component: "mem",
-    icon: "section-filled",
+    icon: "memory",
     doc: DOC.mem,
     // Comme la tuile RAM : la mémoire active, hors cache (`used` compte le cache de fichiers)
     figure: {
@@ -515,7 +515,7 @@ export function getStatSummary(metrics, info) {
     groups.push({
       id: "gpu#" + index,
       component: "gpu",
-      icon: "cpu2",
+      icon: "gpu",
       title: description + (controller.model ? " · " + controller.model : ""),
       sources: metrics.gpu.length > 1 ? `gpu.controllers[${index}]` : "gpu.controllers[0]",
       detailsId: "gpu#" + index,
@@ -562,7 +562,7 @@ export function getStatSummary(metrics, info) {
     groups.push({
       id: "mem",
       component: "mem",
-      icon: "section-filled",
+      icon: "memory",
       title: t("stats.components.mem"),
       sources: "mem",
       rows: [

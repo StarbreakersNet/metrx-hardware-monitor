@@ -164,7 +164,7 @@ defineExpose({
           </n-flex>
         </template>
         <template #header-extra>
-          <n-popover placement="right" trigger="hover">
+          <n-popover :show-arrow="false" placement="right" trigger="hover">
             <template #trigger>
               <n-button :disabled="!canResetThresholds" size="small" text @click="resetThresholds">
                 <template #icon>

@@ -17,6 +17,19 @@ export function getGpuDescription(index, count) {
   return count > 1 ? "GPU " + index : "GPU";
 }
 
+/** Icône d'une série dans sa tuile : le composant mesuré, ou le ventilateur du GPU */
+export function getSerieIcon(id) {
+  const [metric, component = ""] = id.split("#");
+
+  if (metric === "fanspeed") {
+    return "windmill-filled";
+  }
+  if (component.startsWith("gpu")) {
+    return "gpu";
+  }
+  return component === "ram" ? "memory" : "cpu";
+}
+
 /**
  * Tuiles de l'accueil construites à partir des métriques. L'accueil, la fenêtre de fusion et la
  * page Sondes partagent cette liste.
@@ -105,7 +118,7 @@ export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
         max: 100,
         min: 0,
         titleKey: "usage",
-        icon: "cpu2",
+        icon: "gpu",
         unit: UNITS.PERCENT,
         value: controller.utilizationGpu,
       });
@@ -115,7 +128,7 @@ export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
         max: vram ? mebibytesToBytes(vram) : undefined,
         min: 0,
         titleKey: "vramUsage",
-        icon: "section-filled",
+        icon: "memory",
         unit: UNITS.BYTES,
         value: mebibytesToBytes(controller.memoryUsed),
       });
@@ -164,7 +177,7 @@ export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
       min: 0,
       titleKey: "usage",
       description: "RAM",
-      icon: "section-filled",
+      icon: "memory",
       unit: UNITS.BYTES,
       source: "mem",
       group: "ram",

@@ -86,7 +86,7 @@ function getBarStyle(bars, bar) {
           <n-flex v-if="section.bars && !props.searching" :size="6" vertical>
             <n-text class="bars-title" depth="3">{{ section.bars.title }}</n-text>
             <div class="bars" role="img" :aria-label="section.bars.title">
-              <n-tooltip v-for="bar in section.bars.values" :key="bar.index">
+              <n-tooltip v-for="bar in section.bars.values" :key="bar.index" :show-arrow="false">
                 <template #trigger>
                   <div :style="getBarStyle(section.bars, bar)" class="bar" />
                 </template>

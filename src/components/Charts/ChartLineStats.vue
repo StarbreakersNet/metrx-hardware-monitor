@@ -2,19 +2,20 @@
 import { getCommonScale, getValueUnit } from "@/appUtils";
 import { UNITS } from "@/models/units";
 import AppSkeletonInput from "@/components/AppSkeletonInput.vue";
+import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useUserStore } from "@/stores/user";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 const { settings } = useUserStore();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const props = defineProps({
   chartId: {
     type: String,
     required: true,
   },
-  // Une entrée par série : { description, name, value, color }
+  // Une entrée par série : { id, name, icon, value, color }
   lastValueCollection: {
     type: Array,
     required: true,
@@ -47,11 +48,18 @@ const chartConfigValues = computed(() => {
  * commun avec leur unité : comparer des nombres déjà mis à l'échelle mélangeait les ordres de
  * grandeur (900 MHz contre 4,4 GHz donnait un minimum de 4,4).
  */
+function getStats(values) {
+  return {
+    min: Math.min(...values),
+    max: Math.max(...values),
+    average: values.reduce((sum, value) => sum + value, 0) / values.length,
+  };
+}
+
 const MAX_VALUES = 60;
 const seriesValues = ref({});
-// Par série : dans un graphique fusionné, la RAM et la VRAM ont chacune leur minimum
-const previous = ref({});
-const current = ref({});
+const previous = ref({ min: 0, max: 0, average: 0 });
+const current = ref({ min: 0, max: 0, average: 0 });
 
 watch(
   () => props.lastValueCollection,
@@ -62,7 +70,7 @@ watch(
         return;
       }
 
-      const values = (seriesValues.value[item.description] ??= []);
+      const values = (seriesValues.value[item.id] ??= []);
 
       values.push(item.value);
       if (values.length > MAX_VALUES) {
@@ -70,26 +78,21 @@ watch(
       }
     });
 
+    // Toutes les séries d'un graphique fusionné ensemble, sans celles qui en ont été retirées
+    const allValues = newCollection.flatMap(({ id }) => seriesValues.value[id] ?? []);
+
+    if (!allValues.length) {
+      return;
+    }
+
     previous.value = current.value;
-    current.value = Object.fromEntries(
-      Object.entries(seriesValues.value).map(([description, values]) => [
-        description,
-        {
-          min: Math.min(...values),
-          max: Math.max(...values),
-          average: values.reduce((sum, value) => sum + value, 0) / values.length,
-        },
-      ])
-    );
+    current.value = getStats(allValues);
   },
   { immediate: true, deep: true }
 );
 
 const scale = computed(() =>
-  getCommonScale(
-    Math.max(0, ...Object.values(current.value).map(serie => Math.abs(serie.max))),
-    props.unit
-  )
+  getCommonScale(Math.max(Math.abs(current.value.min), Math.abs(current.value.max)), props.unit)
 );
 
 /**
@@ -105,8 +108,6 @@ const showUnit = computed(() => {
   return !currentUnits.length || currentUnits.some(unit => unit !== scale.value.symbol);
 });
 
-const isMerged = computed(() => props.lastValueCollection.length > 1);
-
 /** Ordre d'affichage : minimum, moyenne, maximum */
 const stats = computed(() =>
   [
@@ -117,14 +118,8 @@ const stats = computed(() =>
     .filter(stat => stat.visible)
     .map(({ key }) => ({
       key,
-      series: props.lastValueCollection
-        .filter(({ description }) => current.value[description])
-        .map(({ description, name, color }) => ({
-          name,
-          color,
-          from: (previous.value[description]?.[key] ?? 0) / scale.value.divisor,
-          to: current.value[description][key] / scale.value.divisor,
-        })),
+      from: previous.value[key] / scale.value.divisor,
+      to: current.value[key] / scale.value.divisor,
     }))
 );
 
@@ -135,25 +130,55 @@ const displayPrecision = computed(() => {
   }
   return props.precision;
 });
+
+const isMerged = computed(() => props.lastValueCollection.length > 1);
+
+/** Détail par série d'un graphique fusionné, dans la bulle */
+const seriesStats = computed(() =>
+  props.lastValueCollection
+    .filter(({ id }) => seriesValues.value[id]?.length)
+    .map(serie => ({ ...serie, stats: getStats(seriesValues.value[serie.id]) }))
+);
+
+function formatStat(value) {
+  const number = (value / scale.value.divisor).toLocaleString(locale.value, {
+    minimumFractionDigits: displayPrecision.value,
+    maximumFractionDigits: displayPrecision.value,
+  });
+
+  return `${number}\u00a0${scale.value.symbol}`;
+}
 </script>
 
 <template>
-  <transition-group :class="{ 'is-merged': isMerged }" class="stats" name="insert" tag="dl">
-    <div v-for="stat in stats" :key="stat.key" class="stat">
-      <dt>{{ t(`charts.stats.${stat.key}`) }}</dt>
-      <dd v-for="serie in stat.series" :key="serie.name" :title="serie.name">
-        <i v-if="isMerged" :style="{ background: serie.color }" />
-        <app-skeleton-input :show="editMode">
-          <span class="stat-value">
-            <n-number-animation
-              :duration="animationDuration"
-              :from="serie.from"
-              :precision="displayPrecision"
-              :to="serie.to" />
-            <template v-if="showUnit">&nbsp;{{ scale.symbol }}</template>
-          </span>
-        </app-skeleton-input>
-      </dd>
+  <transition-group class="stats" name="insert" tag="div">
+    <div v-for="stat in stats" :key="stat.key">
+      <n-tooltip :disabled="!isMerged || editMode" :show-arrow="false" placement="top-start">
+        <template #trigger>
+          <n-tag :bordered="false" size="small">
+            <span class="stat-label">{{ t(`charts.stats.${stat.key}`) }}</span>
+            <app-skeleton-input :show="editMode">
+              <span class="stat-value">
+                <n-number-animation
+                  :duration="animationDuration"
+                  :from="stat.from"
+                  :precision="displayPrecision"
+                  :to="stat.to" />
+                <template v-if="showUnit">&nbsp;{{ scale.symbol }}</template>
+              </span>
+            </app-skeleton-input>
+          </n-tag>
+        </template>
+        <dl class="series">
+          <div v-for="serie in seriesStats" :key="serie.id">
+            <dt>
+              <app-icon :color="serie.color" :name="serie.icon" size="16" />
+              {{ serie.name }}
+            </dt>
+            <dd>{{ formatStat(serie.stats[stat.key]) }}</dd>
+          </div>
+        </dl>
+      </n-tooltip>
     </div>
   </transition-group>
 </template>
@@ -162,36 +187,33 @@ const displayPrecision = computed(() => {
 .stats
   display: flex
   flex-wrap: wrap
-  gap: 0 16px
-  margin: 0
-  font-size: 13px
-
-  &.is-merged
-    column-gap: 10px
-    font-size: 12.5px
-
-.stat
-  display: flex
   gap: 5px
 
-  dt
-    color: var(--mx-muted)
-
-  dd
+  :deep(.n-tag__content)
     display: flex
-    align-items: center
-    gap: 3px
-    margin: 0
+    gap: 6px
 
-    & + dd
-      margin-left: 2px
-
-    i
-      width: 3px
-      height: 10px
-      border-radius: 1px
+.stat-label
+  color: var(--mx-muted)
 
 .stat-value
   white-space: nowrap
   font-variant-numeric: tabular-nums
+
+.series
+  margin: 0
+
+  div,
+  dt
+    display: flex
+    align-items: center
+    gap: 6px
+
+  div
+    justify-content: space-between
+    column-gap: 20px
+
+  dd
+    margin: 0
+    font-variant-numeric: tabular-nums
 </style>
