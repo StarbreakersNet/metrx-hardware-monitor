@@ -1,0 +1,61 @@
+# Essai jetable : cette branche est supprimée après lecture des captures
+name: preview-icons
+on:
+  push:
+    branches: [ci/preview-icons]
+permissions:
+  contents: read
+env:
+  TAURI_BUNDLER_DMG_IGNORE_CI: "true"
+jobs:
+  preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, bundles: "app,dmg", config: '{"version":"0.0.0-dev","bundle":{"macOS":{"signingIdentity":"-"}}}' }
+          - { os: windows-latest, bundles: nsis, config: '{"version":"0.0.0-dev"}' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: rustup toolchain install --no-self-update
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - run: yarn install --immutable
+      - shell: bash
+        run: yarn tauri build --bundles ${{ matrix.bundles }} --config '${{ matrix.config }}'
+      - name: Captures macOS
+        if: runner.os == 'macOS'
+        run: |
+          shot() { screencapture -x "$1.png"; sips -Z 1600 -s format jpeg -s formatOptions 85 "$1.png" --out "$1.jpg" >/dev/null; echo "@@BEGIN $1.jpg"; base64 -i "$1.jpg" | fold -w 3000; echo "@@END"; }
+          sw_vers
+          hdiutil attach src-tauri/target/release/bundle/dmg/*.dmg
+          VOL=$(ls -d /Volumes/Metrx*); ls -la "$VOL" "$VOL/.background"
+          codesign -dv "$VOL/Metrx.app" 2>&1 | head -5
+          open "$VOL"; sleep 8; shot dmg-light
+          osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true' || defaults write -g AppleInterfaceStyle Dark
+          sleep 5; shot dmg-dark
+          cp -R "$VOL/Metrx.app" /Applications/; open /Applications/Metrx.app; sleep 15; shot app-dark
+          osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to false' || true
+          sleep 5; shot app-light
+      - name: Captures Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          function Emit($bmp, $name) { $m = New-Object IO.MemoryStream; $bmp.Save($m, [Drawing.Imaging.ImageFormat]::Png); $b = [Convert]::ToBase64String($m.ToArray()); "@@BEGIN $name"; for ($i=0; $i -lt $b.Length; $i+=3000) { $b.Substring($i, [Math]::Min(3000, $b.Length-$i)) }; "@@END" }
+          function Shot($name) { $s = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $s.Width, $s.Height; [Drawing.Graphics]::FromImage($b).CopyFromScreen(0,0,0,0,$b.Size); Emit $b $name }
+          $setup = (Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe).FullName
+          Emit ([Drawing.Icon]::ExtractAssociatedIcon($setup).ToBitmap()) setup-icon.png
+          $p = Start-Process $setup -PassThru; Start-Sleep 6; Shot installer.png; Stop-Process $p -Force
+          Start-Process $setup -ArgumentList '/S' -Wait
+          Get-ChildItem "$env:LOCALAPPDATA\Metrx" | Out-String
+          Emit ([Drawing.Icon]::ExtractAssociatedIcon("$env:LOCALAPPDATA\Metrx\metrx.exe").ToBitmap()) app-icon.png
+          Emit ([Drawing.Icon]::ExtractAssociatedIcon("$env:LOCALAPPDATA\Metrx\uninstall.exe").ToBitmap()) uninstall-icon.png
+          Start-Process "$env:LOCALAPPDATA\Metrx\metrx.exe"; Start-Sleep 15; Shot app.png
