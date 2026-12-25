@@ -11,3 +11,9 @@ defineOptions({ inheritAttrs: false });
     </template>
   </n-menu>
 </template>
+
+<style lang="sass">
+// Le tooltip du menu replié est créé par NMenu, sans passer par s-tooltip
+.n-menu-tooltip > .n-popover-arrow-wrapper
+  display: none
+</style>

@@ -93,7 +93,11 @@ const themeSelector = computed({
     </s-popover>
 
     <transition name="fade-y">
-      <app-menu v-if="props.ready && !user.settings.showSideMenu" class="header-menu" />
+      <app-menu
+        v-if="props.ready && !user.settings.showSideMenu"
+        :class="{ 'with-labels': user.settings.showMenuLabels }"
+        :labels="user.settings.showMenuLabels"
+        class="header-menu" />
     </transition>
 
     <div class="header-actions">
@@ -201,6 +205,11 @@ const themeSelector = computed({
 
 .header-menu
   width: auto
+
+  // Naive UI range dans « … » les entrées qui dépassent de la place restante
+  &.with-labels
+    flex: 1 1 0
+    min-width: 0
 
 .header-actions
   display: flex

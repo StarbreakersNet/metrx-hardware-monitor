@@ -10,7 +10,7 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 ### Changements
 
 - Nouvelle apparence pour toute l'app, en turquoise, autour d'une puce avec un œil. Les thèmes clair et sombre la suivent tous les deux
-- Le menu passe dans la barre du haut, à côté des boutons de la fenêtre, et la barre du bas disparaît. Le réglage du menu latéral reste, et À propos s'ouvre maintenant en un clic
+- Le menu passe dans la barre du haut, en icônes avec leur nom au survol, et la barre du bas disparaît. Le réglage du menu latéral reste, et À propos s'ouvre maintenant en un clic
 - Le titre de l'accueil dit comment va la machine, d'après les seuils choisis pour chaque graphique
 - Graphiques : la valeur actuelle est plus grande et la courbe arrive sur une colonne de broches, qui situe la valeur sur l'échelle
 - Mode édition : chaque tuile peut être masquée, et le menu rond nomme ses actions
@@ -21,6 +21,7 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 - Graphiques fusionnés : chaque valeur actuelle a son étiquette, avec une icône selon le type de mesure
 - Graphiques fusionnés : au survol du minimum, de la moyenne et du maximum, une bulle donne ceux de chaque mesure
+- Paramètres : « Noms dans le menu » affiche le nom des pages dans la barre du haut
 - Paramètres : un graphique en direct montre l'effet des réglages des graphiques et des mesures sans quitter la page
 
 ### Corrections

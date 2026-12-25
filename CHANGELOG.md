@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Changed
 
 - New look for the whole app, in turquoise, around a chip with an eye. The light and dark themes both follow it
-- The menu moves to the top bar, next to the window buttons, and the bottom bar disappears. The side menu setting stays, and About is now one click away
+- The menu moves to the top bar, as icons with their name on hover, and the bottom bar disappears. The side menu setting stays, and About is now one click away
 - The title of the home page says how the machine is doing, from the thresholds you chose for each chart
 - Charts: the current value is larger and the line ends on a column of pins, which shows where the value stands on the scale
 - Edit mode: each tile can be hidden, and the round menu names its actions
@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Merged charts: each current value has its own tag, with an icon for the type of metric
 - Merged charts: hovering the minimum, average and maximum shows those of each metric
+- Settings: "Names in the menu" shows the name of the pages in the top bar
 - Settings: a live chart shows the effect of the chart and metric settings without leaving the page
 
 ### Fixed

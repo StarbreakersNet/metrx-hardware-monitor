@@ -336,6 +336,10 @@
           "label": "Menu latéral",
           "description": "Affiche le menu de l'application sur le côté gauche"
         },
+        "showMenuLabels": {
+          "label": "Noms dans le menu",
+          "description": "Affiche le nom des pages à côté de leur icône dans la barre du haut"
+        },
         "chartFrequency": {
           "label": "Fréquence des courbes",
           "description": "Définit la fréquence d'ajout d'un point sur les courbes des graphiques",

@@ -1,8 +1,9 @@
 <script setup>
 import { renderAppIcon } from "@/appUtils";
 import SMenu from "@/components/c/sMenu.vue";
+import STooltip from "@/components/c/sTooltip.vue";
 import appMenuOptions from "@/models/appMenuOptions";
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, h, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 
@@ -11,6 +12,11 @@ const props = defineProps({
   mode: {
     type: String,
     default: "horizontal",
+  },
+  /** Barre du haut : nom à côté de l'icône, ou au survol */
+  labels: {
+    type: Boolean,
+    default: false,
   },
   collapsed: {
     type: Boolean,
@@ -27,12 +33,26 @@ const { t } = useI18n();
 const menuOptions = computed(() => appMenuOptions(t));
 const currentPage = computed(() => router.currentRoute.value.name ?? null);
 
-const menu = ref(null);
+// Dans la barre du haut, l'icône seule : le nom couvre l'entrée sans se voir et s'affiche au survol
+function renderName({ label }) {
+  return h(
+    STooltip,
+    { placement: "bottom" },
+    { trigger: () => h("span", { class: "menu-name" }, label), default: () => label }
+  );
+}
+
+const iconsOnly = computed(() => props.mode === "horizontal" && !props.labels);
+
+const box = ref(null);
 const pins = ref(null);
 
 function placePins() {
-  const root = menu.value.$el;
-  const selected = root.querySelector(".n-menu-item-content--selected");
+  const root = box.value;
+  // Sans place pour son entrée, la page ouverte est dans le menu « … », marqué child-active
+  const selected = [
+    ...root.querySelectorAll(".n-menu-item-content--selected, .n-menu-item-content--child-active"),
+  ].find(el => el.offsetWidth);
   if (!selected) {
     pins.value = null;
     return;
@@ -47,30 +67,41 @@ function placePins() {
 
 watch(currentPage, placePins, { flush: "post" });
 
-// La langue et la largeur de la fenêtre changent la taille des entrées
+// Le mode replié et la largeur de la fenêtre changent la taille des entrées
 const resizeObserver = new ResizeObserver(placePins);
 
-onMounted(() => {
-  const root = menu.value.$el;
-  [root, ...root.querySelectorAll(".n-menu-item")].forEach(el => resizeObserver.observe(el));
-});
+function observeItems() {
+  resizeObserver.disconnect();
+  [box.value, ...box.value.querySelectorAll(".n-menu-item, .n-submenu")].forEach(el =>
+    resizeObserver.observe(el)
+  );
+}
+
+onMounted(observeItems);
+// Le menu est recréé quand les noms s'affichent ou se masquent
+watch(iconsOnly, observeItems, { flush: "post" });
 onBeforeUnmount(() => resizeObserver.disconnect());
 </script>
 
 <template>
-  <s-menu
-    ref="menu"
-    :class="[`menu-${props.mode}`, { 'with-pins': pins }]"
-    :collapsed="props.collapsed"
-    :collapsed-icon-size="22"
-    :collapsed-width="props.collapsedWidth"
-    :icon-size="props.mode === 'vertical' ? 22 : 18"
-    :mode="props.mode"
-    :options="menuOptions"
-    :render-icon="renderAppIcon"
-    :style="pins"
-    :value="currentPage"
-    @update:value="router.push({ name: $event })" />
+  <div
+    ref="box"
+    :class="[`menu-${props.mode}`, { 'icons-only': iconsOnly, 'with-pins': pins }]"
+    :style="pins">
+    <s-menu
+      :key="iconsOnly"
+      :collapsed="props.collapsed"
+      :collapsed-icon-size="22"
+      :collapsed-width="props.collapsedWidth"
+      :icon-size="props.mode === 'vertical' ? 22 : 20"
+      :mode="props.mode"
+      :options="menuOptions"
+      :render-icon="renderAppIcon"
+      :render-label="iconsOnly ? renderName : undefined"
+      :responsive="props.mode === 'horizontal' && props.labels"
+      :value="currentPage"
+      @update:value="router.push({ name: $event })" />
+  </div>
 </template>
 
 <style lang="sass" scoped>
@@ -105,7 +136,7 @@ $pin: linear-gradient(var(--mx-brand) 0 0)
 .menu-horizontal
   height: 100%
 
-  :deep(.n-menu-item)
+  :deep(:is(.n-menu, .v-overflow, .n-menu-item, .n-submenu, .n-submenu .n-menu-item-content))
     height: 100%
 
   :deep(.n-menu-item-content)
@@ -114,19 +145,27 @@ $pin: linear-gradient(var(--mx-brand) 0 0)
   :deep(.n-menu-item-content__icon)
     margin-right: 7px !important
 
+.icons-only
+  :deep(.n-menu-item-content__icon)
+    margin-right: 0 !important
+
+  :deep(.menu-name)
+    position: absolute
+    inset: 0
+    overflow: hidden
+    white-space: nowrap
+    text-indent: 100%
+
+// Les cinq noms tiennent ainsi à la taille de fenêtre par défaut
 @container window (max-width: 1060px)
-  .menu-horizontal
+  .menu-horizontal:not(.icons-only)
     :deep(.n-menu-item-content)
       padding: 0 7px
 
     :deep(.n-menu-item-content__icon)
       margin-right: 5px !important
 
-@container window (max-width: 930px)
-  .menu-horizontal
-    :deep(.n-menu-item-content-header)
-      display: none
-
-    :deep(.n-menu-item-content__icon)
-      margin-right: 0 !important
+@container window (max-width: 720px)
+  .icons-only :deep(.n-menu-item-content)
+    padding: 0 7px
 </style>

@@ -72,6 +72,12 @@ export default [
         key: "showSideMenu",
         storePath: ["settings", "showSideMenu"],
       },
+      {
+        type: "switch",
+        icon: "tag",
+        key: "showMenuLabels",
+        storePath: ["settings", "showMenuLabels"],
+      },
     ],
   },
   {

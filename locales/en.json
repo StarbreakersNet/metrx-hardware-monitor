@@ -336,6 +336,10 @@
           "label": "Side menu",
           "description": "Shows the application menu on the left side"
         },
+        "showMenuLabels": {
+          "label": "Names in the menu",
+          "description": "Shows the name of the pages next to their icon in the top bar"
+        },
         "chartFrequency": {
           "label": "Chart line rate",
           "description": "Sets how often a point is added to the chart lines",
