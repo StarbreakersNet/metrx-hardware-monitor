@@ -1,4 +1,5 @@
 <script setup>
+import SLayoutContent from "@/components/c/sLayoutContent.vue";
 const props = defineProps({
   color: {
     type: String,
@@ -12,11 +13,11 @@ const props = defineProps({
 </script>
 
 <template>
-  <n-layout-content :native-scrollbar="false" class="scroll-layout-container">
+  <s-layout-content class="scroll-layout-container">
     <div class="scroll-layout-content">
       <slot name="default" />
     </div>
-  </n-layout-content>
+  </s-layout-content>
 </template>
 
 <style lang="sass" scoped>
@@ -50,4 +51,14 @@ const props = defineProps({
   .scroll-layout-content
     padding: var(--gradient-size) 0 calc(var(--gradient-size) * 2) 0
     overflow: auto
+
+  // Une page « filled » fait défiler elle-même son contenu : ici, rien ne dépasse
+  &:has(.app-page.is-filled) > :deep(* > * > .n-scrollbar-content)
+    &,
+    > .scroll-layout-content
+      height: 100%
+      box-sizing: border-box
+
+    > .scroll-layout-content
+      padding-bottom: 0
 </style>

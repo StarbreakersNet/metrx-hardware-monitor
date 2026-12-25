@@ -5,17 +5,20 @@ import {
   waitForNetwork,
 } from "@/api/updater";
 import AppUtils, { delay, formatBytes } from "@/appUtils";
+import SButton from "@/components/c/sButton.vue";
+import SFlex from "@/components/c/sFlex.vue";
+import SPopover from "@/components/c/sPopover.vue";
+import SText from "@/components/c/sText.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useSystemStore } from "@/stores/system";
 import { useUserStore } from "@/stores/user";
-import { useMessage, useThemeVars } from "naive-ui";
+import { useMessage } from "naive-ui";
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 const user = useUserStore();
 const system = useSystemStore();
-const theme = useThemeVars();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const version = computed(() => "v" + system.app.version);
 const nMessage = useMessage();
@@ -252,25 +255,35 @@ function onDownloadProgress(progress) {
   let formatedBytesPerSecond = formatBytes(progress.bytesPerSecond);
   let roundedPercent = Math.round(progress.percent);
 
-  downloadProgress.transferred = formatedTransferred.value + " " + formatedTransferred.unit;
-  downloadProgress.total = formatedTotal.value + " " + formatedTotal.unit;
+  downloadProgress.transferred =
+    formatedTransferred.value.toLocaleString(locale.value) + " " + formatedTransferred.unit;
+  downloadProgress.total =
+    formatedTotal.value.toLocaleString(locale.value) + " " + formatedTotal.unit;
   downloadProgress.bytesPerSecond =
-    formatedBytesPerSecond.value + " " + formatedBytesPerSecond.unit + "/s";
+    formatedBytesPerSecond.value.toLocaleString(locale.value) +
+    " " +
+    formatedBytesPerSecond.unit +
+    "/s";
   downloadProgress.percent = roundedPercent;
 
-  if (!downloadProgress.active) {
-    downloadProgress.active = true;
-    if (!silentUpdate.value) {
-      createMessage(
-        "loading",
-        t("updater.downloading", {
-          transferred: downloadProgress.transferred,
-          total: downloadProgress.total,
-          percent: downloadProgress.percent,
-          speed: downloadProgress.bytesPerSecond,
-        })
-      );
-    }
+  const isFirstEvent = !downloadProgress.active;
+  downloadProgress.active = true;
+
+  if (silentUpdate.value) {
+    return;
+  }
+
+  const content = t("updater.downloading", {
+    transferred: downloadProgress.transferred,
+    total: downloadProgress.total,
+    percent: downloadProgress.percent,
+    speed: downloadProgress.bytesPerSecond,
+  });
+
+  if (isFirstEvent) {
+    createMessage("loading", content);
+  } else if (message) {
+    message.content = content;
   }
 }
 
@@ -384,67 +397,69 @@ watch(
 </script>
 
 <template>
-  <n-tag :bordered="false" round type="primary">
-    <n-flex align="center" size="small">
-      <n-popover v-if="buildType !== 'loading'" :show-arrow="false" trigger="hover">
+  <app-icon v-if="buildType === 'loading'" class="tw:animate-spin" name="compass-filled" />
+  <transition v-else mode="out-in" name="insert">
+    <div v-if="!isUpdateAvailable">
+      <s-popover trigger="hover">
         <template #trigger>
-          <app-icon :name="buildType.icon" />
+          <s-button
+            :aria-label="t('updater.check')"
+            :focusable="false"
+            :loading="loaders.main.loading"
+            quaternary
+            size="small"
+            @click="checkForUpdates()">
+            <template #icon>
+              <app-icon name="refresh" />
+            </template>
+            <span class="version">
+              <app-icon :name="buildType.icon" size="1.1em" />
+              {{ system.app.version }}
+            </span>
+          </s-button>
         </template>
         <template #default>
-          {{ t("updater.buildVersion", { type: buildType.label, version }) }}
+          <s-flex :size="0" vertical>
+            <span>{{ t("updater.buildVersion", { type: buildType.label, version }) }}</span>
+            <s-text depth="3">{{ t("updater.check") }}</s-text>
+          </s-flex>
         </template>
-      </n-popover>
-      <app-icon
-        v-if="buildType === 'loading'"
-        class="tw:animate-spin"
-        name="compassFilled"
-        size="1.25em" />
-      <transition v-else mode="out-in" name="insert">
-        <div v-if="!isUpdateAvailable">
-          <n-popover :show-arrow="false" trigger="hover">
-            <template #trigger>
-              <n-button
-                :bordered="false"
-                :loading="loaders.main.loading"
-                size="tiny"
-                @click="checkForUpdates()">
-                <template #icon>
-                  <app-icon name="refresh" />
-                </template>
-              </n-button>
+      </s-popover>
+    </div>
+    <div v-else>
+      <s-popover trigger="hover">
+        <template #trigger>
+          <s-button
+            :aria-label="t('updater.install')"
+            :loading="loaders.main.loading"
+            class="install-button"
+            size="small"
+            type="primary"
+            @click="installUpdate()">
+            <template #icon>
+              <app-icon class="tw:animate-pulse" name="download" />
             </template>
-            <template #default>{{ t("updater.check") }}</template>
-          </n-popover>
-        </div>
-        <n-flex v-else :size="0" align="center">
-          <n-text class="update-subtitle">{{ t("updater.newVersion") }}</n-text>
-          <n-popover :show-arrow="false" trigger="hover">
-            <template #trigger>
-              <n-button
-                :bordered="false"
-                :loading="loaders.main.loading"
-                size="tiny"
-                @click="installUpdate()">
-                <template #icon>
-                  <app-icon
-                    :color="theme.warningColor"
-                    class="tw:animate-pulse"
-                    name="download"
-                    size="1.5em" />
-                </template>
-              </n-button>
-            </template>
-            <template #default>{{ t("updater.install") }}</template>
-          </n-popover>
-        </n-flex>
-      </transition>
-    </n-flex>
-  </n-tag>
+            <span class="install-label">{{ t("updater.newVersion") }}</span>
+          </s-button>
+        </template>
+        <template #default>{{ t("updater.install") }}</template>
+      </s-popover>
+    </div>
+  </transition>
 </template>
 
-<style lang="sass">
-.update-subtitle
-  font-size: 0.8em
-  font-weight: 400
-  color: var(--n-color-text)
+<style lang="sass" scoped>
+.version
+  display: inline-flex
+  align-items: center
+  gap: 5px
+  font-variant-numeric: tabular-nums
+
+@container window (max-width: 1060px)
+  .version,
+  .install-label
+    display: none
+
+  .install-button :deep(.n-button__icon)
+    margin: 0
 </style>

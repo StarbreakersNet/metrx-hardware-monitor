@@ -32,7 +32,9 @@ pub fn create_main_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     #[cfg(target_os = "macos")]
     let builder = builder
         .title_bar_style(tauri::TitleBarStyle::Overlay)
-        .hidden_title(true);
+        .hidden_title(true)
+        // Centrés dans la barre de 48 px dessinée par l'interface (AppHeaderMenu.vue)
+        .traffic_light_position(tauri::LogicalPosition::new(18.0, 24.0));
     #[cfg(not(target_os = "macos"))]
     let builder = builder.decorations(false);
 

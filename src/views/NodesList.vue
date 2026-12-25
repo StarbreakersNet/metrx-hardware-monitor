@@ -1,5 +1,14 @@
 <script setup>
 import AppSpin from "@/components/AppSpin.vue";
+import SButton from "@/components/c/sButton.vue";
+import SEmpty from "@/components/c/sEmpty.vue";
+import SFlex from "@/components/c/sFlex.vue";
+import SInput from "@/components/c/sInput.vue";
+import SRadioButton from "@/components/c/sRadioButton.vue";
+import SRadioGroup from "@/components/c/sRadioGroup.vue";
+import SSwitch from "@/components/c/sSwitch.vue";
+import STag from "@/components/c/sTag.vue";
+import AppPage from "@/components/Layouts/AppPage.vue";
 import StatsDetailedView from "@/components/Stats/StatsDetailedView.vue";
 import StatsSummaryView from "@/components/Stats/StatsSummaryView.vue";
 import StatsTableView from "@/components/Stats/StatsTableView.vue";
@@ -105,62 +114,53 @@ async function copyJson() {
 </script>
 
 <template>
-  <n-flex size="large" vertical>
-    <n-flex align="end" justify="space-between">
-      <n-flex :size="4" class="page-intro" vertical>
-        <n-h1>{{ t("stats.title") }}</n-h1>
-        <n-text depth="3">{{ t("stats.description") }}</n-text>
-      </n-flex>
-      <n-flex align="center">
-        <n-input
-          v-model:value="query"
-          :placeholder="t('stats.searchPlaceholder')"
-          class="search"
-          clearable>
-          <template #prefix>
-            <app-icon name="search" />
-          </template>
-        </n-input>
-        <n-button @click="user.settings.statsShowKeys = !user.settings.statsShowKeys">
-          <template #icon>
-            <app-icon :name="user.settings.statsShowKeys ? 'code-off' : 'code'" />
-          </template>
-          {{ user.settings.statsShowKeys ? t("stats.hideKeys") : t("stats.showKeys") }}
-        </n-button>
-        <n-button type="primary" @click="copyJson()">
-          <template #icon>
-            <app-icon name="copy" />
-          </template>
-          {{ t("stats.copyJson") }}
-        </n-button>
-      </n-flex>
-    </n-flex>
+  <app-page :description="t('stats.description')" :title="t('stats.title')">
+    <template #actions>
+      <s-button type="primary" @click="copyJson()">
+        <template #icon>
+          <app-icon name="copy" />
+        </template>
+        {{ t("stats.copyJson") }}
+      </s-button>
+    </template>
 
-    <n-flex align="center" justify="space-between">
-      <n-flex :aria-label="t('stats.filters')" role="group">
-        <n-tag
+    <s-flex :size="[16, 10]" align="center">
+      <s-radio-group v-model:value="view" :aria-label="t('stats.views.label')">
+        <s-radio-button v-for="item in VIEWS" :key="item.value" :value="item.value">
+          <s-flex :size="6" :wrap="false" align="center">
+            <app-icon :name="item.icon" size="1.1em" />
+            {{ t(`stats.views.${item.value}`) }}
+          </s-flex>
+        </s-radio-button>
+      </s-radio-group>
+      <s-flex :aria-label="t('stats.filters')" :size="4" class="filters" role="group">
+        <s-tag
           v-for="chip in chips"
           :key="chip.key"
           :checked="component === chip.key"
           checkable
-          round
           @update:checked="component = chip.key">
           {{ chip.key === "all" ? t("stats.all") : t(`stats.components.${chip.key}`) }}
           <span class="chip-count">{{ chip.count }}</span>
-        </n-tag>
-      </n-flex>
-      <n-radio-group v-model:value="view" :aria-label="t('stats.views.label')">
-        <n-radio-button v-for="item in VIEWS" :key="item.value" :value="item.value">
-          <n-flex :size="6" :wrap="false" align="center">
-            <app-icon :name="item.icon" size="1.1em" />
-            {{ t(`stats.views.${item.value}`) }}
-          </n-flex>
-        </n-radio-button>
-      </n-radio-group>
-    </n-flex>
+        </s-tag>
+      </s-flex>
+      <s-input
+        v-model:value="query"
+        :placeholder="t('stats.searchPlaceholder')"
+        class="search"
+        clearable>
+        <template #prefix>
+          <app-icon name="search" />
+        </template>
+      </s-input>
+      <s-flex :size="8" :wrap="false" align="center" tag="label">
+        <s-switch v-model:value="user.settings.statsShowKeys" size="small" />
+        {{ t("stats.keys") }}
+      </s-flex>
+    </s-flex>
 
     <app-spin :show="!summary.length">
-      <n-empty v-if="noResult" :description="t('stats.noResult', { query })" class="no-result" />
+      <s-empty v-if="noResult" :description="t('stats.noResult', { query })" class="no-result" />
       <stats-summary-view
         v-else-if="view === 'summary'"
         :detail-counts="detailCounts"
@@ -177,15 +177,12 @@ async function copyJson() {
         :sections="filteredSections"
         :show-keys="user.settings.statsShowKeys" />
     </app-spin>
-  </n-flex>
+  </app-page>
 </template>
 
 <style lang="sass" scoped>
-.page-intro
-  max-width: 40em
-
-  h1
-    margin: 0
+.filters
+  margin-right: auto
 
 .search
   width: 21em
@@ -193,7 +190,10 @@ async function copyJson() {
 // Hérite de la couleur du tag, coché ou non : un gris fixe est illisible sur le tag coché
 .chip-count
   margin-left: .4em
-  opacity: .7
+  opacity: .75
+
+.n-tag--checked .chip-count
+  opacity: 1
 
 .no-result
   padding: 3em 0

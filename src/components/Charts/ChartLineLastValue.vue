@@ -1,23 +1,21 @@
 <script setup>
-import { formatValue, getValueUnit } from "@/appUtils";
+import { formatValue, getCommonScale, getValueUnit, withOpacity } from "@/appUtils";
 import AppSkeletonInput from "@/components/AppSkeletonInput.vue";
+import SColorPicker from "@/components/c/sColorPicker.vue";
+import SNumberAnimation from "@/components/c/sNumberAnimation.vue";
+import STag from "@/components/c/sTag.vue";
+import STooltip from "@/components/c/sTooltip.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
+import { UNITS } from "@/models/units";
 import { useUserStore } from "@/stores/user";
-
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
 
 const props = defineProps({
+  // Une entrée par série : { id, name, icon, colorKey, value, color, colorType }
   lastValueCollection: {
     type: Array,
-    default: () => [{ value: 0, description: "undefined", colorType: "default" }],
-  },
-  chartId: {
-    type: String,
-    default: null,
-  },
-  icon: {
-    type: String,
-    default: undefined,
+    required: true,
   },
   unit: {
     type: String,
@@ -38,105 +36,172 @@ const props = defineProps({
 });
 
 const { settings } = useUserStore();
+const { t } = useI18n();
 
 const previousValues = ref({});
 
-const animationValues = computed(() => {
-  const result = {};
-  props.lastValueCollection.forEach(item => {
-    const prev = previousValues.value[item.description] || 0;
-    result[item.description] = {
-      from: prev,
-      fromFormated: formatValue({
-        value: prev,
-        unit: props.unit,
-      }),
-      to: item.value,
-      toFormated: formatValue({
-        value: item.value,
-        unit: props.unit,
-      }),
-    };
-    previousValues.value[item.description] = item.value;
-  });
-  return result;
-});
+watch(
+  () => props.lastValueCollection,
+  (values, oldValues) => {
+    oldValues.forEach(({ id, value }) => {
+      previousValues.value[id] = value;
+    });
+  }
+);
 
-function getSerieColor(serie) {
-  return settings.chartsColors[serie.description] ?? "var(--n-color-text-default)";
+// Même multiple que la valeur d'arrivée : de 680 MHz à 1,4 GHz, l'animation part de 0,68
+function getAnimationStart(serie) {
+  const { divisor } = getCommonScale(serie.value, props.unit);
+
+  return (previousValues.value[serie.id] ?? 0) / divisor;
+}
+
+function getAnimationEnd(serie) {
+  return Number(formatValue({ value: serie.value, unit: props.unit }));
+}
+
+const isMerged = computed(() => props.lastValueCollection.length > 1);
+
+function hasValue(serie) {
+  return serie.value !== null && serie.value !== undefined;
+}
+
+// Les mégahertz se lisent sans décimales, les gigahertz non
+function getPrecision(value) {
+  return props.unit === UNITS.HERTZ && value < 1e9 ? 0 : props.precision;
+}
+
+function hasAlert(serie) {
+  return ["warning", "error"].includes(serie.colorType);
+}
+
+// Un tag par série, à sa couleur, sauf si la valeur dépasse un seuil
+function getTagProps(serie) {
+  return hasAlert(serie)
+    ? { type: serie.colorType }
+    : { color: { color: withOpacity(serie.color, 0.14) } };
 }
 
 function onSerieColorChange(serie, color) {
-  settings.chartsColors[serie.description] = color;
+  settings.chartsColors[serie.colorKey] = color;
 }
 
 function onSerieColorRemove(serie) {
-  delete settings.chartsColors[serie.description];
+  delete settings.chartsColors[serie.colorKey];
 }
 </script>
 
 <template>
-  <n-tag
-    v-for="lastValue in lastValueCollection"
-    :key="'value#' + lastValue.description"
-    :bordered="false"
-    :type="lastValue.colorType"
-    round>
-    <template v-if="props.icon" #avatar>
-      <n-color-picker
-        :actions="['clear']"
-        :modes="['hsl', 'hex']"
-        :value="getSerieColor(lastValue)"
-        @clear="onSerieColorRemove(lastValue)"
-        @update:value="onSerieColorChange(lastValue, $event)">
-        <!-- L'avatar remplace le déclencheur par défaut (pastille de couleur) du color picker -->
-        <template #trigger="{ onClick, ref: setTriggerRef }">
-          <n-avatar
-            :ref="setTriggerRef"
-            class="serie-avatar"
-            :style="{
-              background: 'transparent',
-              color: getSerieColor(lastValue),
-              cursor: 'pointer',
-            }"
-            @click="onClick">
-            <app-icon v-if="!settings.showChartTitle" :name="props.icon" />
-            <app-icon v-else name="circle-filled" />
-          </n-avatar>
-        </template>
-      </n-color-picker>
-    </template>
-    <template #default>
-      <n-flex size="small">
-        {{ lastValue.description }}
-        <app-skeleton-input :show="props.editMode" round>
-          <!-- Valeur non remontée par la machine : pas de faux zéro -->
-          <n-flex
-            v-if="lastValue.value === null || lastValue.value === undefined"
-            class="number-container"
-            justify="end">
-            —
-          </n-flex>
-          <n-flex v-else class="number-container" justify="end">
-            <n-number-animation
-              :duration="props.animationDuration"
-              :from="animationValues[lastValue.description].fromFormated"
-              :precision="precision"
-              :to="animationValues[lastValue.description].toFormated" />
-            {{ getValueUnit(animationValues[lastValue.description].to, props.unit) }}
-          </n-flex>
-        </app-skeleton-input>
-      </n-flex>
-    </template>
-  </n-tag>
+  <div :class="{ 'is-merged': isMerged }" class="last-values">
+    <s-tooltip v-for="lastValue in lastValueCollection" :key="lastValue.id">
+      <template #trigger>
+        <component
+          :is="isMerged ? STag : 'div'"
+          :class="`is-${lastValue.colorType}`"
+          v-bind="isMerged ? getTagProps(lastValue) : null"
+          class="last-value">
+          <s-color-picker
+            :actions="['clear']"
+            :modes="['hsl', 'hex']"
+            :value="lastValue.color"
+            @clear="onSerieColorRemove(lastValue)"
+            @update:value="onSerieColorChange(lastValue, $event)">
+            <template #trigger="{ onClick, ref: setTriggerRef }">
+              <button
+                :ref="setTriggerRef"
+                :aria-label="t('charts.serieColor', { name: lastValue.name })"
+                :style="{ color: lastValue.color }"
+                class="serie-icon"
+                type="button"
+                @click="onClick">
+                <app-icon :name="lastValue.icon" size="18" />
+              </button>
+            </template>
+          </s-color-picker>
+          <app-skeleton-input :show="props.editMode">
+            <span v-if="!hasValue(lastValue)" class="mx-figure number">—</span>
+            <span v-else class="mx-figure number">
+              <s-number-animation
+                :duration="props.animationDuration"
+                :from="getAnimationStart(lastValue)"
+                :precision="getPrecision(lastValue.value)"
+                :to="getAnimationEnd(lastValue)" />
+              <small>{{ getValueUnit(lastValue.value, props.unit) }}</small>
+            </span>
+          </app-skeleton-input>
+        </component>
+      </template>
+      {{ lastValue.name }}
+      <template v-if="hasAlert(lastValue)">
+        · {{ t(`charts.level.${lastValue.colorType}`) }}
+      </template>
+    </s-tooltip>
+  </div>
 </template>
 
 <style lang="sass" scoped>
-.number-container
-  min-width: 3em
+.last-values
+  display: flex
+  flex-wrap: wrap
+  justify-content: flex-end
+  gap: 0 16px
 
-// La pastille de couleur ne doit pas rétrécir quand le texte du tag est long (Go, GHz, W…)
-:deep(.n-tag__avatar),
-.serie-avatar
-  flex-shrink: 0
+.last-value
+  display: flex
+  align-items: center
+  gap: 6px
+
+.serie-icon
+  display: grid
+  place-items: center
+  height: 28px
+  padding: 0
+  border: 0
+  background: none
+  cursor: pointer
+
+  svg
+    transition: transform .2s ease
+
+  &:hover svg
+    transform: scale(1.15)
+
+.number
+  display: inline-flex
+  align-items: baseline
+  gap: 5px
+  font-size: 30px
+  line-height: 1.1
+  white-space: nowrap
+  color: var(--mx-text)
+  transition: color .3s
+
+  small
+    font-size: .52em
+    font-weight: 600
+
+.is-warning .number
+  color: var(--mx-warning)
+
+.is-error .number
+  color: var(--mx-danger)
+
+.is-merged
+  justify-content: flex-start
+  gap: 5px
+
+  .last-value
+    height: 30px
+    padding: 0 8px 0 7px
+
+    :deep(.n-tag__content)
+      display: flex
+      align-items: center
+      gap: 5px
+
+  .number
+    font-size: 20px
+
+    small
+      font-size: 12px
 </style>

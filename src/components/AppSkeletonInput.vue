@@ -1,4 +1,5 @@
 <script setup>
+import SSkeleton from "@/components/c/sSkeleton.vue";
 import { computed, ref, useSlots, watch } from "vue";
 
 const DEFAULT_WIDTH = "2em";
@@ -52,7 +53,7 @@ watch(
   <div ref="refSkeleton" class="app-skeleton">
     <transition mode="out-in" name="fade-skeleton">
       <template v-if="show">
-        <n-skeleton
+        <s-skeleton
           :animated="props.loading"
           :repeat="props.repeat"
           :round="props.round"

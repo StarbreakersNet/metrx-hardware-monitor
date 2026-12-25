@@ -1,5 +1,10 @@
 <script setup>
-import { NA, NFlex, NTag, NText } from "naive-ui";
+import SA from "@/components/c/sA.vue";
+import SButton from "@/components/c/sButton.vue";
+import SDataTable from "@/components/c/sDataTable.vue";
+import SFlex from "@/components/c/sFlex.vue";
+import STag from "@/components/c/sTag.vue";
+import SText from "@/components/c/sText.vue";
 import { computed, h, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -88,20 +93,20 @@ function collapseAll() {
 function renderName(row) {
   switch (row.kind) {
     case "component":
-      return h(NFlex, { align: "center", size: "small", inline: true }, () => [
-        h(NText, { strong: true }, () => t(`stats.components.${row.name}`)),
-        h(NText, { depth: 3 }, () => t("stats.valueCount", { count: row.count }, row.count)),
+      return h(SFlex, { align: "center", size: "small", inline: true }, () => [
+        h(SText, { strong: true }, () => t(`stats.components.${row.name}`)),
+        h(SText, { depth: 3 }, () => t("stats.valueCount", { count: row.count }, row.count)),
         row.missing
-          ? h(NTag, { size: "small", round: true, bordered: false }, () =>
+          ? h(STag, { size: "small" }, () =>
               t("stats.missingCount", { count: row.missing }, row.missing)
             )
           : null,
       ]);
     case "source":
-      return h(NFlex, { align: "center", size: "small", inline: true }, () => [
-        props.showKeys ? h(NText, { code: true, type: "primary" }, () => row.fn) : null,
-        h(NText, { depth: 3 }, () => row.title),
-        h(NA, { href: row.doc, target: "_blank" }, () => t("stats.documentation")),
+      return h(SFlex, { align: "center", size: "small", inline: true }, () => [
+        props.showKeys ? h(SText, { code: true, type: "primary" }, () => row.fn) : null,
+        h(SText, { depth: 3 }, () => row.title),
+        h(SA, { href: row.doc, target: "_blank" }, () => t("stats.documentation")),
       ]);
     default:
       return row.label;
@@ -126,7 +131,7 @@ const columns = computed(() => {
       key: "key",
       minWidth: 140,
       render: row =>
-        row.kind === "field" ? h(NText, { code: true, depth: 3 }, () => row.fieldKey) : null,
+        row.kind === "field" ? h(SText, { code: true, depth: 3 }, () => row.fieldKey) : null,
     });
   }
 
@@ -141,13 +146,11 @@ const columns = computed(() => {
           return null;
         }
         if (row.missing) {
-          return h(NTag, { size: "small", round: true, bordered: false }, () =>
-            t("stats.notReported")
-          );
+          return h(STag, { size: "small" }, () => t("stats.notReported"));
         }
-        return h(NFlex, { vertical: true, align: "end", size: 2 }, () => [
-          h(NText, { strong: true, class: "table-number" }, () => row.number),
-          row.note ? h(NText, { type: "info", class: "table-note" }, () => row.note) : null,
+        return h(SFlex, { vertical: true, align: "end", size: 2 }, () => [
+          h(SText, { strong: true, class: "table-number" }, () => row.number),
+          row.note ? h(SText, { type: "info", class: "table-note" }, () => row.note) : null,
         ]);
       },
     },
@@ -168,17 +171,17 @@ function rowClassName(row) {
 </script>
 
 <template>
-  <n-flex vertical>
-    <n-flex align="center" justify="space-between">
-      <n-text depth="3">
+  <s-flex vertical>
+    <s-flex align="center" justify="space-between">
+      <s-text depth="3">
         {{ t("stats.tableSummary", { count: totals.count, missing: totals.missing }) }}
-      </n-text>
-      <n-flex>
-        <n-button size="small" @click="expandAll()">{{ t("stats.expandAll") }}</n-button>
-        <n-button size="small" @click="collapseAll()">{{ t("stats.collapseAll") }}</n-button>
-      </n-flex>
-    </n-flex>
-    <n-data-table
+      </s-text>
+      <s-flex>
+        <s-button size="small" @click="expandAll()">{{ t("stats.expandAll") }}</s-button>
+        <s-button size="small" @click="collapseAll()">{{ t("stats.collapseAll") }}</s-button>
+      </s-flex>
+    </s-flex>
+    <s-data-table
       :columns="columns"
       :data="data"
       :expanded-row-keys="expandedRowKeys"
@@ -189,7 +192,7 @@ function rowClassName(row) {
       children-key="children"
       size="small"
       @update:expanded-row-keys="onExpandedChange" />
-  </n-flex>
+  </s-flex>
 </template>
 
 <style lang="sass" scoped>

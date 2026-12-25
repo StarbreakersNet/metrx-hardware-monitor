@@ -1,24 +1,28 @@
 <script setup>
-import {
-  getNaiveOverrideTheme,
-  getNaiveTheme,
-  Loader,
-  preferedOsTheme,
-  renderAppIcon,
-  Timer,
-} from "@/appUtils";
+import { getNaiveOverrideTheme, getNaiveTheme, Loader, preferedOsTheme, Timer } from "@/appUtils";
 import { notifyWindowReady } from "@/api/app";
 import { onThemeChanged } from "@/api/window";
-import AppFooterMenu from "@/components/Layouts/AppFooterMenu.vue";
-import appMenuOptions from "@/models/appMenuOptions";
+import SFlex from "@/components/c/sFlex.vue";
+import SLayout from "@/components/c/sLayout.vue";
+import SLayoutSider from "@/components/c/sLayoutSider.vue";
+import ChipMark from "@/components/Identity/ChipMark.vue";
 import { useSystemStore } from "@/stores/system";
 import { useUserStore } from "@/stores/user";
 import { setLocale } from "@/i18n";
-import { dateEnUS, dateFrFR, enUS, frFR } from "naive-ui";
+import {
+  dateEnUS,
+  dateFrFR,
+  enUS,
+  frFR,
+  NConfigProvider,
+  NGlobalStyle,
+  NLoadingBarProvider,
+  NMessageProvider,
+} from "naive-ui";
 import { computed, onBeforeMount, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRouter } from "vue-router";
 import AppHeaderMenu from "@/components/Layouts/AppHeaderMenu.vue";
+import AppMenu from "@/components/Layouts/AppMenu.vue";
 import LoaderSpinner from "@/components/LoaderSpinner.vue";
 import AppScrollLayout from "@/components/Layouts/AppScrollLayout.vue";
 
@@ -28,7 +32,6 @@ const TIMEOUT_TIME = 15000;
 const loaders = reactive({
   initial: new Loader(),
 });
-const router = useRouter();
 const { t, locale } = useI18n();
 const system = useSystemStore();
 const user = useUserStore();
@@ -43,12 +46,6 @@ const showLoadingHints = computed(() => {
 const menuConfig = reactive({
   collapsedWidth: 64,
 });
-const version = computed(() => {
-  return "v" + system.app.version;
-});
-const menuOptions = computed(() => {
-  return appMenuOptions(version.value, t);
-});
 const naiveLocale = computed(() => (locale.value === "fr" ? frFR : enUS));
 const naiveDateLocale = computed(() => (locale.value === "fr" ? dateFrFR : dateEnUS));
 const theme = ref(getNaiveTheme());
@@ -57,6 +54,9 @@ const themeOverride = ref(getNaiveOverrideTheme());
 function setAppTheme(newTheme) {
   theme.value = getNaiveTheme(newTheme);
   themeOverride.value = getNaiveOverrideTheme(newTheme);
+  // Variables CSS de l'identité (assets/css/identity.css)
+  document.documentElement.dataset.metrxTheme =
+    newTheme === "system" ? preferedOsTheme() : newTheme;
 }
 
 watch(
@@ -82,7 +82,10 @@ watch(
 let unlistenThemeChanged = null;
 
 onThemeChanged(theme => {
-  setAppTheme(theme);
+  // Un thème choisi dans les paramètres ne suit pas celui du système
+  if (user.settings.theme === "system") {
+    setAppTheme(theme);
+  }
   user.settings.osTheme = theme;
 }).then(unlisten => {
   unlistenThemeChanged = unlisten;
@@ -115,30 +118,29 @@ onBeforeUnmount(() => {
     inline-theme-disabled>
     <n-loading-bar-provider>
       <n-message-provider :keep-alive-on-hover="true" :max="5" placement="bottom">
-        <n-flex class="main-view" vertical>
-          <app-header-menu />
+        <s-flex class="main-view" vertical>
+          <app-header-menu :ready="!loaders.initial.loading" />
           <transition mode="out-in">
-            <n-flex v-if="loaders.initial.loading" class="tw:grow">
+            <s-flex v-if="loaders.initial.loading" class="tw:grow">
               <div class="loading-view tw:fixed tw:size-full">
                 <loader-spinner :size-ratio="7">
-                  <n-flex align="center" class="loader-title" vertical>
-                    <img alt="logo" class="loader-img" src="@/assets/icon-round.svg" />
+                  <s-flex align="center" class="loader-title" vertical>
+                    <chip-mark :size="220" class="loader-img" closed />
                     <span>{{ t("loading.starting") }}</span>
                     <transition name="insert">
                       <span v-if="showLoadingHints">{{ t("loading.slow") }}</span>
                     </transition>
-                  </n-flex>
+                  </s-flex>
                 </loader-spinner>
               </div>
-            </n-flex>
-            <n-layout v-else>
-              <n-layout has-sider position="absolute">
+            </s-flex>
+            <s-layout v-else>
+              <s-layout has-sider position="absolute">
                 <transition name="insert-side">
-                  <n-layout-sider
+                  <s-layout-sider
                     v-if="user.settings.showSideMenu"
                     :collapsed="user.settings.sideMenuCollapsed"
                     :collapsed-width="menuConfig.collapsedWidth"
-                    :native-scrollbar="false"
                     bordered
                     collapse-mode="width"
                     default-collapsed
@@ -146,16 +148,11 @@ onBeforeUnmount(() => {
                     width="20em"
                     @collapse="user.settings.sideMenuCollapsed = true"
                     @expand="user.settings.sideMenuCollapsed = false">
-                    <n-menu
+                    <app-menu
                       :collapsed="user.settings.sideMenuCollapsed"
-                      :collapsed-icon-size="22"
                       :collapsed-width="menuConfig.collapsedWidth"
-                      :icon-size="22"
-                      :options="menuOptions"
-                      :render-icon="renderAppIcon"
-                      :value="router.currentRoute.value.name ?? null"
-                      @update:value="router.push({ name: $event })" />
-                  </n-layout-sider>
+                      mode="vertical" />
+                  </s-layout-sider>
                 </transition>
                 <app-scroll-layout>
                   <div
@@ -170,19 +167,10 @@ onBeforeUnmount(() => {
                     </router-view>
                   </div>
                 </app-scroll-layout>
-              </n-layout>
-            </n-layout>
+              </s-layout>
+            </s-layout>
           </transition>
-          <transition mode="out-in">
-            <n-layout-footer
-              v-if="!loaders.initial.loading"
-              :bordered="user.settings.showSideMenu"
-              :class="{ 'with-background': user.settings.showSideMenu }"
-              class="footer-view">
-              <app-footer-menu />
-            </n-layout-footer>
-          </transition>
-        </n-flex>
+        </s-flex>
       </n-message-provider>
     </n-loading-bar-provider>
     <n-global-style />
@@ -193,22 +181,20 @@ onBeforeUnmount(() => {
 @use "assets/css/animations"
 
 .main-view
+  container: window / size
   height: 100vh
   gap: unset !important
+  background: var(--mx-bg)
 
 .router-wrapper
   transition: padding animations.$default-duration animations.$timing-function
-  padding: 0 1em 0 1em
+  padding: 0 1.25em
 
   &.more-padding
-    padding: 0 2em 0 2em
+    padding: 0 2em
 
-.footer-view
-  overflow: hidden
-  padding: .5em
-
-  &:not(.with-background)
-    background: transparent
+  &:has(> .app-page.is-filled)
+    height: 100%
 
 .loading-view
   display: flex
@@ -216,11 +202,13 @@ onBeforeUnmount(() => {
   align-items: center
 
   .loader-title
-    img
-      z-index: -1
-      position: absolute
-      top: 0
-      width: 100%
-      height: 100%
-      filter: blur(8px) brightness(.25)
+    font-family: var(--mx-font-display)
+
+  .loader-img
+    z-index: -1
+    position: absolute
+    inset: 0
+    margin: auto
+    filter: blur(8px)
+    opacity: .3
 </style>

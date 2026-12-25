@@ -9,12 +9,30 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 ### Changements
 
+- Nouvelle apparence pour toute l'app, en turquoise, autour d'une puce avec un œil. Les thèmes clair et sombre la suivent tous les deux
 - Nouvelle icône : une puce turquoise avec un œil, pour l'app, la zone de notification, la barre des menus sur Mac et l'installeur Windows
 - Sur Mac, la fenêtre de l'image disque a un fond aux mêmes couleurs, avec une flèche de Metrx vers le dossier Applications
 - Sous Windows, la première et la dernière page de l'installeur montrent la puce de Metrx au lieu de l'image par défaut
+- Le menu passe dans la barre du haut, en icônes avec leur nom au survol, et la barre du bas disparaît. Le réglage du menu latéral reste, et À propos s'ouvre maintenant en un clic
+- Le titre de l'accueil dit comment va la machine, d'après les seuils choisis pour chaque graphique
+- Graphiques : la valeur actuelle est plus grande et la courbe arrive sur une colonne de broches, qui situe la valeur sur l'échelle
+- Mode édition : chaque tuile peut être masquée, et le menu rond nomme ses actions
+- Paramètres : ils sont rangés en Général, Apparence, Graphiques, Mesures, Mises à jour et Réinitialisation, avec les onglets sur le côté quand la fenêtre est assez large. Seules les options défilent, les onglets restent en place
+- Une tuile garde sa courbe quand elle est fusionnée, défusionnée, ou masquée puis réaffichée
+
+### Nouveautés
+
+- Graphiques fusionnés : chaque valeur actuelle a son étiquette, avec une icône selon le type de mesure
+- Graphiques fusionnés : au survol du minimum, de la moyenne et du maximum, une bulle donne ceux de chaque mesure
+- Paramètres : « Noms dans le menu » affiche le nom des pages dans la barre du haut
+- Paramètres : un graphique en direct montre l'effet des réglages des graphiques et des mesures sans quitter la page
 
 ### Corrections
 
+- Mises à jour : le pourcentage du téléchargement avance, au lieu de rester à sa première valeur
+- La valeur affichée ne passe plus par un nombre faux quand son unité change, par exemple de 680 MHz à 1,4 GHz
+- Fusionner deux mesures du même GPU affiche leurs deux courbes, au lieu de les mélanger en une seule
+- Un thème choisi dans les paramètres ne change plus quand le système passe du clair au sombre
 - Sur Mac, la fenêtre de l'image disque affiche de grandes icônes, avec Metrx à gauche et le dossier Applications où le glisser à droite
 - Sous Windows, la désinstallation de Metrx ne laisse plus de trace de son lancement au démarrage, même s'il a été lancé en administrateur
 

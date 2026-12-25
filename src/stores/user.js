@@ -18,6 +18,7 @@ function getDefaultUserSettings() {
     chartBufferSize: 5,
     chartAnimation: false,
     chartCursorSync: false,
+    showMenuLabels: false,
     showSideMenu: false,
     sideMenuCollapsed: true,
     showChartTitle: true,
