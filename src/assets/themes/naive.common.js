@@ -28,19 +28,9 @@ export default {
     paddingSmall: "14px 16px",
     paddingMedium: "18px 20px",
     titleFontSizeSmall: "15px",
-    titleFontWeight: "600",
+    titleFontWeight: "500",
   },
-  // Interrupteurs à pans courts, comme les broches de la puce
-  Switch: {
-    railBorderRadiusSmall: "5px",
-    railBorderRadiusMedium: "6px",
-    railBorderRadiusLarge: "7px",
-    buttonBorderRadiusSmall: "3px",
-    buttonBorderRadiusMedium: "4px",
-    buttonBorderRadiusLarge: "5px",
-  },
-  Tag: { borderRadius: "5px" },
-  Tabs: { tabFontWeightActive: "600" },
+  Typography: { headerFontWeight: "700", headerFontSize1: "24px", headerMargin1: "0" },
   Popover: { borderRadius: "8px" },
   Dialog: { borderRadius: "12px" },
 };

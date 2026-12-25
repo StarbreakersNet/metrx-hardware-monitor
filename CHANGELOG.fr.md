@@ -13,7 +13,7 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 - Le menu passe dans la barre du haut, à côté des boutons de la fenêtre, et la barre du bas disparaît. Le réglage du menu latéral reste, et À propos s'ouvre maintenant en un clic
 - Le titre de l'accueil dit comment va la machine, d'après les seuils choisis pour chaque graphique
 - Graphiques : la valeur actuelle est plus grande et la courbe arrive sur une colonne de broches, qui situe la valeur sur l'échelle
-- Les actions du mode édition (réinitialiser l'ordre, fusionner, terminer) sont maintenant des boutons avec leur nom, en bas de la fenêtre
+- Le mode édition s'ouvre avec un bouton « Organiser » en haut de l'accueil, chaque tuile peut y être masquée, et le menu rond nomme ses actions
 - Les graphiques fusionnés donnent le minimum, la moyenne et le maximum de chaque mesure, au lieu de les mélanger
 - Une tuile garde sa courbe quand elle est fusionnée, défusionnée, ou masquée puis réaffichée
 

@@ -156,6 +156,12 @@ function resetChartsOrder() {
   editMode.value = false;
 }
 
+const editActions = computed(() => [
+  { icon: "rotate-2", label: t("charts.resetOrder"), run: resetChartsOrder },
+  { icon: "layers-linked", label: t("charts.merge"), run: () => (showMergeModal.value = true) },
+  { icon: "check", label: t("charts.done"), run: () => (editMode.value = false) },
+]);
+
 onMounted(() => {
   loadingBar.start();
   watch(
@@ -177,14 +183,12 @@ function hideChart(id) {
 <template>
   <app-page :description="description" :title="editMode ? t('charts.organize') : sentence">
     <template #actions>
-      <transition name="fade-y">
-        <n-button v-if="!editMode && listSummary.length" quaternary @click="toggleEditMode()">
-          <template #icon>
-            <app-icon name="edit" />
-          </template>
-          {{ t("charts.arrange") }}
-        </n-button>
-      </transition>
+      <n-button v-if="listSummary.length" quaternary @click="toggleEditMode()">
+        <template #icon>
+          <app-icon :name="editMode ? 'check' : 'edit'" />
+        </template>
+        {{ t(editMode ? "charts.done" : "charts.arrange") }}
+      </n-button>
     </template>
     <app-spin :show="!hasMetrics">
       <vue-draggable
@@ -226,26 +230,28 @@ function hideChart(id) {
         class="tw:py-12" />
     </app-spin>
     <transition name="insert">
-      <div v-if="editMode" class="edit-bar">
-        <n-button quaternary @click="resetChartsOrder()">
-          <template #icon>
-            <app-icon name="rotate-2" />
-          </template>
-          <span class="edit-bar-label">{{ t("charts.resetOrder") }}</span>
-        </n-button>
-        <n-button quaternary @click="showMergeModal = true">
-          <template #icon>
-            <app-icon name="layers-linked" />
-          </template>
-          <span class="edit-bar-label">{{ t("charts.merge") }}</span>
-        </n-button>
-        <n-button type="primary" @click="editMode = false">
-          <template #icon>
-            <app-icon name="check" />
-          </template>
-          {{ t("charts.done") }}
-        </n-button>
-      </div>
+      <n-float-button
+        v-if="editMode"
+        :aria-label="t('charts.organize')"
+        bottom="2em"
+        left="0"
+        menu-trigger="hover"
+        position="fixed"
+        right="0"
+        style="margin: auto"
+        type="primary">
+        <app-icon name="dots-vertical" />
+        <template #menu>
+          <n-tooltip v-for="action in editActions" :key="action.icon" placement="right">
+            <template #trigger>
+              <n-float-button :aria-label="action.label" @click="action.run()">
+                <app-icon :name="action.icon" />
+              </n-float-button>
+            </template>
+            {{ action.label }}
+          </n-tooltip>
+        </template>
+      </n-float-button>
     </transition>
     <graph-summary-merge-modal v-model:show="showMergeModal" />
   </app-page>
@@ -262,24 +268,4 @@ function hideChart(id) {
   flex-shrink: 1
   width: auto
   min-width: 0
-
-.edit-bar
-  position: fixed
-  z-index: 20
-  left: 0
-  right: 0
-  bottom: 1.5em
-  display: flex
-  gap: 4px
-  width: max-content
-  margin: 0 auto
-  padding: 6px
-  border: 1px solid var(--mx-line)
-  border-radius: 12px
-  background: var(--mx-raised)
-  box-shadow: 0 6px 24px rgb(0 0 0 / .3)
-
-@container window (max-width: 560px)
-  .edit-bar-label
-    display: none
 </style>

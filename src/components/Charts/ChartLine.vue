@@ -6,8 +6,6 @@ import { PIN_COLUMN_GAP, PIN_GAP, PIN_WIDTH, pinsPlugin } from "@/components/Cha
 import ChartLineLastValue from "@/components/Charts/ChartLineLastValue.vue";
 import ChartLineStats from "@/components/Charts/ChartLineStats.vue";
 import ChartLineTools from "@/components/Charts/ChartLineTools.vue";
-import ChipMark from "@/components/Identity/ChipMark.vue";
-import PinMeter from "@/components/Identity/PinMeter.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { getChartHistory, setChartHistory } from "@/composables/chartHistory";
 import { useChartTheme } from "@/composables/chartJsThemeBuilder";
@@ -180,11 +178,6 @@ function getSerieName(id, description) {
 
 function getSerieColor(description, index) {
   return user.settings.chartsColors[description] || chartTheme.getDatasetColor(index);
-}
-
-/** Part de l'échelle du graphique, en pourcentage */
-function getScalePercent(value) {
-  return Number.isFinite(props.max) && props.max > 0 ? (value / props.max) * 100 : undefined;
 }
 
 const thresholdsData = ref([]);
@@ -628,38 +621,22 @@ onUnmounted(() => {
         :unit="props.unit" />
     </template>
     <template #default>
-      <div v-if="!props.available" class="chart-unavailable">
-        <chip-mark :size="38" closed muted />
-        <div>
-          <n-text strong>{{ t("charts.unavailable.title") }}</n-text>
-          <n-text class="chart-unavailable-text" depth="3" tag="p">
-            {{ t("charts.unavailable.description") }}
-          </n-text>
+      <n-empty v-if="!props.available" :show-icon="false" class="chart-unavailable">
+        <n-text strong>{{ t("charts.unavailable.title") }}</n-text>
+        <br />
+        {{ t("charts.unavailable.description") }}
+        <template #extra>
           <n-button secondary size="small" @click="emit('hide')">
             <template #icon>
               <app-icon name="eye-off" />
             </template>
             {{ t("charts.unavailable.hide") }}
           </n-button>
-        </div>
+        </template>
+      </n-empty>
+      <div v-else v-show="isChartVisible" class="chart-wrapper">
+        <Line ref="chartRef" :data="lineChartData" :options="lineChartOptions" />
       </div>
-      <template v-else>
-        <div v-show="isChartVisible" class="chart-wrapper">
-          <Line ref="chartRef" :data="lineChartData" :options="lineChartOptions" />
-        </div>
-        <div v-if="!isChartVisible" class="chart-meters">
-          <pin-meter
-            v-for="serie in lastValuesCollection"
-            :key="serie.id"
-            :color="serie.color"
-            :count="32"
-            :danger="getScalePercent(pinThresholds.danger)"
-            :height="12"
-            :label="serie.name"
-            :percent="getScalePercent(serie.value)"
-            :warning="getScalePercent(pinThresholds.warning)" />
-        </div>
-      </template>
       <transition name="fade-skeleton">
         <div v-if="editMode" class="chart-edit">
           <n-skeleton :animated="false" :sharp="false" class="chart-skeleton" />
@@ -771,22 +748,14 @@ onUnmounted(() => {
     display: block
     height: v-bind('user.settings.chartHeight + "em"') !important
 
-.chart-meters
-  display: flex
-  flex-direction: column
-  gap: 6px
-  padding: 4px 0
-
 .chart-unavailable
-  display: flex
-  align-items: center
-  gap: 18px
+  justify-content: center
   min-height: v-bind('user.settings.chartHeight + "em"')
 
-  .chart-unavailable-text
+  :deep(.n-empty__description)
     max-width: 34em
-    margin: 2px 0 10px
-    font-size: 13px
+    text-align: center
+    text-wrap: balance
 
 .chart-edit
   position: absolute

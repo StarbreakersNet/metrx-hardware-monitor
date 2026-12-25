@@ -57,82 +57,91 @@ function followPointer(event) {
 }
 </script>
 <template>
-  <div class="about" @pointerleave="gaze = GAZE_REST" @pointermove="followPointer">
-    <n-flex :size="0" align="center" vertical>
-      <loader-spinner :size-ratio="4" lap-duration="2s">
-        <div ref="chip">
-          <chip-mark :gaze="gaze" :size="140" alive />
-        </div>
-      </loader-spinner>
-      <word-mark :height="32" class="about-name" />
-      <n-text class="mx-figure about-version" depth="3">{{ system.app.version }}</n-text>
-      <p class="about-tagline">{{ t("about.tagline") }}</p>
-      <n-flex justify="center">
-        <n-button :href="REPOSITORY_URL" tag="a" target="_blank" type="primary">
-          <template #icon>
-            <app-icon name="brand-github" />
-          </template>
-          {{ t("about.legal.sourceCode") }}
-        </n-button>
-        <n-button :href="bugReportUrl" tag="a" target="_blank">
-          <template #icon>
-            <app-icon name="bug-filled" />
-          </template>
-          {{ t("about.reportBug") }}
-        </n-button>
+  <n-grid
+    :x-gap="40"
+    :y-gap="24"
+    class="about"
+    cols="1 760:2"
+    responsive="self"
+    @pointerleave="gaze = GAZE_REST"
+    @pointermove="followPointer">
+    <n-gi>
+      <n-flex :size="0" align="center" vertical>
+        <loader-spinner :size-ratio="4" lap-duration="2s">
+          <div ref="chip">
+            <chip-mark :gaze="gaze" :size="140" alive />
+          </div>
+        </loader-spinner>
+        <word-mark :height="32" class="about-name" />
+        <n-text class="mx-figure about-version" depth="3">{{ system.app.version }}</n-text>
+        <p class="about-tagline">{{ t("about.tagline") }}</p>
+        <n-flex justify="center">
+          <n-button :href="REPOSITORY_URL" tag="a" target="_blank" type="primary">
+            <template #icon>
+              <app-icon name="brand-github" />
+            </template>
+            {{ t("about.legal.sourceCode") }}
+          </n-button>
+          <n-button :href="bugReportUrl" tag="a" target="_blank">
+            <template #icon>
+              <app-icon name="bug-filled" />
+            </template>
+            {{ t("about.reportBug") }}
+          </n-button>
+        </n-flex>
       </n-flex>
-    </n-flex>
+    </n-gi>
 
-    <div class="about-details">
-      <section>
-        <h2>{{ t("about.versions") }}</h2>
+    <n-gi>
+      <n-flex size="large" vertical>
         <versions />
-      </section>
-      <section>
-        <h2>{{ t("about.builtWith") }}</h2>
         <n-flex :size="[18, 4]">
           <n-a v-for="link in LINKS" :key="link.href" :href="link.href" target="_blank">
             {{ link.label }}
           </n-a>
         </n-flex>
-      </section>
-      <section v-if="user.isEnvDev">
-        <h2>{{ t("common.devEnvironment") }}</h2>
-        <i18n-t keypath="about.devToolsHint" scope="global" tag="p">
-          <template #shortcut>
-            <n-tag v-if="isMacos" :bordered="false" size="small">⌘ + ⌥ + i</n-tag>
-            <n-tag v-else :bordered="false" size="small">CTRL + SHIFT + i</n-tag>
+        <n-alert v-if="user.isEnvDev" type="info">
+          <template #header>
+            <span>{{ t("common.devEnvironment") }}</span>
           </template>
-        </i18n-t>
-      </section>
-      <section>
-        <h2>{{ t("about.refreshTitle") }}</h2>
-        <i18n-t keypath="about.refreshHint" scope="global" tag="p">
-          <template #shortcut>
-            <n-tag v-if="isMacos" :bordered="false" size="small">⌘ + r</n-tag>
-            <n-tag v-else :bordered="false" size="small">CTRL + r</n-tag>
+          <template #default>
+            <i18n-t keypath="about.devToolsHint" scope="global" tag="span">
+              <template #shortcut>
+                <n-tag v-if="isMacos" :bordered="false">⌘ + ⌥ + i</n-tag>
+                <n-tag v-else :bordered="false">CTRL + SHIFT + i</n-tag>
+              </template>
+            </i18n-t>
           </template>
-        </i18n-t>
-        <p>{{ t("about.osTheme", { theme: osThemeLabel }) }}</p>
-      </section>
-      <section>
-        <h2>{{ t("about.legal.copyright", { year: currentYear }) }}</h2>
-        <i18n-t keypath="about.legal.license" scope="global" tag="p">
-          <template #license>
-            <n-a :href="LICENSE_URL" target="_blank">{{ t("about.legal.licenseName") }}</n-a>
+        </n-alert>
+        <n-alert type="info">
+          <template #header>{{ t("about.refreshTitle") }}</template>
+          <template #default>
+            <i18n-t keypath="about.refreshHint" scope="global" tag="span">
+              <template #shortcut>
+                <n-tag v-if="isMacos" :bordered="false">⌘ + r</n-tag>
+                <n-tag v-else :bordered="false">CTRL + r</n-tag>
+              </template>
+            </i18n-t>
           </template>
-        </i18n-t>
-      </section>
-    </div>
-  </div>
+        </n-alert>
+        <n-card size="small">{{ t("about.osTheme", { theme: osThemeLabel }) }}</n-card>
+        <n-card size="small">
+          <n-flex size="small" vertical>
+            <n-text strong>{{ t("about.legal.copyright", { year: currentYear }) }}</n-text>
+            <i18n-t keypath="about.legal.license" scope="global" tag="span">
+              <template #license>
+                <n-a :href="LICENSE_URL" target="_blank">{{ t("about.legal.licenseName") }}</n-a>
+              </template>
+            </i18n-t>
+          </n-flex>
+        </n-card>
+      </n-flex>
+    </n-gi>
+  </n-grid>
 </template>
 <style lang="sass" scoped>
 .about
-  display: grid
-  grid-template-columns: minmax(260px, 5fr) 6fr
-  align-items: center
-  gap: 32px 56px
-  max-width: 960px
+  max-width: 1040px
   margin: 0 auto
   padding: 24px 0
 
@@ -146,29 +155,4 @@ function followPointer(event) {
 .about-tagline
   margin: 14px 0 20px
   font-size: 15px
-
-.about-details
-  section
-    padding: 16px 0
-
-    & + section
-      border-top: 1px solid var(--mx-line)
-
-  h2
-    margin: 0 0 6px
-    font-size: 14px
-    font-weight: 600
-
-  p
-    max-width: 60ch
-    margin: 0
-    color: var(--mx-muted)
-    text-wrap: pretty
-
-    & + p
-      margin-top: 4px
-
-@container window (max-width: 760px)
-  .about
-    grid-template-columns: minmax(0, 1fr)
 </style>

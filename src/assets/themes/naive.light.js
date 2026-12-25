@@ -53,7 +53,7 @@ export default {
     modalColor: "#ffffff",
     popoverColor: "#ffffff",
     tagColor: "rgba(14, 27, 30, 0.07)",
-    avatarColor: "rgba(0, 122, 128, 0.12)",
+    avatarColor: "#007a80",
     inputColor: "#f5f8f8",
     inputColorDisabled: "rgba(14, 27, 30, 0.04)",
     codeColor: "rgba(14, 27, 30, 0.07)",
@@ -67,13 +67,16 @@ export default {
     buttonColor2Hover: "rgba(14, 27, 30, 0.11)",
     buttonColor2Pressed: "rgba(14, 27, 30, 0.07)",
   },
-  Layout: {
-    color: "#eff4f4",
-    headerColor: "#eff4f4",
-    siderColor: "#eff4f4",
-    footerColor: "#eff4f4",
-  },
   Radio: { buttonColorActive: "#007a80", buttonTextColorActive: "#ffffff" },
+  // Teintes plus légères : le texte turquoise y garde un contraste d'au moins 4,5
+  Button: {
+    colorOpacitySecondary: "0.09",
+    colorOpacitySecondaryHover: "0.15",
+    colorOpacitySecondaryPressed: "0.2",
+  },
+  Tag: { colorBorderedInfo: "#ffffff" },
+  Checkbox: { border: "1px solid #50646a" },
+  Empty: { textColor: "#50646a" },
   Input: { border: "1px solid #d3dee0" },
   Tooltip: { color: "#0e1b1e", textColor: "#ffffff" },
 };

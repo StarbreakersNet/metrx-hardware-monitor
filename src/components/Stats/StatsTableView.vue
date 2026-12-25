@@ -1,5 +1,5 @@
 <script setup>
-import { NA, NFlex, NText } from "naive-ui";
+import { NA, NFlex, NTag, NText } from "naive-ui";
 import { computed, h, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -89,19 +89,18 @@ function renderName(row) {
   switch (row.kind) {
     case "component":
       return h(NFlex, { align: "center", size: "small", inline: true }, () => [
-        h("strong", { class: "mx-figure component-name" }, t(`stats.components.${row.name}`)),
+        h(NText, { strong: true }, () => t(`stats.components.${row.name}`)),
         h(NText, { depth: 3 }, () => t("stats.valueCount", { count: row.count }, row.count)),
         row.missing
-          ? h(NText, { depth: 3 }, () => [
-              "· ",
-              t("stats.missingCount", { count: row.missing }, row.missing),
-            ])
+          ? h(NTag, { size: "small", round: true, bordered: false }, () =>
+              t("stats.missingCount", { count: row.missing }, row.missing)
+            )
           : null,
       ]);
     case "source":
       return h(NFlex, { align: "center", size: "small", inline: true }, () => [
-        props.showKeys ? h("span", { class: "mx-code" }, row.fn) : null,
-        h("strong", row.title),
+        props.showKeys ? h(NText, { code: true, type: "primary" }, () => row.fn) : null,
+        h(NText, { depth: 3 }, () => row.title),
         h(NA, { href: row.doc, target: "_blank" }, () => t("stats.documentation")),
       ]);
     default:
@@ -126,7 +125,8 @@ const columns = computed(() => {
       title: t("stats.columns.key"),
       key: "key",
       minWidth: 140,
-      render: row => (row.kind === "field" ? h("span", { class: "mx-code" }, row.fieldKey) : null),
+      render: row =>
+        row.kind === "field" ? h(NText, { code: true, depth: 3 }, () => row.fieldKey) : null,
     });
   }
 
@@ -141,7 +141,9 @@ const columns = computed(() => {
           return null;
         }
         if (row.missing) {
-          return h(NText, { depth: 3 }, () => t("stats.notReported"));
+          return h(NTag, { size: "small", round: true, bordered: false }, () =>
+            t("stats.notReported")
+          );
         }
         return h(NFlex, { vertical: true, align: "end", size: 2 }, () => [
           h(NText, { strong: true, class: "table-number" }, () => row.number),
@@ -193,12 +195,6 @@ function rowClassName(row) {
 <style lang="sass" scoped>
 :deep(.row-component td)
   background-color: var(--n-th-color)
-
-:deep(.row-source td)
-  padding-top: 14px
-
-:deep(.component-name)
-  font-size: 16px
 
 :deep(.table-number)
   font-variant-numeric: tabular-nums

@@ -131,6 +131,7 @@ async function copyJson() {
           :key="chip.key"
           :checked="component === chip.key"
           checkable
+          round
           @update:checked="component = chip.key">
           {{ chip.key === "all" ? t("stats.all") : t(`stats.components.${chip.key}`) }}
           <span class="chip-count">{{ chip.count }}</span>
@@ -146,7 +147,7 @@ async function copyJson() {
         </template>
       </n-input>
       <n-flex :size="8" :wrap="false" align="center" tag="label">
-        <n-switch v-model:value="user.settings.statsShowKeys" :round="false" size="small" />
+        <n-switch v-model:value="user.settings.statsShowKeys" size="small" />
         {{ t("stats.keys") }}
       </n-flex>
     </n-flex>

@@ -1,5 +1,5 @@
 <script setup>
-import { getUnitLabel, getValueUnit } from "@/appUtils";
+import { getUnitLabel } from "@/appUtils";
 import _ from "lodash";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -7,8 +7,6 @@ import { getActiveMerges, getChartEntries, getMergeableEntries } from "@/models/
 import { useUserStore } from "@/stores/user";
 import { useSystemStore } from "@/stores/system";
 import AppScrollLayout from "@/components/Layouts/AppScrollLayout.vue";
-import AppIcon from "@/components/Utils/AppIcon.vue";
-import { UNITS } from "@/models/units";
 
 const showModel = defineModel("show", {
   type: Boolean,
@@ -30,9 +28,8 @@ const entries = computed(() =>
 const activeMerges = computed(() => getActiveMerges(user.settings.chartsMerged, entries.value));
 
 const listSummary = computed(() => {
-  const list = entries.value.map(({ id, titleKey, description, unit, icon }) => ({
+  const list = entries.value.map(({ id, titleKey, description, unit }) => ({
     id,
-    icon,
     title: t(`charts.titles.${titleKey}`),
     description,
     unit,
@@ -42,20 +39,6 @@ const listSummary = computed(() => {
 
   return _.sortBy(list, "order");
 });
-
-/** Seuls les graphiques de même unité se fusionnent : une section par unité */
-const unitGroups = computed(() =>
-  Object.entries(_.groupBy(listSummary.value, "unit"))
-    .filter(([, items]) => items.length > 1)
-    .map(([unit, items]) => ({ unit, items }))
-);
-
-// « En Go », « En GHz » : l'unité lue sur les tuiles, pas l'octet ni le hertz
-function getGroupUnit(unit) {
-  return [UNITS.BYTES, UNITS.HERTZ].includes(unit)
-    ? getValueUnit(2 ** 33, unit)
-    : getUnitLabel(unit);
-}
 
 function isEntryDisabled(id) {
   return Object.entries(activeMerges.value).some(([graphId, mergedIds]) => {
@@ -100,37 +83,34 @@ function getSelectValues(id) {
   <n-modal
     v-model:show="showModel"
     :content-style="{ overflow: 'auto', padding: '0' }"
-    :style="{ width: 'min(680px, 90vw)' }"
+    :style="{ width: '75vw' }"
     preset="card"
     size="small"
     :title="t('charts.mergeTitle')">
     <template #default>
-      <app-scroll-layout :style="{ height: 'min(480px, 60vh)' }" color="var(--n-color-modal)">
-        <div class="sb-scrollbar-overlaping">
-          <n-text depth="3">{{ t("charts.mergeHint") }}</n-text>
-          <section v-for="group in unitGroups" :key="group.unit">
-            <h2>{{ t("charts.mergeUnit", { unit: getGroupUnit(group.unit) }) }}</h2>
-            <div
-              v-for="item in group.items"
-              :key="item.id"
-              :class="{ disabled: item.disabled }"
-              class="merge-row">
-              <app-icon :name="item.icon" />
-              <n-text :delete="item.disabled">
-                <strong>{{ item.description }}</strong>
-                {{ item.title }}
-              </n-text>
-              <n-select
-                :disabled="item.disabled"
-                :options="getSameUnitEntry(item.unit, item.id)"
-                :placeholder="t(item.disabled ? 'charts.alreadyMerged' : 'charts.mergeWith')"
-                :value="getSelectValues(item.id)"
-                multiple
-                size="small"
-                @update:value="onEntrySelected(item.id, $event)" />
-            </div>
-          </section>
-        </div>
+      <app-scroll-layout :style="{ height: '75vh' }" color="var(--n-color-modal)">
+        <n-flex class="sb-scrollbar-overlaping">
+          <n-grid :cols="user.settings.chartColumns" x-gap="12" y-gap="12">
+            <n-gi v-for="item in listSummary" :key="item.id">
+              <n-card :class="{ disabled: item.disabled }" size="small">
+                <template #header>
+                  <n-text :delete="item.disabled">{{ item.title }} {{ item.description }}</n-text>
+                </template>
+                <template #header-extra>
+                  {{ getUnitLabel(item.unit) }}
+                </template>
+                <template #default>
+                  <n-select
+                    :disabled="item.disabled"
+                    :options="getSameUnitEntry(item.unit, item.id)"
+                    :value="getSelectValues(item.id)"
+                    multiple
+                    @update:value="onEntrySelected(item.id, $event)" />
+                </template>
+              </n-card>
+            </n-gi>
+          </n-grid>
+        </n-flex>
       </app-scroll-layout>
     </template>
     <template #action>
@@ -143,23 +123,6 @@ function getSelectValues(id) {
 </template>
 
 <style lang="sass" scoped>
-h2
-  margin: 16px 0 4px
-  font-size: 13px
-  font-weight: 600
-  color: var(--mx-muted)
-
-.merge-row
-  display: grid
-  grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1.2fr)
-  align-items: center
-  gap: 12px
-  min-height: 44px
-  border-top: 1px solid var(--mx-line)
-
-  > svg
-    color: var(--mx-muted)
-
 .disabled
   opacity: 0.5
 </style>

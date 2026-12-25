@@ -76,10 +76,6 @@
       "hideTile": "Hide",
       "empty": "Every tile is hidden. Pick some on the Probes page.",
       "serieColor": "Color of {name}",
-      "mergeHint": "Put several readings that share a unit in a single tile.",
-      "mergeUnit": "In {unit}",
-      "mergeWith": "Merge with…",
-      "alreadyMerged": "Already in another tile",
       "level": {
         "warning": "Above the warning threshold",
         "error": "Above the danger threshold"
@@ -415,8 +411,6 @@
         "sourceCode": "Source code on GitHub"
       },
       "tagline": "An eye on everything, touching nothing.",
-      "versions": "Versions",
-      "builtWith": "Built with",
       "reportBug": "Report a bug"
     },
     "updater": {

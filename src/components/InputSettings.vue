@@ -1,5 +1,4 @@
 <script setup>
-import AppIcon from "@/components/Utils/AppIcon.vue";
 import { computed } from "vue";
 
 const props = defineProps({
@@ -71,20 +70,10 @@ const value = computed({
 </script>
 
 <template>
-  <n-radio-group v-if="type === 'choice'" :value="value" @update:value="updateValue($event)">
-    <n-radio-button v-for="option in options" :key="option.value" :value="option.value">
-      <n-flex :size="6" :wrap="false" align="center">
-        <app-icon v-if="option.icon" :name="option.icon" size="1.1em" />
-        {{ option.label }}
-      </n-flex>
-    </n-radio-button>
-  </n-radio-group>
   <n-select
-    v-else-if="type === 'select'"
-    :consistent-menu-width="false"
+    v-if="type === 'select'"
     :options="options"
     :value="value"
-    class="select"
     filterable
     @update:value="updateValue($event)" />
   <n-input-number
@@ -92,19 +81,8 @@ const value = computed({
     :value="value"
     :min="min"
     :max="max"
-    class="number"
     @update:value="updateValue($event)" />
-  <n-switch
-    v-else-if="type === 'switch'"
-    :round="false"
-    :value="value"
-    @update:value="updateValue($event)" />
+  <n-switch v-else-if="type === 'switch'" :value="value" @update:value="updateValue($event)" />
 </template>
 
-<style lang="sass" scoped>
-.select
-  width: 170px
-
-.number
-  width: 110px
-</style>
+<style lang="sass" scoped></style>

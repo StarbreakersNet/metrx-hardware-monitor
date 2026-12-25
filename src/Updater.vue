@@ -5,7 +5,6 @@ import {
   waitForNetwork,
 } from "@/api/updater";
 import AppUtils, { delay, formatBytes } from "@/appUtils";
-import PinMeter from "@/components/Identity/PinMeter.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useSystemStore } from "@/stores/system";
 import { useUserStore } from "@/stores/user";
@@ -409,12 +408,7 @@ watch(
             <template #icon>
               <app-icon name="refresh" />
             </template>
-            <pin-meter
-              v-if="downloadProgress.active"
-              :count="8"
-              :percent="downloadProgress.percent"
-              class="download-meter" />
-            <span v-else class="version">
+            <span class="version">
               <app-icon :name="buildType.icon" size="1.1em" />
               {{ system.app.version }}
             </span>
@@ -456,9 +450,6 @@ watch(
   align-items: center
   gap: 5px
   font-variant-numeric: tabular-nums
-
-.download-meter
-  width: 64px
 
 @container window (max-width: 1060px)
   .version,

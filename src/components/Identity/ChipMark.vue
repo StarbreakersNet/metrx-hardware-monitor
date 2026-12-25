@@ -12,7 +12,6 @@ const props = defineProps({
   closed: { type: Boolean, default: false },
   alive: { type: Boolean, default: false },
   level: { type: String, default: "normal" },
-  muted: { type: Boolean, default: false },
 });
 
 const maskId = useId();
@@ -57,7 +56,7 @@ onBeforeUnmount(() => clearTimeout(blinkTimer));
 
 <template>
   <svg
-    :class="['chip-mark', `is-${props.level}`, { 'is-muted': props.muted }]"
+    :class="['chip-mark', `is-${props.level}`]"
     :height="props.size"
     :width="props.size"
     aria-hidden="true"
@@ -96,9 +95,6 @@ onBeforeUnmount(() => clearTimeout(blinkTimer));
 
 .body
   fill: var(--mx-brand)
-
-.is-muted .body
-  fill: var(--mx-muted)
 
 .eye
   transform-origin: 32px 34px

@@ -70,8 +70,9 @@ const themeSelector = computed({
     :class="{
       'is-mac': currentPlatform === 'macos',
       'controls-left': windowControls.position === 'left',
+      'with-background': user.settings.showSideMenu,
     }"
-    bordered
+    :bordered="user.settings.showSideMenu"
     class="header-view"
     data-tauri-drag-region="deep">
     <n-popover :disabled="!props.ready" :show-arrow="false" placement="bottom-start">
@@ -94,7 +95,6 @@ const themeSelector = computed({
           <n-switch
             v-if="user.settings.theme !== 'system'"
             v-model:value="themeSelector"
-            :round="false"
             :aria-label="t('header.darkTheme')">
             <template #checked>
               <app-icon name="moon-filled" size="1em" />
@@ -157,12 +157,7 @@ const themeSelector = computed({
           <app-icon name="square" size=".75em" />
         </template>
       </n-button>
-      <n-button
-        :aria-label="t('header.close')"
-        :focusable="false"
-        class="close-button"
-        quaternary
-        @click="close()">
+      <n-button :aria-label="t('header.close')" :focusable="false" quaternary @click="close()">
         <template #icon>
           <app-icon name="x" />
         </template>
@@ -179,6 +174,9 @@ const themeSelector = computed({
   height: 48px
   padding-left: calc(env(titlebar-area-x, 0px) + 16px)
   user-select: none
+
+  &:not(.with-background)
+    background: transparent
 
   // Place des boutons rouge, jaune et vert de macOS (voir src-tauri/src/window.rs)
   &.is-mac
@@ -209,10 +207,6 @@ const themeSelector = computed({
     width: 46px
     height: 100% !important
     border-radius: 0
-
-  .close-button:hover
-    color: #fff
-    background: #c42b1c
 
 .controls-left .header-controls
   flex-direction: row-reverse

@@ -4,7 +4,6 @@ import { formatValue } from "@/appUtils";
 import AppMasonry from "@/components/AppMasonry.vue";
 import AppSpin from "@/components/AppSpin.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
-import StatsCardHeader from "@/components/Stats/StatsCardHeader.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { getChartEntries } from "@/models/chartEntries";
 import { UNITS } from "@/models/units";
@@ -59,8 +58,6 @@ function getNote(entry) {
   return "";
 }
 
-const GROUP_ICONS = { cpu: "cpu", gpu: "cpu-2", ram: "section-filled" };
-
 const groups = computed(() => {
   const list = [];
 
@@ -68,18 +65,12 @@ const groups = computed(() => {
     let group = list.find(item => item.id === entry.group);
 
     if (!group) {
-      group = {
-        id: entry.group,
-        icon: GROUP_ICONS[entry.group.split("#")[0]],
-        title: getGroupTitle(entry),
-        rows: [],
-      };
+      group = { id: entry.group, title: getGroupTitle(entry), rows: [] };
       list.push(group);
     }
     group.rows.push({
       entry,
       title: t(`charts.titles.${entry.titleKey}`),
-      icon: entry.icon,
       source: `si.${entry.source}()`,
       value: entry.available ? getValue(entry) : "",
       note: getNote(entry),
@@ -147,14 +138,17 @@ function showAll() {
       </n-button>
     </template>
 
-    <dl class="counters">
-      <div v-for="counter in counters" :key="counter.key">
-        <dt>{{ t(`probes.counters.${counter.key}`) }}</dt>
-        <dd :class="{ warning: counter.warning && counter.value }" class="mx-figure">
-          {{ counter.value }}
-        </dd>
-      </div>
-    </dl>
+    <n-flex>
+      <n-card v-for="counter in counters" :key="counter.key" class="counter" size="small">
+        <n-statistic :label="t(`probes.counters.${counter.key}`)">
+          <n-text
+            class="mx-figure"
+            :type="counter.warning && counter.value ? 'warning' : 'default'">
+            {{ counter.value }}
+          </n-text>
+        </n-statistic>
+      </n-card>
+    </n-flex>
 
     <n-alert type="info">
       <template #icon>
@@ -164,49 +158,51 @@ function showAll() {
     </n-alert>
 
     <app-spin :show="!groups.length">
-      <app-masonry :gap="12" :items="groups" :min-column-width="380">
+      <app-masonry :items="groups" :min-column-width="380">
         <template #default="{ item: group }">
-          <n-card size="small">
-            <template #header>
-              <stats-card-header :icon="group.icon" :title="group.title">
-                {{ group.summary }}
-              </stats-card-header>
-            </template>
+          <n-card :title="group.title" size="small">
             <template #header-extra>
-              <n-switch
-                :aria-label="t('probes.groupSwitchLabel', { group: group.title })"
-                :round="false"
-                :value="group.shown > 0"
-                @update:value="setGroupVisible(group, $event)" />
-            </template>
-            <label v-for="row in group.rows" :key="row.entry.id" class="probe">
-              <app-icon :class="{ 'row-hidden': row.hidden }" :name="row.icon" class="probe-icon" />
-              <span :class="{ 'row-hidden': row.hidden }" class="probe-name">
-                {{ row.title }}
-                <span class="mx-code">{{ row.source }}</span>
-              </span>
-              <n-tag v-if="row.hidden" :bordered="false" size="small">
-                {{ t("probes.hiddenTag") }}
-              </n-tag>
-              <n-flex
-                :class="{ 'row-hidden': row.hidden }"
-                :size="2"
-                align="end"
-                class="row-value"
-                vertical>
-                <n-text v-if="row.entry.available" strong>{{ row.value }}</n-text>
-                <n-tag v-else :bordered="false" size="small" type="warning">
-                  {{ t("charts.unavailable.tag") }}
-                </n-tag>
-                <n-text v-if="row.note" class="row-note" type="info">{{ row.note }}</n-text>
+              <n-flex :wrap="false" align="center">
+                <n-text depth="3">{{ group.summary }}</n-text>
+                <n-switch
+                  :aria-label="t('probes.groupSwitchLabel', { group: group.title })"
+                  :value="group.shown > 0"
+                  @update:value="setGroupVisible(group, $event)" />
               </n-flex>
-              <n-switch
-                :aria-label="t('probes.switchLabel', { name: row.title, group: group.title })"
-                :round="false"
-                :value="!row.hidden"
-                size="small"
-                @update:value="setVisible(row.entry, $event)" />
-            </label>
+            </template>
+            <n-list>
+              <n-list-item v-for="row in group.rows" :key="row.entry.id">
+                <n-thing :class="{ 'row-hidden': row.hidden }" :title="row.title">
+                  <template #description>
+                    <n-text code depth="3">{{ row.source }}</n-text>
+                  </template>
+                </n-thing>
+                <template #suffix>
+                  <n-flex :wrap="false" align="center" size="large">
+                    <!-- Masquée : la mesure reste visible pour aider à choisir, mais en retrait -->
+                    <n-tag v-if="row.hidden" :bordered="false" round size="small">
+                      {{ t("probes.hiddenTag") }}
+                    </n-tag>
+                    <n-flex
+                      :class="{ 'row-hidden': row.hidden }"
+                      :size="2"
+                      align="end"
+                      class="row-value"
+                      vertical>
+                      <n-text v-if="row.entry.available" strong>{{ row.value }}</n-text>
+                      <n-tag v-else :bordered="false" round size="small" type="warning">
+                        {{ t("charts.unavailable.tag") }}
+                      </n-tag>
+                      <n-text v-if="row.note" class="row-note" type="info">{{ row.note }}</n-text>
+                    </n-flex>
+                    <n-switch
+                      :aria-label="t('probes.switchLabel', { name: row.title, group: group.title })"
+                      :value="!row.hidden"
+                      @update:value="setVisible(row.entry, $event)" />
+                  </n-flex>
+                </template>
+              </n-list-item>
+            </n-list>
           </n-card>
         </template>
       </app-masonry>
@@ -215,58 +211,20 @@ function showAll() {
 </template>
 
 <style lang="sass" scoped>
-.counters
-  display: flex
-  flex-wrap: wrap
-  gap: 8px 32px
-  margin: 0
+.counter
+  width: auto
+  min-width: 11em
 
-  div
-    display: flex
-    flex-direction: row-reverse
-    align-items: baseline
-    gap: 8px
-
-  dt
-    color: var(--mx-muted)
-
-  dd
-    margin: 0
-    font-size: 26px
-    line-height: 1
-
-    &.warning
-      color: var(--mx-warning)
-
-.probe
-  display: flex
-  align-items: center
-  gap: 12px
-  min-height: 44px
-  border-top: 1px solid var(--mx-line)
-  cursor: pointer
-
-.probe-icon
-  flex-shrink: 0
-  color: var(--mx-muted)
-
-.probe-name
-  display: flex
-  flex: 1
-  flex-wrap: wrap
-  align-items: baseline
-  gap: 0 9px
-  min-width: 0
-
-// Masquée : la mesure reste visible pour aider à choisir, mais en retrait
 .row-hidden
   opacity: .55
 
-.row-value
+// Le suffixe (valeur + interrupteur) garde sa largeur : c'est le libellé qui passe à la ligne
+:deep(.n-list-item__suffix)
   flex-shrink: 0
+
+.row-value
   text-align: right
   white-space: nowrap
-  font-variant-numeric: tabular-nums
 
 .row-note
   font-size: .8em

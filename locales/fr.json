@@ -76,10 +76,6 @@
       "hideTile": "Masquer",
       "empty": "Toutes les tuiles sont masquées. Choisis-en dans la page Sondes.",
       "serieColor": "Couleur de {name}",
-      "mergeHint": "Mets plusieurs mesures de même unité dans une seule tuile.",
-      "mergeUnit": "En {unit}",
-      "mergeWith": "Fusionner avec…",
-      "alreadyMerged": "Déjà dans une autre tuile",
       "level": {
         "warning": "Au-dessus du seuil d'avertissement",
         "error": "Au-dessus du seuil de danger"
@@ -415,8 +411,6 @@
         "sourceCode": "Code source sur GitHub"
       },
       "tagline": "Un œil sur tout, sans rien toucher.",
-      "versions": "Versions",
-      "builtWith": "Fait avec",
       "reportBug": "Signaler un bug"
     },
     "updater": {
