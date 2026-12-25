@@ -13,7 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, bundles: "app,dmg", config: '{"version":"0.0.0-dev","bundle":{"macOS":{"signingIdentity":"-"}}}' }
           - { os: windows-latest, bundles: nsis, config: '{"version":"0.0.0-dev"}' }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
@@ -30,20 +29,6 @@ jobs:
       - run: yarn install --immutable
       - shell: bash
         run: yarn tauri build --bundles ${{ matrix.bundles }} --config '${{ matrix.config }}'
-      - name: Captures macOS
-        if: runner.os == 'macOS'
-        run: |
-          shot() { screencapture -x "$1.png"; sips -Z 1600 -s format jpeg -s formatOptions 85 "$1.png" --out "$1.jpg" >/dev/null; echo "@@BEGIN $1.jpg"; base64 -i "$1.jpg" | fold -w 3000; echo "@@END"; }
-          sw_vers
-          hdiutil attach src-tauri/target/release/bundle/dmg/*.dmg
-          VOL=$(ls -d /Volumes/Metrx*); ls -la "$VOL" "$VOL/.background"
-          codesign -dv "$VOL/Metrx.app" 2>&1 | head -5
-          open "$VOL"; sleep 8; shot dmg-light
-          osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true' || defaults write -g AppleInterfaceStyle Dark
-          sleep 5; shot dmg-dark
-          cp -R "$VOL/Metrx.app" /Applications/; open /Applications/Metrx.app; sleep 15; shot app-dark
-          osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to false' || true
-          sleep 5; shot app-light
       - name: Captures Windows
         if: runner.os == 'Windows'
         shell: pwsh
@@ -58,4 +43,4 @@ jobs:
           Get-ChildItem "$env:LOCALAPPDATA\Metrx" | Out-String
           Emit ([Drawing.Icon]::ExtractAssociatedIcon("$env:LOCALAPPDATA\Metrx\metrx.exe").ToBitmap()) app-icon.png
           Emit ([Drawing.Icon]::ExtractAssociatedIcon("$env:LOCALAPPDATA\Metrx\uninstall.exe").ToBitmap()) uninstall-icon.png
-          Start-Process "$env:LOCALAPPDATA\Metrx\metrx.exe"; Start-Sleep 15; Shot app.png
+          Start-Process "$env:LOCALAPPDATA\Metrx\metrx.exe"; Start-Sleep 30; Get-ChildItem "HKCU:\Control Panel\NotifyIconSettings" -ErrorAction SilentlyContinue | Where-Object { (Get-ItemProperty $_.PSPath).ExecutablePath -like "*metrx.exe" } | ForEach-Object { Set-ItemProperty $_.PSPath IsPromoted 1 }; Start-Sleep 5; Shot app.png
