@@ -51,4 +51,14 @@ const props = defineProps({
   .scroll-layout-content
     padding: var(--gradient-size) 0 calc(var(--gradient-size) * 2) 0
     overflow: auto
+
+  // Une page « filled » fait défiler elle-même son contenu : ici, rien ne dépasse
+  &:has(.app-page.is-filled) > :deep(* > * > .n-scrollbar-content)
+    &,
+    > .scroll-layout-content
+      height: 100%
+      box-sizing: border-box
+
+    > .scroll-layout-content
+      padding-bottom: 0
 </style>

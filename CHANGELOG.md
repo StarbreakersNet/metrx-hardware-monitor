@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - The title of the home page says how the machine is doing, from the thresholds you chose for each chart
 - Charts: the current value is larger and the line ends on a column of pins, which shows where the value stands on the scale
 - Edit mode: each tile can be hidden, and the round menu names its actions
-- Settings: they are sorted into General, Appearance, Charts, Metrics, Updates and Reset, with the tabs on the side when the window is wide enough
+- Settings: they are sorted into General, Appearance, Charts, Metrics, Updates and Reset, with the tabs on the side when the window is wide enough. Only the options scroll, the tabs stay in place
 - A tile keeps its line when it is merged, unmerged, or hidden then shown again
 
 ### Added

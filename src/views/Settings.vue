@@ -12,6 +12,7 @@ import SThing from "@/components/c/sThing.vue";
 import ChartLine from "@/components/Charts/ChartLine.vue";
 import InputSettings from "@/components/InputSettings.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
+import AppScrollLayout from "@/components/Layouts/AppScrollLayout.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { getChartEntries, getVisibleEntries } from "@/models/chartEntries";
 import settingsAvailable from "@/models/settingsAvailable";
@@ -72,8 +73,8 @@ function translateOptions(options) {
 }
 </script>
 <template>
-  <app-page :title="t('menu.settings')">
-    <div ref="tabsBox">
+  <app-page filled>
+    <div ref="tabsBox" class="settings-box">
       <s-tabs
         v-model:value="tab"
         :placement="isWide ? 'left' : 'top'"
@@ -88,21 +89,21 @@ function translateOptions(options) {
               {{ t(`settings.categories.${category.key}`) }}
             </s-flex>
           </template>
-          <s-flex vertical>
-            <template v-if="category.preview && preview">
-              <s-text depth="3">{{ t("settings.preview") }}</s-text>
-              <chart-line
-                :buffer-size="user.settings.chartBufferSize"
-                :chart-key="preview.id"
-                :data="preview.value"
-                :description="preview.description"
-                :icon="preview.icon"
-                :max="preview.max"
-                :min="preview.min"
-                :title="t(`charts.titles.${preview.titleKey}`)"
-                :unit="preview.unit"
-                preview />
-            </template>
+          <div v-if="category.preview && preview" class="live-preview">
+            <s-text class="preview-label" depth="3">{{ t("settings.preview") }}</s-text>
+            <chart-line
+              :buffer-size="user.settings.chartBufferSize"
+              :chart-key="preview.id"
+              :data="preview.value"
+              :description="preview.description"
+              :icon="preview.icon"
+              :max="preview.max"
+              :min="preview.min"
+              :title="t(`charts.titles.${preview.titleKey}`)"
+              :unit="preview.unit"
+              preview />
+          </div>
+          <app-scroll-layout class="settings-scroll">
             <s-list bordered>
               <s-list-item v-for="setting in category.children" :key="setting.key">
                 <template #prefix>
@@ -129,7 +130,7 @@ function translateOptions(options) {
                 </template>
               </s-list-item>
             </s-list>
-          </s-flex>
+          </app-scroll-layout>
         </s-tab-pane>
         <s-tab-pane name="danger">
           <template #tab>
@@ -138,32 +139,34 @@ function translateOptions(options) {
               {{ t("settings.categories.danger") }}
             </s-flex>
           </template>
-          <s-flex align="start" size="large" vertical>
-            <s-alert :show-icon="false" type="info">
-              <i18n-t keypath="settings.reset.info" scope="global" tag="span">
-                <template #allSettings>
-                  <strong>{{ t("settings.reset.allSettings") }}</strong>
+          <app-scroll-layout class="settings-scroll">
+            <s-flex align="start" size="large" vertical>
+              <s-alert :show-icon="false" type="info">
+                <i18n-t keypath="settings.reset.info" scope="global" tag="span">
+                  <template #allSettings>
+                    <strong>{{ t("settings.reset.allSettings") }}</strong>
+                  </template>
+                  <template #defaults>
+                    <strong>{{ t("settings.reset.defaults") }}</strong>
+                  </template>
+                  <template #charts>
+                    <strong>{{ t("settings.reset.charts") }}</strong>
+                  </template>
+                </i18n-t>
+              </s-alert>
+              <s-popconfirm
+                :negative-button-props="{ secondary: true }"
+                :positive-button-props="{ type: 'error' }"
+                @positive-click="user.resetAllSettings()">
+                <template #trigger>
+                  <s-button secondary type="error">{{ t("settings.reset.button") }}</s-button>
                 </template>
-                <template #defaults>
-                  <strong>{{ t("settings.reset.defaults") }}</strong>
+                <template #default>
+                  <s-text>{{ t("settings.reset.confirm") }}</s-text>
                 </template>
-                <template #charts>
-                  <strong>{{ t("settings.reset.charts") }}</strong>
-                </template>
-              </i18n-t>
-            </s-alert>
-            <s-popconfirm
-              :negative-button-props="{ secondary: true }"
-              :positive-button-props="{ type: 'error' }"
-              @positive-click="user.resetAllSettings()">
-              <template #trigger>
-                <s-button secondary type="error">{{ t("settings.reset.button") }}</s-button>
-              </template>
-              <template #default>
-                <s-text>{{ t("settings.reset.confirm") }}</s-text>
-              </template>
-            </s-popconfirm>
-          </s-flex>
+              </s-popconfirm>
+            </s-flex>
+          </app-scroll-layout>
         </s-tab-pane>
       </s-tabs>
     </div>
@@ -175,7 +178,29 @@ function translateOptions(options) {
     opacity: 0
     transform: translateY(var(--slide-from))
 
+// Seules les options défilent : les onglets et l'aperçu restent en place.
+// La barre de défilement se place dans la marge de la page, à droite des options.
+.settings-box
+  --scrollbar-room: 1em
+
+  flex: 1
+  min-height: 0
+  margin-right: calc(var(--scrollbar-room) * -1)
+
 .settings-tabs
+  height: 100%
+
+  :deep(.n-tabs-pane-wrapper)
+    flex: 1
+    min-height: 0
+
+  :deep(.n-tab-pane)
+    display: flex
+    flex-direction: column
+    box-sizing: border-box
+    height: 100%
+    padding-block: 0
+
   &.slide-next
     --slide-from: 32px
 
@@ -191,6 +216,38 @@ function translateOptions(options) {
 
   :deep(.n-list-item__suffix)
     flex-shrink: 0
+
+.live-preview
+  display: flex
+  flex-direction: column
+  gap: 8px
+  padding: 1em var(--scrollbar-room) 0 0
+
+  // L'aperçu ne dépasse pas 40 % de la fenêtre
+  :deep(canvas)
+    max-height: calc(40cqh - 110px)
+
+.settings-scroll
+  flex: 1
+  min-height: 0
+
+  :deep(.scroll-layout-content)
+    padding-right: var(--scrollbar-room)
+
+@container window (max-height: 720px)
+  .preview-label
+    display: none
+
+  .live-preview :deep(canvas)
+    max-height: calc(40cqh - 120px)
+
+// Très basse : l'aperçu garde sa courbe et sa valeur, sans minimum, moyenne ni maximum
+@container window (max-height: 560px)
+  .live-preview :deep(.n-card__footer)
+    display: none
+
+  .live-preview :deep(.n-card-content)
+    padding-bottom: 10px
 
 // Fenêtre étroite : le champ passe sous son libellé
 @container window (max-width: 600px)

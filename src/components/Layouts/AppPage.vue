@@ -8,11 +8,16 @@ import { computed } from "vue";
 const props = defineProps({
   title: {
     type: String,
-    required: true,
+    default: "",
   },
   description: {
     type: String,
     default: "",
+  },
+  /** La page prend juste la hauteur visible : à elle de faire défiler son contenu */
+  filled: {
+    type: Boolean,
+    default: false,
   },
 });
 
@@ -21,8 +26,13 @@ const titleKey = computed(() => props.title.replace(/\d+/g, ""));
 </script>
 
 <template>
-  <s-flex size="large" vertical>
-    <s-flex align="center" justify="space-between">
+  <s-flex
+    :class="{ 'is-filled': props.filled }"
+    :wrap="!props.filled"
+    class="app-page"
+    size="large"
+    vertical>
+    <s-flex v-if="props.title" align="center" justify="space-between">
       <s-flex :size="4" class="page-intro" vertical>
         <s-h1 class="mx-title">
           <transition mode="out-in" name="fade-title">
@@ -40,6 +50,9 @@ const titleKey = computed(() => props.title.replace(/\d+/g, ""));
 <style lang="sass" scoped>
 .page-intro
   max-width: 40em
+
+.is-filled
+  height: 100%
 
 .fade-title-enter-active,
 .fade-title-leave-active

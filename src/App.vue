@@ -181,7 +181,7 @@ onBeforeUnmount(() => {
 @use "assets/css/animations"
 
 .main-view
-  container: window / inline-size
+  container: window / size
   height: 100vh
   gap: unset !important
   background: var(--mx-bg)
@@ -192,6 +192,9 @@ onBeforeUnmount(() => {
 
   &.more-padding
     padding: 0 2em
+
+  &:has(> .app-page.is-filled)
+    height: 100%
 
 .loading-view
   display: flex
