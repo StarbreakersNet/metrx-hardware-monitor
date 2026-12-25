@@ -1,8 +1,8 @@
 <script setup>
 import AppMasonry from "@/components/AppMasonry.vue";
-import StatsValue from "@/components/Stats/StatsValue.vue";
-import AppIcon from "@/components/Utils/AppIcon.vue";
-import { useThemeVars } from "naive-ui";
+import PinMeter from "@/components/Identity/PinMeter.vue";
+import StatsCardHeader from "@/components/Stats/StatsCardHeader.vue";
+import StatsRow from "@/components/Stats/StatsRow.vue";
 import { useI18n } from "vue-i18n";
 
 /** Vue détaillée : une carte par source de la lib, avec toutes ses valeurs */
@@ -23,113 +23,86 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
-const themeVars = useThemeVars();
 
-function getBarStyle(bars, bar) {
-  const hot = bars.warn !== undefined && bar.value >= bars.warn;
-
-  return {
-    height: Math.max(4, Math.round(bar.percent * 0.6)) + "px",
-    background: hot ? themeVars.value.warningColor : themeVars.value.primaryColor,
-  };
+function isHot(bars, bar) {
+  return bars.warn !== undefined && bar.value >= bars.warn;
 }
 </script>
 
 <template>
-  <app-masonry :items="props.sections">
+  <app-masonry :gap="12" :items="props.sections" :min-column-width="380">
     <template #default="{ item: section }">
       <n-card class="section-card" size="small">
         <template #header>
-          <n-flex :wrap="false" align="center" class="section-header">
-            <n-avatar :size="36" class="section-icon">
-              <app-icon :name="section.icon" />
-            </n-avatar>
-            <n-flex :size="0" align="start" vertical>
-              <n-text strong>{{ section.title }}</n-text>
-              <n-text class="section-meta" depth="3">
-                <template v-if="props.showKeys">
-                  <n-text code depth="3">{{ section.fn }}</n-text>
-                  ·
-                </template>
-                {{ t("stats.valueCount", { count: section.rows.length }, section.rows.length) }}
-              </n-text>
-            </n-flex>
-          </n-flex>
+          <stats-card-header :icon="section.icon" :title="section.title">
+            <span v-if="props.showKeys" class="mx-code">{{ section.fn }} ·</span>
+            {{ t("stats.valueCount", { count: section.rows.length }, section.rows.length) }}
+          </stats-card-header>
         </template>
         <template #header-extra>
-          <n-a :href="section.doc" target="_blank">{{ t("stats.documentation") }}</n-a>
+          <n-a :href="section.doc" class="doc" target="_blank">{{ t("stats.documentation") }}</n-a>
         </template>
 
-        <n-flex size="large" vertical>
-          <n-card v-if="!props.searching" :bordered="false" embedded size="small">
-            <n-flex :size="6" vertical>
-              <n-flex align="baseline" justify="space-between">
-                <n-text v-if="section.figure.value" class="figure-value" strong>
-                  {{ section.figure.value }}
-                </n-text>
-                <n-tag v-else :bordered="false" round>{{ t("stats.notReported") }}</n-tag>
-                <n-tag
-                  v-if="section.figure.note"
-                  :bordered="false"
-                  round
-                  size="small"
-                  type="warning">
-                  {{ section.figure.note }}
-                </n-tag>
-              </n-flex>
-              <n-text v-if="section.figure.details" depth="3">{{ section.figure.details }}</n-text>
-              <n-progress
-                v-if="section.figure.percent !== undefined"
-                :height="6"
-                :percentage="section.figure.percent"
-                :show-indicator="false"
-                :status="section.figure.percent >= 90 ? 'error' : 'success'"
-                type="line" />
-            </n-flex>
-          </n-card>
+        <div v-if="!props.searching" class="figure">
+          <span v-if="section.figure.value" class="mx-figure figure-value">
+            {{ section.figure.value }}
+          </span>
+          <n-text v-else depth="3">{{ t("stats.notReported") }}</n-text>
+          <n-text v-if="section.figure.details" depth="3">{{ section.figure.details }}</n-text>
+          <n-tag
+            v-if="section.figure.note"
+            :bordered="false"
+            class="figure-note"
+            size="small"
+            type="warning">
+            {{ section.figure.note }}
+          </n-tag>
+          <pin-meter
+            v-if="section.figure.percent !== undefined"
+            :color="section.figure.percent >= 90 ? 'var(--mx-danger)' : undefined"
+            :count="32"
+            :height="12"
+            :label="section.title"
+            :percent="section.figure.percent" />
+        </div>
 
-          <n-flex v-if="section.bars && !props.searching" :size="6" vertical>
-            <n-text class="bars-title" depth="3">{{ section.bars.title }}</n-text>
-            <div class="bars" role="img" :aria-label="section.bars.title">
-              <n-tooltip v-for="bar in section.bars.values" :key="bar.index">
-                <template #trigger>
-                  <div :style="getBarStyle(section.bars, bar)" class="bar" />
-                </template>
-                {{ t("stats.barTooltip", { index: bar.index, value: bar.label }) }}
-              </n-tooltip>
-            </div>
-            <n-flex class="bars-legend" justify="space-between">
-              <n-text depth="3">{{ t("stats.barIndex", { index: 0 }) }}</n-text>
-              <n-text depth="3">
-                {{ t("stats.barIndex", { index: section.bars.values.length - 1 }) }}
-              </n-text>
-            </n-flex>
-          </n-flex>
+        <div v-if="section.bars && !props.searching" class="cores">
+          <span>{{ section.bars.title }}</span>
+          <div :aria-label="section.bars.title" class="bars" role="img">
+            <n-tooltip v-for="bar in section.bars.values" :key="bar.index">
+              <template #trigger>
+                <div class="bar">
+                  <i
+                    :class="{ hot: isHot(section.bars, bar) }"
+                    :style="{ height: Math.max(5, bar.percent) + '%' }" />
+                </div>
+              </template>
+              {{ t("stats.barTooltip", { index: bar.index, value: bar.label }) }}
+            </n-tooltip>
+          </div>
+          <div class="bars-legend">
+            <span>{{ t("stats.barIndex", { index: 0 }) }}</span>
+            <span>{{ t("stats.barIndex", { index: section.bars.values.length - 1 }) }}</span>
+          </div>
+        </div>
 
-          <n-grid :x-gap="24" cols="1 440:2" responsive="self">
-            <n-gi v-for="row in section.rows" :key="row.id">
-              <n-flex :wrap="false" class="row" justify="space-between">
-                <n-flex :size="0" align="start" class="row-label" vertical>
-                  <span>{{ row.label }}</span>
-                  <n-text v-if="props.showKeys" class="row-key" code depth="3">
-                    {{ row.key }}
-                  </n-text>
-                </n-flex>
-                <stats-value :row="row" class="row-value" />
-              </n-flex>
-            </n-gi>
-          </n-grid>
-        </n-flex>
+        <div class="rows">
+          <stats-row
+            v-for="row in section.rows"
+            :key="row.id"
+            :row="row"
+            :show-keys="props.showKeys" />
+        </div>
       </n-card>
     </template>
   </app-masonry>
 </template>
 
 <style lang="sass" scoped>
-// Le titre passe à la ligne ; le lien « Documentation » garde sa largeur
 .section-card
   :deep(.n-card-header)
-    column-gap: 1em
+    align-items: flex-start
+    column-gap: 12px
 
   :deep(.n-card-header__main)
     min-width: 0
@@ -137,50 +110,67 @@ function getBarStyle(bars, bar) {
   :deep(.n-card-header__extra)
     flex-shrink: 0
 
-.section-header
-  min-width: 0
+.doc
+  font-size: 13px
+  line-height: 1.8
 
-.section-icon
-  flex-shrink: 0
+.figure
+  display: flex
+  flex-direction: column
+  gap: 5px
+  margin-bottom: 14px
 
-.section-meta,
-.row-key
-  font-size: .8em
-  overflow-wrap: anywhere
+  .pin-meter
+    margin-top: 5px
 
 .figure-value
-  font-size: 1.6em
-  line-height: 1.2
+  font-size: 26px
+  line-height: 1.15
 
-.bars-title
-  font-size: .75em
-  font-weight: 600
-  text-transform: uppercase
-  letter-spacing: .04em
+.cores
+  margin-bottom: 14px
+
+  > span
+    font-size: 13px
+    color: var(--mx-muted)
 
 .bars
   display: flex
-  align-items: flex-end
-  gap: 3px
-  height: 64px
-  border-bottom: 1px solid var(--n-border-color, rgba(128, 128, 128, .3))
+  gap: 4px
+  height: 56px
+  margin-top: 6px
 
-  .bar
-    flex: 1
-    min-width: 3px
-    border-radius: 3px 3px 0 0
+.bar
+  display: flex
+  flex: 1
+  align-items: flex-end
+  min-width: 3px
+  border-radius: 3px
+  background: var(--mx-line)
+  overflow: hidden
+
+  i
+    width: 100%
+    border-radius: 3px
+    background: var(--mx-brand)
+    transition: height .5s
+
+    &.hot
+      background: var(--mx-warning)
 
 .bars-legend
-  font-size: .75em
+  display: flex
+  justify-content: space-between
+  margin-top: 4px
+  font-size: 12px
+  color: var(--mx-muted)
 
-.row
-  padding: .55em 0
-  border-top: 1px solid rgba(128, 128, 128, .18)
+.figure-note
+  align-self: flex-start
 
-.row-label
-  min-width: 0
-
-.row-value
-  flex-shrink: 0
-  max-width: 60%
+// Deux colonnes de valeurs quand la carte est assez large
+.rows
+  display: grid
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr))
+  column-gap: 24px
 </style>

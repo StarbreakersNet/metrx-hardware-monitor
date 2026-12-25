@@ -7,8 +7,25 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changements
+
+- Nouvelle apparence pour toute l'app, en turquoise, autour d'une puce avec un œil. Les thèmes clair et sombre la suivent tous les deux
+- Le menu passe dans la barre du haut, à côté des boutons de la fenêtre, et la barre du bas disparaît. Le réglage du menu latéral reste, et À propos s'ouvre maintenant en un clic
+- Le titre de l'accueil dit comment va la machine, d'après les seuils choisis pour chaque graphique
+- Graphiques : la valeur actuelle est plus grande et la courbe arrive sur une colonne de broches, qui situe la valeur sur l'échelle
+- Les actions du mode édition (réinitialiser l'ordre, fusionner, terminer) sont maintenant des boutons avec leur nom, en bas de la fenêtre
+- Les graphiques fusionnés donnent le minimum, la moyenne et le maximum de chaque mesure, au lieu de les mélanger
+- Une tuile garde sa courbe quand elle est fusionnée, défusionnée, ou masquée puis réaffichée
+
+### Nouveautés
+
+- Paramètres : un graphique en direct montre l'effet des réglages des graphiques sans quitter la page
+
 ### Corrections
 
+- Mises à jour : le pourcentage du téléchargement avance, au lieu de rester à sa première valeur
+- La valeur affichée ne passe plus par un nombre faux quand son unité change, par exemple de 680 MHz à 1,4 GHz
+- Un thème choisi dans les paramètres ne change plus quand le système passe du clair au sombre
 - Sur Mac, la fenêtre de l'image disque affiche de grandes icônes, avec Metrx à gauche et le dossier Applications où le glisser à droite
 - Sous Windows, la désinstallation de Metrx ne laisse plus de trace de son lancement au démarrage, même s'il a été lancé en administrateur
 

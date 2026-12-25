@@ -167,7 +167,9 @@ export function formatValue({ value, unit, showUnit = false, precision = 2 }) {
   }
 
   if (showUnit) {
-    return formatedValue + " " + getValueUnit(value, unit);
+    const text = formatedValue?.toLocaleString(i18n.global.locale.value);
+
+    return text + " " + getValueUnit(value, unit);
   } else {
     return formatedValue;
   }
@@ -187,7 +189,7 @@ export function getValueUnit(value, unit) {
 
 export function renderAppIcon(option) {
   if (option.appIcon) {
-    return h(NIcon, null, () => h(AppIcon, { name: option.appIcon }));
+    return h(NIcon, null, () => h(AppIcon, { name: option.appIcon, size: "1em" }));
   } else {
     return null;
   }

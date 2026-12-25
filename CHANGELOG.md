@@ -7,8 +7,25 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- New look for the whole app, in turquoise, around a chip with an eye. The light and dark themes both follow it
+- The menu moves to the top bar, next to the window buttons, and the bottom bar disappears. The side menu setting stays, and About is now one click away
+- The title of the home page says how the machine is doing, from the thresholds you chose for each chart
+- Charts: the current value is larger and the line ends on a column of pins, which shows where the value stands on the scale
+- The actions of the edit mode (reset the order, merge, done) are now labelled buttons at the bottom of the window
+- Merged charts give the minimum, average and maximum of each metric, instead of mixing them
+- A tile keeps its line when it is merged, unmerged, or hidden then shown again
+
+### Added
+
+- Settings: a live chart shows the effect of the chart settings without leaving the page
+
 ### Fixed
 
+- Updates: the download percentage moves forward instead of staying at its first value
+- The displayed value no longer jumps to a false number when its unit changes, for example from 680 MHz to 1.4 GHz
+- A theme chosen in the settings no longer changes when the system switches between light and dark
 - On Mac, the window of the disk image shows large icons, with Metrx on the left and the Applications folder to drag it to on the right
 - On Windows, uninstalling Metrx no longer leaves its start on login behind, even when it was run as administrator
 

@@ -4,21 +4,41 @@ import { computed } from "vue";
 
 const system = useSystemStore();
 
-const tags = computed(() => {
+const versions = computed(() => {
   return [
-    { type: "info", label: system.app.displayName, value: system.app.version ?? "⚠" },
-    { type: "info", label: "Tauri", value: system.info.versions?.tauri ?? "⚠" },
-    { type: "info", label: "WebView", value: system.info.versions?.webview ?? "⚠" },
-    { type: "info", label: "Bun", value: system.info.versions?.bun ?? "⚠" },
-    { type: "info", label: "SystemInformation", value: system.info.version ?? "⚠" },
+    { label: "Tauri", value: system.info.versions?.tauri ?? "⚠" },
+    { label: "WebView", value: system.info.versions?.webview ?? "⚠" },
+    { label: "Bun", value: system.info.versions?.bun ?? "⚠" },
+    { label: "SystemInformation", value: system.info.version ?? "⚠" },
   ];
 });
 </script>
 
 <template>
-  <n-flex justify="center">
-    <n-tag v-for="tag in tags" :key="tag.label + '#' + tag.value" round type="info">
-      {{ tag.label }} v{{ tag.value }}
-    </n-tag>
-  </n-flex>
+  <dl class="versions">
+    <div v-for="item in versions" :key="item.label">
+      <dt>{{ item.label }}</dt>
+      <dd>{{ item.value }}</dd>
+    </div>
+  </dl>
 </template>
+
+<style lang="sass" scoped>
+.versions
+  display: grid
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))
+  gap: 4px 28px
+  margin: 0
+
+  div
+    display: flex
+    justify-content: space-between
+    gap: 12px
+
+  dt
+    color: var(--mx-muted)
+
+  dd
+    margin: 0
+    font-variant-numeric: tabular-nums
+</style>

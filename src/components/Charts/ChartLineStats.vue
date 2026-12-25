@@ -2,20 +2,22 @@
 import { getCommonScale, getValueUnit } from "@/appUtils";
 import { UNITS } from "@/models/units";
 import AppSkeletonInput from "@/components/AppSkeletonInput.vue";
-import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useUserStore } from "@/stores/user";
 import { computed, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
 
 const { settings } = useUserStore();
+const { t } = useI18n();
 
 const props = defineProps({
   chartId: {
     type: String,
     required: true,
   },
+  // Une entrée par série : { description, name, value, color }
   lastValueCollection: {
     type: Array,
-    default: () => [{ value: 0, description: "undefined", colorType: "default" }],
+    required: true,
   },
   unit: {
     type: String,
@@ -47,8 +49,9 @@ const chartConfigValues = computed(() => {
  */
 const MAX_VALUES = 60;
 const seriesValues = ref({});
-const previous = ref({ min: 0, max: 0, average: 0 });
-const current = ref({ min: 0, max: 0, average: 0 });
+// Par série : dans un graphique fusionné, la RAM et la VRAM ont chacune leur minimum
+const previous = ref({});
+const current = ref({});
 
 watch(
   () => props.lastValueCollection,
@@ -67,29 +70,30 @@ watch(
       }
     });
 
-    // Toutes les séries d'un graphique fusionné ensemble
-    const allValues = Object.values(seriesValues.value).flat();
-
-    if (!allValues.length) {
-      return;
-    }
-
     previous.value = current.value;
-    current.value = {
-      min: Math.min(...allValues),
-      max: Math.max(...allValues),
-      average: allValues.reduce((sum, value) => sum + value, 0) / allValues.length,
-    };
+    current.value = Object.fromEntries(
+      Object.entries(seriesValues.value).map(([description, values]) => [
+        description,
+        {
+          min: Math.min(...values),
+          max: Math.max(...values),
+          average: values.reduce((sum, value) => sum + value, 0) / values.length,
+        },
+      ])
+    );
   },
   { immediate: true, deep: true }
 );
 
 const scale = computed(() =>
-  getCommonScale(Math.max(Math.abs(current.value.min), Math.abs(current.value.max)), props.unit)
+  getCommonScale(
+    Math.max(0, ...Object.values(current.value).map(serie => Math.abs(serie.max))),
+    props.unit
+  )
 );
 
 /**
- * L'unité est déjà dans le tag de la valeur actuelle : on ne la répète que si les statistiques
+ * L'unité est déjà à côté de la valeur actuelle : on ne la répète que si les statistiques
  * sont sur un autre multiple (4,4 GHz au maximum pour 900 MHz actuellement), pour qu'un nombre
  * seul ne soit jamais ambigu.
  */
@@ -101,54 +105,92 @@ const showUnit = computed(() => {
   return !currentUnits.length || currentUnits.some(unit => unit !== scale.value.symbol);
 });
 
-/** Ordre d'affichage : minimum, maximum, moyenne */
+const isMerged = computed(() => props.lastValueCollection.length > 1);
+
+/** Ordre d'affichage : minimum, moyenne, maximum */
 const stats = computed(() =>
   [
-    { key: "min", icon: "arrow-down", type: "info", visible: chartConfigValues.value.showMinMax },
-    { key: "max", icon: "arrow-up", type: "warning", visible: chartConfigValues.value.showMinMax },
-    {
-      key: "average",
-      icon: "divide",
-      type: "default",
-      visible: chartConfigValues.value.showAverage,
-    },
+    { key: "min", visible: chartConfigValues.value.showMinMax },
+    { key: "average", visible: chartConfigValues.value.showAverage },
+    { key: "max", visible: chartConfigValues.value.showMinMax },
   ]
     .filter(stat => stat.visible)
-    .map(stat => ({
-      ...stat,
-      from: previous.value[stat.key] / scale.value.divisor,
-      to: current.value[stat.key] / scale.value.divisor,
+    .map(({ key }) => ({
+      key,
+      series: props.lastValueCollection
+        .filter(({ description }) => current.value[description])
+        .map(({ description, name, color }) => ({
+          name,
+          color,
+          from: (previous.value[description]?.[key] ?? 0) / scale.value.divisor,
+          to: current.value[description][key] / scale.value.divisor,
+        })),
     }))
 );
 
-// Pourcentages et températures arrondis ; octets et hertz gardent leurs décimales une fois mis
-// à l'échelle (2,4 GHz)
-const displayPrecision = computed(() =>
-  [UNITS.BYTES, UNITS.HERTZ].includes(props.unit) ? 2 : props.precision
-);
+// Les mégahertz se lisent sans décimales, les gigahertz non
+const displayPrecision = computed(() => {
+  if (props.unit === UNITS.HERTZ) {
+    return scale.value.divisor < 1e9 ? 0 : 2;
+  }
+  return props.precision;
+});
 </script>
 
 <template>
-  <transition-group name="insert">
-    <n-tag v-for="stat in stats" :key="stat.key" :bordered="false" :type="stat.type" round>
-      <app-skeleton-input :show="editMode" round>
-        <n-flex :wrap="false" align="center" size="small">
-          <app-icon :name="stat.icon" />
+  <transition-group :class="{ 'is-merged': isMerged }" class="stats" name="insert" tag="dl">
+    <div v-for="stat in stats" :key="stat.key" class="stat">
+      <dt>{{ t(`charts.stats.${stat.key}`) }}</dt>
+      <dd v-for="serie in stat.series" :key="serie.name" :title="serie.name">
+        <i v-if="isMerged" :style="{ background: serie.color }" />
+        <app-skeleton-input :show="editMode" round>
           <span class="stat-value">
             <n-number-animation
               :duration="animationDuration"
-              :from="stat.from"
+              :from="serie.from"
               :precision="displayPrecision"
-              :to="stat.to" />
-            <template v-if="showUnit">{{ scale.symbol }}</template>
+              :to="serie.to" />
+            <template v-if="showUnit">&nbsp;{{ scale.symbol }}</template>
           </span>
-        </n-flex>
-      </app-skeleton-input>
-    </n-tag>
+        </app-skeleton-input>
+      </dd>
+    </div>
   </transition-group>
 </template>
 
 <style lang="sass" scoped>
+.stats
+  display: flex
+  flex-wrap: wrap
+  gap: 0 16px
+  margin: 0
+  font-size: 13px
+
+  &.is-merged
+    column-gap: 10px
+    font-size: 12.5px
+
+.stat
+  display: flex
+  gap: 5px
+
+  dt
+    color: var(--mx-muted)
+
+  dd
+    display: flex
+    align-items: center
+    gap: 3px
+    margin: 0
+
+    & + dd
+      margin-left: 2px
+
+    i
+      width: 3px
+      height: 10px
+      border-radius: 1px
+
 .stat-value
   white-space: nowrap
   font-variant-numeric: tabular-nums

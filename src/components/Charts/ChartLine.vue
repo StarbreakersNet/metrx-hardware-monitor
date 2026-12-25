@@ -2,10 +2,14 @@
 import { BYTES_BASE, formatValue, getCommonScale, withOpacity } from "@/appUtils";
 import { UNITS } from "@/models/units";
 import { continuousRefresh, registerTooltipCustoms } from "@/components/Charts/ChartJsCustoms";
+import { PIN_COLUMN_GAP, PIN_GAP, PIN_WIDTH, pinsPlugin } from "@/components/Charts/ChartJsPins";
 import ChartLineLastValue from "@/components/Charts/ChartLineLastValue.vue";
 import ChartLineStats from "@/components/Charts/ChartLineStats.vue";
 import ChartLineTools from "@/components/Charts/ChartLineTools.vue";
+import ChipMark from "@/components/Identity/ChipMark.vue";
+import PinMeter from "@/components/Identity/PinMeter.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
+import { getChartHistory, setChartHistory } from "@/composables/chartHistory";
 import { useChartTheme } from "@/composables/chartJsThemeBuilder";
 import { useUserStore } from "@/stores/user";
 import {
@@ -39,7 +43,8 @@ ChartJS.register(
   Annotation,
   Filler,
   crosshairPlugin,
-  continuousRefresh
+  continuousRefresh,
+  pinsPlugin
 );
 
 const chartRef = ref(null);
@@ -93,6 +98,11 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // Tuile d'exemple (page Paramètres) : elle reprend la courbe de l'accueil, sans l'organiser
+  preview: {
+    type: Boolean,
+    default: false,
+  },
   // La machine ne remonte pas la valeur : tuile « Non disponible », sans courbe ni faux zéro
   available: {
     type: Boolean,
@@ -120,6 +130,11 @@ const isChartVisible = computed(() => {
   return chartConfig.value?.showGraph ?? user.settings.chartsDefault.showGraph;
 });
 
+/** Tuiles réunies dans celle-ci : la sienne, puis celles fusionnées avec elle */
+const series = computed(() => [
+  { id: chartId.value, description: props.description },
+  ...(props.mergedGraphs ?? []),
+]);
 const rawChartData = {};
 
 function initChartData() {
@@ -127,13 +142,13 @@ function initChartData() {
     delete rawChartData[key];
   });
 
-  rawChartData[props.description] = [];
+  series.value.forEach(({ id, description }) => {
+    rawChartData[description] = getChartHistory(id);
 
-  if (props.mergedGraphs) {
-    props.mergedGraphs.forEach(metric => {
-      rawChartData[metric.description] = [];
-    });
-  }
+    if (!props.preview) {
+      setChartHistory(id, rawChartData[description]);
+    }
+  });
 }
 
 const showTools = ref(false);
@@ -144,28 +159,48 @@ const lineChartData = ref({
   datasets: [],
 });
 const lastValuesCollection = computed(() => {
-  const values = [];
+  const values = Array.isArray(props.data)
+    ? props.data
+    : [{ description: props.description, value: props.data }];
 
-  if (Array.isArray(props.data)) {
-    props.data.forEach(metric => {
-      values.push({
-        description: metric.description,
-        value: metric.value,
-        colorType: getValueColorType(metric.value),
-      });
-    });
-  } else {
-    values.push({
-      description: props.description,
-      value: props.data,
-      colorType: getValueColorType(props.data),
-    });
-  }
-
-  return values;
+  return values.map(({ description, value }, index) => ({
+    id: series.value[index]?.id,
+    description,
+    name: getSerieName(series.value[index]?.id, description),
+    value,
+    color: getSerieColor(description, index),
+    colorType: getValueColorType(value),
+  }));
 });
+
+/** À côté de la RAM, « GPU » ne dit pas que c'est sa mémoire */
+function getSerieName(id, description) {
+  return id?.startsWith("vramusage#") ? description.replace("GPU", "VRAM") : description;
+}
+
+function getSerieColor(description, index) {
+  return user.settings.chartsColors[description] || chartTheme.getDatasetColor(index);
+}
+
+/** Part de l'échelle du graphique, en pourcentage */
+function getScalePercent(value) {
+  return Number.isFinite(props.max) && props.max > 0 ? (value / props.max) * 100 : undefined;
+}
+
 const thresholdsData = ref([]);
+const pinColors = computed(() => ({
+  off: chartTheme.themeComputed.value.borderColor,
+  warning: chartTheme.themeComputed.value.warningColor,
+  danger: chartTheme.themeComputed.value.errorColor,
+}));
+const pinThresholds = computed(() => chartTools.value?.thresholds ?? {});
 const lineChartOptions = ref({
+  layout: {
+    padding: {
+      top: 4,
+      right: computed(() => PIN_GAP + series.value.length * (PIN_WIDTH + PIN_COLUMN_GAP)),
+    },
+  },
   scales: {
     x: {
       type: "time",
@@ -183,26 +218,31 @@ const lineChartOptions = ref({
       grid: {
         drawOnChartArea: false,
         drawTicks: true,
+        tickLength: 5,
       },
+      border: { display: false },
     },
     y: {
       type: "linear",
       min: props.min,
       max: props.max,
       ticks: {
+        padding: 8,
+        font: { size: 11 },
         stepSize: getBinaryStepSize(props.unit, props.max),
         // Même multiple pour toutes les graduations, celui de la plus haute : 500 MHz s'écrit
         // « 0.5 » sous 1 GHz, et non « 500 »
         callback(value, index, ticks) {
           const { divisor } = getCommonScale(ticks.at(-1).value, props.unit);
 
-          return parseFloat((value / divisor).toFixed(labelPrecision.value));
+          return parseFloat((value / divisor).toFixed(2)).toLocaleString(locale.value);
         },
       },
       grid: {
         drawOnChartArea: true,
-        drawTicks: true,
+        drawTicks: false,
       },
+      border: { display: false },
     },
   },
   interaction: {
@@ -290,6 +330,10 @@ const lineChartOptions = ref({
     filler: {
       propagate: true,
     },
+    pins: {
+      colors: pinColors,
+      thresholds: pinThresholds,
+    },
     crosshair: {
       line: {
         width: 1,
@@ -309,12 +353,12 @@ const lineChartOptions = ref({
 });
 
 function createDataset(description, index = 0) {
-  const color = user.settings.chartsColors[description] || chartTheme.getDatasetColor(index);
+  const color = getSerieColor(description, index);
   return {
     label: description,
     data: rawChartData[description],
     borderColor: color,
-    backgroundColor: withOpacity(color, 0.25),
+    backgroundColor: withOpacity(color, series.value.length > 1 ? 0.08 : 0.16),
     tension: 0.5,
     borderWidth: 2,
     pointRadius: 0,
@@ -521,7 +565,10 @@ const labelPrecision = computed(() => {
   switch (props.unit) {
     case UNITS.CELSIUS:
     case UNITS.PERCENT:
+    case UNITS.WATT:
       return 0;
+    case UNITS.BYTES:
+      return 1;
     default:
       return 2;
   }
@@ -545,98 +592,105 @@ onUnmounted(() => {
     :key="'#' + chartId"
     :class="{
       'edit-mode': editMode,
+      'is-merged': series.length > 1,
+      'is-unavailable': !props.available,
     }"
+    :data-tiles="series.map(serie => serie.id).join(' ')"
     class="chart-card"
     size="small"
     @mouseenter="showTools = true"
     @mouseleave="showTools = false">
-    <template v-if="user.settings.showChartTitle" #header>
-      <n-space :wrap="false">
-        <app-icon :name="props.icon" />
-        <n-ellipsis :line-clamp="1">
+    <template #header>
+      <div class="chart-title">
+        <app-icon v-if="user.settings.showChartTitle" :name="props.icon" class="chart-icon" />
+        <n-ellipsis v-if="user.settings.showChartTitle" :line-clamp="1">
           <template #default>
-            <n-text>{{ props.title }}</n-text>
-          </template>
-          <template #tooltip>
+            <strong v-if="series.length === 1" class="chart-component">
+              {{ props.description }}
+            </strong>
             {{ props.title }}
           </template>
+          <template #tooltip>{{ props.title }} {{ props.description }}</template>
         </n-ellipsis>
-      </n-space>
+      </div>
     </template>
     <template #header-extra>
-      <n-tag v-if="!props.available" :bordered="false" round size="small" type="warning">
+      <n-tag v-if="!props.available" :bordered="false" size="small" type="warning">
         {{ t("charts.unavailable.tag") }}
       </n-tag>
-      <n-flex v-else :size="5" justify="end">
-        <chart-line-stats
-          :animation-duration="numberAnimationDuration"
-          :chart-id="chartId"
-          :edit-mode="editMode"
-          :last-value-collection="lastValuesCollection"
-          :precision="labelPrecision"
-          :unit="props.unit" />
-      </n-flex>
+      <chart-line-last-value
+        v-else
+        :animation-duration="numberAnimationDuration"
+        :edit-mode="editMode"
+        :icon="props.icon"
+        :last-value-collection="lastValuesCollection"
+        :precision="labelPrecision"
+        :unit="props.unit" />
     </template>
     <template #default>
-      <n-flex
-        v-if="!props.available"
-        :size="6"
-        align="center"
-        class="chart-unavailable"
-        justify="center"
-        vertical>
-        <n-text strong>{{ t("charts.unavailable.title") }}</n-text>
-        <n-text class="chart-unavailable-text" depth="3">
-          {{ t("charts.unavailable.description") }}
-        </n-text>
-        <n-flex justify="center" size="large">
-          <n-button size="small" text @click="emit('hide')">
+      <div v-if="!props.available" class="chart-unavailable">
+        <chip-mark :size="38" closed muted />
+        <div>
+          <n-text strong>{{ t("charts.unavailable.title") }}</n-text>
+          <n-text class="chart-unavailable-text" depth="3" tag="p">
+            {{ t("charts.unavailable.description") }}
+          </n-text>
+          <n-button secondary size="small" @click="emit('hide')">
             <template #icon>
               <app-icon name="eye-off" />
             </template>
             {{ t("charts.unavailable.hide") }}
           </n-button>
-        </n-flex>
-        <transition name="fade-skeleton">
-          <n-skeleton v-if="editMode" :animated="false" :sharp="false" class="chart-skeleton" />
-        </transition>
-      </n-flex>
-      <div v-else v-show="isChartVisible" class="chart-wrapper">
-        <Line ref="chartRef" :data="lineChartData" :options="lineChartOptions" />
-        <transition name="fade-skeleton">
-          <n-skeleton v-if="editMode" :animated="false" :sharp="false" class="chart-skeleton" />
-        </transition>
+        </div>
       </div>
+      <template v-else>
+        <div v-show="isChartVisible" class="chart-wrapper">
+          <Line ref="chartRef" :data="lineChartData" :options="lineChartOptions" />
+        </div>
+        <div v-if="!isChartVisible" class="chart-meters">
+          <pin-meter
+            v-for="serie in lastValuesCollection"
+            :key="serie.id"
+            :color="serie.color"
+            :count="32"
+            :danger="getScalePercent(pinThresholds.danger)"
+            :height="12"
+            :label="serie.name"
+            :percent="getScalePercent(serie.value)"
+            :warning="getScalePercent(pinThresholds.warning)" />
+        </div>
+      </template>
+      <transition name="fade-skeleton">
+        <div v-if="editMode" class="chart-edit">
+          <n-skeleton :animated="false" :sharp="false" class="chart-skeleton" />
+          <n-button size="small" @click="emit('hide')">
+            <template #icon>
+              <app-icon name="eye-off" />
+            </template>
+            {{ t("charts.hideTile") }}
+          </n-button>
+          <app-icon class="chart-grip" name="grip-vertical" size="22" />
+        </div>
+      </transition>
     </template>
-    <template v-if="props.description" #footer>
-      <n-flex align="center" justify="space-between" size="large">
-        <n-flex align="center">
-          <chart-line-last-value
-            :animation-duration="numberAnimationDuration"
-            :chart-id="chartId"
-            :edit-mode="editMode"
-            :icon="props.icon"
-            :last-value-collection="lastValuesCollection"
-            :precision="labelPrecision"
-            :unit="props.unit" />
-        </n-flex>
-        <template v-if="!user.settings.showChartTitle && props.available">
-          <n-flex :size="5" justify="end">
-            <chart-line-stats
-              :animation-duration="numberAnimationDuration"
-              :chart-id="chartId"
-              :edit-mode="editMode"
-              :last-value-collection="lastValuesCollection"
-              :precision="labelPrecision"
-              :unit="props.unit" />
-          </n-flex>
-        </template>
-      </n-flex>
+    <template #footer>
+      <chart-line-stats
+        v-if="props.available"
+        :animation-duration="numberAnimationDuration"
+        :chart-id="chartId"
+        :edit-mode="editMode"
+        :last-value-collection="lastValuesCollection"
+        :precision="labelPrecision"
+        :unit="props.unit" />
       <transition name="scale">
         <n-flex v-show="showTools && !editMode" class="card-tools" justify="flex-end">
-          <n-popover :show-arrow="false">
+          <n-popover v-if="!props.preview" :show-arrow="false">
             <template #trigger>
-              <n-button size="small" text @click="emit('editOrders')">
+              <n-button
+                :aria-label="t('charts.organize')"
+                size="small"
+                text
+                @click="emit('editOrders')">
                 <template #icon>
                   <app-icon name="edit" />
                 </template>
@@ -656,63 +710,110 @@ onUnmounted(() => {
 </template>
 
 <style lang="sass" scoped>
+.chart-card
+  container: tile / inline-size
+
+  &.is-unavailable
+    border-style: dashed
+    background: transparent
+
+  &.edit-mode
+    cursor: grab
+    border-style: dashed
+    border-color: var(--mx-brand)
+
+  :deep(> .n-card-header)
+    column-gap: 10px
+    min-height: 34px
+    padding: 12px 14px 8px 16px
+
+  :deep(> .n-card-header .n-card-header__main)
+    min-width: 0
+    font-size: 14px
+    font-weight: 400
+
+  :deep(> .n-card-content)
+    position: relative
+    padding: 0 14px 0 16px
+
+  :deep(> .n-card__footer)
+    min-height: 26px
+    padding: 6px 14px 10px 16px
+
+.chart-title
+  display: flex
+  align-items: center
+  gap: 8px
+  min-width: 0
+  color: var(--mx-muted)
+
+.chart-icon
+  flex-shrink: 0
+
+.chart-component
+  margin-right: 3px
+  font-weight: 600
+  color: var(--mx-text)
+
+// Tuile étroite : les valeurs d'un graphique fusionné passent sous son titre
+@container tile (max-width: 385px)
+  .is-merged :deep(> .n-card-header)
+    flex-wrap: wrap
+    row-gap: 2px
+
+  .is-merged :deep(> .n-card-header .n-card-header__main)
+    flex-basis: 100%
+
 .chart-wrapper
   position: relative
 
-  canvas
+  :deep(canvas)
+    display: block
     height: v-bind('user.settings.chartHeight + "em"') !important
 
-  .chart-skeleton
-    position: absolute
-    top: 0
-    left: 0
-    right: 0
-    bottom: 0
-    height: 100%
-    background-color: var(--n-color-embedded-modal)
+.chart-meters
+  display: flex
+  flex-direction: column
+  gap: 6px
+  padding: 4px 0
 
 .chart-unavailable
-  position: relative
+  display: flex
+  align-items: center
+  gap: 18px
   min-height: v-bind('user.settings.chartHeight + "em"')
-  padding: 1em
-  text-align: center
-  border: 1px dashed var(--n-border-color)
-  border-radius: var(--n-border-radius)
 
   .chart-unavailable-text
-    max-width: 30em
-    font-size: .9em
+    max-width: 34em
+    margin: 2px 0 10px
+    font-size: 13px
+
+.chart-edit
+  position: absolute
+  inset: 0 14px 0 16px
+  display: flex
+  align-items: center
+  justify-content: center
+  gap: 14px
 
   .chart-skeleton
     position: absolute
     inset: 0
     height: 100%
-    background-color: var(--n-color-embedded-modal)
+    background-color: var(--mx-raised)
 
-.chart-card
-  &.edit-mode
-    cursor: grab
+  .n-button
+    background: var(--mx-card)
 
-  .chart-title-extra
-    white-space: nowrap
-
-  ::v-deep()
-    .n-card-header
-      column-gap: 1em
-
-      .n-card-header__main
-        display: flex
-        flex-flow: column
-
-        > *
-          line-height: 1.2em
-
-    h1, h2, h3, h4, h5, h6
-      margin: unset
+  .chart-grip
+    position: relative
+    color: var(--mx-muted)
 
 .card-tools
   position: absolute
   right: 0
   bottom: 0
   padding: .5em
+  background: var(--mx-card)
+  border-radius: 10px
 </style>

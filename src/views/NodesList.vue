@@ -1,5 +1,6 @@
 <script setup>
 import AppSpin from "@/components/AppSpin.vue";
+import AppPage from "@/components/Layouts/AppPage.vue";
 import StatsDetailedView from "@/components/Stats/StatsDetailedView.vue";
 import StatsSummaryView from "@/components/Stats/StatsSummaryView.vue";
 import StatsTableView from "@/components/Stats/StatsTableView.vue";
@@ -105,50 +106,17 @@ async function copyJson() {
 </script>
 
 <template>
-  <n-flex size="large" vertical>
-    <n-flex align="end" justify="space-between">
-      <n-flex :size="4" class="page-intro" vertical>
-        <n-h1>{{ t("stats.title") }}</n-h1>
-        <n-text depth="3">{{ t("stats.description") }}</n-text>
-      </n-flex>
-      <n-flex align="center">
-        <n-input
-          v-model:value="query"
-          :placeholder="t('stats.searchPlaceholder')"
-          class="search"
-          clearable>
-          <template #prefix>
-            <app-icon name="search" />
-          </template>
-        </n-input>
-        <n-button @click="user.settings.statsShowKeys = !user.settings.statsShowKeys">
-          <template #icon>
-            <app-icon :name="user.settings.statsShowKeys ? 'code-off' : 'code'" />
-          </template>
-          {{ user.settings.statsShowKeys ? t("stats.hideKeys") : t("stats.showKeys") }}
-        </n-button>
-        <n-button type="primary" @click="copyJson()">
-          <template #icon>
-            <app-icon name="copy" />
-          </template>
-          {{ t("stats.copyJson") }}
-        </n-button>
-      </n-flex>
-    </n-flex>
+  <app-page :description="t('stats.description')" :title="t('stats.title')">
+    <template #actions>
+      <n-button type="primary" @click="copyJson()">
+        <template #icon>
+          <app-icon name="copy" />
+        </template>
+        {{ t("stats.copyJson") }}
+      </n-button>
+    </template>
 
-    <n-flex align="center" justify="space-between">
-      <n-flex :aria-label="t('stats.filters')" role="group">
-        <n-tag
-          v-for="chip in chips"
-          :key="chip.key"
-          :checked="component === chip.key"
-          checkable
-          round
-          @update:checked="component = chip.key">
-          {{ chip.key === "all" ? t("stats.all") : t(`stats.components.${chip.key}`) }}
-          <span class="chip-count">{{ chip.count }}</span>
-        </n-tag>
-      </n-flex>
+    <n-flex :size="[16, 10]" align="center">
       <n-radio-group v-model:value="view" :aria-label="t('stats.views.label')">
         <n-radio-button v-for="item in VIEWS" :key="item.value" :value="item.value">
           <n-flex :size="6" :wrap="false" align="center">
@@ -157,6 +125,30 @@ async function copyJson() {
           </n-flex>
         </n-radio-button>
       </n-radio-group>
+      <n-flex :aria-label="t('stats.filters')" :size="4" class="filters" role="group">
+        <n-tag
+          v-for="chip in chips"
+          :key="chip.key"
+          :checked="component === chip.key"
+          checkable
+          @update:checked="component = chip.key">
+          {{ chip.key === "all" ? t("stats.all") : t(`stats.components.${chip.key}`) }}
+          <span class="chip-count">{{ chip.count }}</span>
+        </n-tag>
+      </n-flex>
+      <n-input
+        v-model:value="query"
+        :placeholder="t('stats.searchPlaceholder')"
+        class="search"
+        clearable>
+        <template #prefix>
+          <app-icon name="search" />
+        </template>
+      </n-input>
+      <n-flex :size="8" :wrap="false" align="center" tag="label">
+        <n-switch v-model:value="user.settings.statsShowKeys" :round="false" size="small" />
+        {{ t("stats.keys") }}
+      </n-flex>
     </n-flex>
 
     <app-spin :show="!summary.length">
@@ -177,15 +169,12 @@ async function copyJson() {
         :sections="filteredSections"
         :show-keys="user.settings.statsShowKeys" />
     </app-spin>
-  </n-flex>
+  </app-page>
 </template>
 
 <style lang="sass" scoped>
-.page-intro
-  max-width: 40em
-
-  h1
-    margin: 0
+.filters
+  margin-right: auto
 
 .search
   width: 21em
@@ -193,7 +182,10 @@ async function copyJson() {
 // Hérite de la couleur du tag, coché ou non : un gris fixe est illisible sur le tag coché
 .chip-count
   margin-left: .4em
-  opacity: .7
+  opacity: .75
+
+.n-tag--checked .chip-count
+  opacity: 1
 
 .no-result
   padding: 3em 0
