@@ -67,13 +67,8 @@ function getBarStyle(bars, bar) {
                 <n-text v-if="section.figure.value" class="mx-figure figure-value">
                   {{ section.figure.value }}
                 </n-text>
-                <n-tag v-else :bordered="false" round>{{ t("stats.notReported") }}</n-tag>
-                <n-tag
-                  v-if="section.figure.note"
-                  :bordered="false"
-                  round
-                  size="small"
-                  type="warning">
+                <n-tag v-else :bordered="false">{{ t("stats.notReported") }}</n-tag>
+                <n-tag v-if="section.figure.note" :bordered="false" size="small" type="warning">
                   {{ section.figure.note }}
                 </n-tag>
               </n-flex>

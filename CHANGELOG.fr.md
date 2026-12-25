@@ -15,11 +15,12 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 - Graphiques : la valeur actuelle est plus grande et la courbe arrive sur une colonne de broches, qui situe la valeur sur l'échelle
 - Le mode édition s'ouvre avec un bouton « Organiser » en haut de l'accueil, chaque tuile peut y être masquée, et le menu rond nomme ses actions
 - Les graphiques fusionnés donnent le minimum, la moyenne et le maximum de chaque mesure, au lieu de les mélanger
+- Paramètres : ils sont rangés en Général, Apparence, Graphiques, Mesures, Mises à jour et Réinitialisation, avec les onglets sur le côté quand la fenêtre est assez large
 - Une tuile garde sa courbe quand elle est fusionnée, défusionnée, ou masquée puis réaffichée
 
 ### Nouveautés
 
-- Paramètres : un graphique en direct montre l'effet des réglages des graphiques sans quitter la page
+- Paramètres : un graphique en direct montre l'effet des réglages des graphiques et des mesures sans quitter la page
 
 ### Corrections
 

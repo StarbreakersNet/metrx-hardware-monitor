@@ -309,11 +309,12 @@
     },
     "settings": {
       "categories": {
-        "interface": "Interface",
+        "general": "Général",
+        "appearance": "Apparence",
         "charts": "Graphiques",
-        "system": "Système",
-        "update": "Mise à jour",
-        "danger": "Zone de danger"
+        "metrics": "Mesures",
+        "update": "Mises à jour",
+        "danger": "Réinitialisation"
       },
       "items": {
         "language": {

@@ -143,7 +143,7 @@ const displayPrecision = computed(() => {
       <dt>{{ t(`charts.stats.${stat.key}`) }}</dt>
       <dd v-for="serie in stat.series" :key="serie.name" :title="serie.name">
         <i v-if="isMerged" :style="{ background: serie.color }" />
-        <app-skeleton-input :show="editMode" round>
+        <app-skeleton-input :show="editMode">
           <span class="stat-value">
             <n-number-animation
               :duration="animationDuration"

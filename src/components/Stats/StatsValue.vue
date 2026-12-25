@@ -28,7 +28,7 @@ const { t } = useI18n();
         :status="props.row.warn ? 'error' : 'default'"
         class="value-bar"
         type="line" />
-      <n-tag v-if="props.row.missing" :bordered="false" round size="small">
+      <n-tag v-if="props.row.missing" :bordered="false" size="small">
         {{ t("stats.notReported") }}
       </n-tag>
       <n-text v-else class="value-text" strong>{{ props.row.value }}</n-text>

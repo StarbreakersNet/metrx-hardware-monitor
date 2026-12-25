@@ -309,11 +309,12 @@
     },
     "settings": {
       "categories": {
-        "interface": "Interface",
+        "general": "General",
+        "appearance": "Appearance",
         "charts": "Charts",
-        "system": "System",
+        "metrics": "Metrics",
         "update": "Updates",
-        "danger": "Danger zone"
+        "danger": "Reset"
       },
       "items": {
         "language": {

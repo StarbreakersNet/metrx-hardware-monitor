@@ -165,6 +165,7 @@ function showAll() {
               <n-flex :wrap="false" align="center">
                 <n-text depth="3">{{ group.summary }}</n-text>
                 <n-switch
+                  :round="false"
                   :aria-label="t('probes.groupSwitchLabel', { group: group.title })"
                   :value="group.shown > 0"
                   @update:value="setGroupVisible(group, $event)" />
@@ -180,7 +181,7 @@ function showAll() {
                 <template #suffix>
                   <n-flex :wrap="false" align="center" size="large">
                     <!-- Masquée : la mesure reste visible pour aider à choisir, mais en retrait -->
-                    <n-tag v-if="row.hidden" :bordered="false" round size="small">
+                    <n-tag v-if="row.hidden" :bordered="false" size="small">
                       {{ t("probes.hiddenTag") }}
                     </n-tag>
                     <n-flex
@@ -190,12 +191,13 @@ function showAll() {
                       class="row-value"
                       vertical>
                       <n-text v-if="row.entry.available" strong>{{ row.value }}</n-text>
-                      <n-tag v-else :bordered="false" round size="small" type="warning">
+                      <n-tag v-else :bordered="false" size="small" type="warning">
                         {{ t("charts.unavailable.tag") }}
                       </n-tag>
                       <n-text v-if="row.note" class="row-note" type="info">{{ row.note }}</n-text>
                     </n-flex>
                     <n-switch
+                      :round="false"
                       :aria-label="t('probes.switchLabel', { name: row.title, group: group.title })"
                       :value="!row.hidden"
                       @update:value="setVisible(row.entry, $event)" />

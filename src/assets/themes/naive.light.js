@@ -53,7 +53,7 @@ export default {
     modalColor: "#ffffff",
     popoverColor: "#ffffff",
     tagColor: "rgba(14, 27, 30, 0.07)",
-    avatarColor: "#007a80",
+    avatarColor: "rgba(0, 122, 128, 0.1)",
     inputColor: "#f5f8f8",
     inputColorDisabled: "rgba(14, 27, 30, 0.04)",
     codeColor: "rgba(14, 27, 30, 0.07)",

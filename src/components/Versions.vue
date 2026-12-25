@@ -16,7 +16,7 @@ const tags = computed(() => {
 
 <template>
   <n-flex>
-    <n-tag v-for="tag in tags" :key="tag.label + '#' + tag.value" round type="info">
+    <n-tag v-for="tag in tags" :key="tag.label + '#' + tag.value" type="info">
       {{ tag.label }} v{{ tag.value }}
     </n-tag>
   </n-flex>

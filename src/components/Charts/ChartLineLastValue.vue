@@ -109,7 +109,7 @@ function onSerieColorRemove(serie) {
       <span v-if="isMerged || !settings.showChartTitle" class="serie-name">
         {{ lastValue.name }}
       </span>
-      <app-skeleton-input :show="props.editMode" round>
+      <app-skeleton-input :show="props.editMode">
         <span v-if="!hasValue(lastValue)" class="mx-figure number">—</span>
         <span v-else class="mx-figure number">
           <app-icon

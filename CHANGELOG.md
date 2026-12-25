@@ -15,11 +15,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Charts: the current value is larger and the line ends on a column of pins, which shows where the value stands on the scale
 - Edit mode opens from an "Arrange" button at the top of the home page, each tile can be hidden there, and the round menu names its actions
 - Merged charts give the minimum, average and maximum of each metric, instead of mixing them
+- Settings: they are sorted into General, Appearance, Charts, Metrics, Updates and Reset, with the tabs on the side when the window is wide enough
 - A tile keeps its line when it is merged, unmerged, or hidden then shown again
 
 ### Added
 
-- Settings: a live chart shows the effect of the chart settings without leaving the page
+- Settings: a live chart shows the effect of the chart and metric settings without leaving the page
 
 ### Fixed
 

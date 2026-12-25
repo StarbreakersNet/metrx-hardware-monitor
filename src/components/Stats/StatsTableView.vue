@@ -92,7 +92,7 @@ function renderName(row) {
         h(NText, { strong: true }, () => t(`stats.components.${row.name}`)),
         h(NText, { depth: 3 }, () => t("stats.valueCount", { count: row.count }, row.count)),
         row.missing
-          ? h(NTag, { size: "small", round: true, bordered: false }, () =>
+          ? h(NTag, { size: "small", bordered: false }, () =>
               t("stats.missingCount", { count: row.missing }, row.missing)
             )
           : null,
@@ -141,9 +141,7 @@ const columns = computed(() => {
           return null;
         }
         if (row.missing) {
-          return h(NTag, { size: "small", round: true, bordered: false }, () =>
-            t("stats.notReported")
-          );
+          return h(NTag, { size: "small", bordered: false }, () => t("stats.notReported"));
         }
         return h(NFlex, { vertical: true, align: "end", size: 2 }, () => [
           h(NText, { strong: true, class: "table-number" }, () => row.number),

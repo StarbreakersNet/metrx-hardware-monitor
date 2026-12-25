@@ -41,6 +41,20 @@ const menuOptions = computed(() => appMenuOptions(t));
 </template>
 
 <style lang="sass" scoped>
+$pin: linear-gradient(var(--mx-brand) 0 0)
+
+// La page ouverte porte trois broches, comme la puce
+:deep(.n-menu-item-content--selected::after)
+  content: ""
+  position: absolute
+
+.menu-vertical :deep(.n-menu-item-content--selected::after)
+  left: 4px
+  top: calc(50% - 13px)
+  width: 4px
+  height: 26px
+  background: $pin 0 0 / 100% 6px no-repeat, $pin 0 50% / 100% 6px no-repeat, $pin 0 100% / 100% 6px no-repeat
+
 .menu-horizontal
   height: 100%
 
@@ -52,6 +66,13 @@ const menuOptions = computed(() => appMenuOptions(t));
 
   :deep(.n-menu-item-content__icon)
     margin-right: 7px !important
+
+  :deep(.n-menu-item-content--selected::after)
+    left: calc(50% - 13px)
+    bottom: -2px
+    width: 26px
+    height: 4px
+    background: $pin 0 0 / 6px 100% no-repeat, $pin 50% 0 / 6px 100% no-repeat, $pin 100% 0 / 6px 100% no-repeat
 
 @container window (max-width: 1060px)
   .menu-horizontal

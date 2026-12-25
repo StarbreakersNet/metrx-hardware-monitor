@@ -238,13 +238,14 @@ function hideChart(id) {
         menu-trigger="hover"
         position="fixed"
         right="0"
+        shape="square"
         style="margin: auto"
         type="primary">
         <app-icon name="dots-vertical" />
         <template #menu>
           <n-tooltip v-for="action in editActions" :key="action.icon" placement="right">
             <template #trigger>
-              <n-float-button :aria-label="action.label" @click="action.run()">
+              <n-float-button :aria-label="action.label" shape="square" @click="action.run()">
                 <app-icon :name="action.icon" />
               </n-float-button>
             </template>

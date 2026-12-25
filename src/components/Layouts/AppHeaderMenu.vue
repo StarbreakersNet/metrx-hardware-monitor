@@ -95,6 +95,7 @@ const themeSelector = computed({
           <n-switch
             v-if="user.settings.theme !== 'system'"
             v-model:value="themeSelector"
+            :round="false"
             :aria-label="t('header.darkTheme')">
             <template #checked>
               <app-icon name="moon-filled" size="1em" />
