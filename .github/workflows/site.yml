@@ -1,0 +1,76 @@
+# Construit le site de présentation (site/) et le met en ligne sur GitHub Pages, à chaque fusion dans
+# main qui le modifie. À la main : onglet Actions > site > Run workflow.
+#
+# Une fois par dépôt : Settings > Pages > Source > GitHub Actions.
+name: site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      # Les noms du mur de données viennent des textes de l'app
+      - "locales/**"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Read Pages settings
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Install dependency
+        run: yarn install --immutable
+
+      # L'adresse vient des réglages Pages : un domaine à soi ne demande aucun changement ici
+      - name: Build
+        run: yarn build
+        env:
+          SITE_BASE: ${{ steps.pages.outputs.base_path }}/
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/dist
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
