@@ -7,7 +7,6 @@ import ChartLine from "@/components/Charts/ChartLine.vue";
 import GraphSummaryMergeModal from "@/components/GraphSummaryMergeModal.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
-import { useMachineState } from "@/composables/useMachineState";
 import { useSystemStore } from "@/stores/system";
 import {
   getActiveMerges,
@@ -27,7 +26,6 @@ const system = useSystemStore();
 const user = useUserStore();
 const loadingBar = useLoadingBar();
 const { t, locale } = useI18n();
-const { sentence, level, alerts, machine, describe } = useMachineState();
 
 const TILE_GAP = 12;
 const TILE_MIN_WIDTH = 250;
@@ -47,17 +45,6 @@ const tileBasis = computed(() => {
   const gaps = (colNumber.value - 1) * TILE_GAP;
 
   return `max(${TILE_MIN_WIDTH}px, calc((100% - ${gaps}px) / ${colNumber.value} - 1px))`;
-});
-
-const description = computed(() => {
-  if (editMode.value) {
-    return t("charts.organizeHint");
-  }
-
-  // La phrase attend qu'un seuil reste dépassé (useMachineState) : la liste suit
-  const others = level.value === "normal" ? "" : alerts.value.slice(1).map(describe).join(", ");
-
-  return others ? t("state.also", { list: others }) : machine.value.join(" · ");
 });
 
 function setSummary() {
@@ -186,7 +173,7 @@ function hideChart({ id, mergedGraphs = [] }) {
 </script>
 
 <template>
-  <app-page :description="description" :title="editMode ? t('charts.organize') : sentence">
+  <app-page>
     <app-spin :show="!hasMetrics">
       <vue-draggable
         ref="draggableListRef"
