@@ -1,8 +1,9 @@
 <script setup>
 import AppSpin from "@/components/AppSpin.vue";
+import SButton from "@/components/c/sButton.vue";
+import SCard from "@/components/c/sCard.vue";
 import SEmpty from "@/components/c/sEmpty.vue";
-import SFloatButton from "@/components/c/sFloatButton.vue";
-import STooltip from "@/components/c/sTooltip.vue";
+import SText from "@/components/c/sText.vue";
 import ChartLine from "@/components/Charts/ChartLine.vue";
 import GraphSummaryMergeModal from "@/components/GraphSummaryMergeModal.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
@@ -146,12 +147,6 @@ function resetChartsOrder() {
   editMode.value = false;
 }
 
-const editActions = computed(() => [
-  { icon: "rotate-2", label: t("charts.resetOrder"), run: resetChartsOrder },
-  { icon: "layers-linked", label: t("charts.merge"), run: () => (showMergeModal.value = true) },
-  { icon: "check", label: t("charts.done"), run: () => (editMode.value = false) },
-]);
-
 onMounted(() => {
   loadingBar.start();
   watch(
@@ -173,7 +168,7 @@ function hideChart({ id, mergedGraphs = [] }) {
 </script>
 
 <template>
-  <app-page>
+  <app-page :class="{ 'is-editing': editMode }">
     <app-spin :show="!hasMetrics">
       <vue-draggable
         ref="draggableListRef"
@@ -214,28 +209,29 @@ function hideChart({ id, mergedGraphs = [] }) {
         class="tw:py-12" />
     </app-spin>
     <transition name="insert">
-      <s-float-button
-        v-if="editMode"
-        :aria-label="t('charts.organize')"
-        bottom="2em"
-        left="0"
-        menu-trigger="hover"
-        position="fixed"
-        right="0"
-        style="margin: auto"
-        type="primary">
-        <app-icon name="dots-vertical" />
-        <template #menu>
-          <s-tooltip v-for="action in editActions" :key="action.icon" placement="right">
-            <template #trigger>
-              <s-float-button :aria-label="action.label" @click="action.run()">
-                <app-icon :name="action.icon" />
-              </s-float-button>
+      <s-card v-if="editMode" class="edit-bar" size="small">
+        <div class="edit-content">
+          <s-text class="edit-hint" depth="3">{{ t("charts.organizeHint") }}</s-text>
+          <s-button @click="showMergeModal = true">
+            <template #icon>
+              <app-icon name="layers-linked" />
             </template>
-            {{ action.label }}
-          </s-tooltip>
-        </template>
-      </s-float-button>
+            {{ t("charts.merge") }}
+          </s-button>
+          <s-button @click="resetChartsOrder()">
+            <template #icon>
+              <app-icon name="rotate-2" />
+            </template>
+            {{ t("charts.resetOrder") }}
+          </s-button>
+          <s-button type="primary" @click="toggleEditMode()">
+            <template #icon>
+              <app-icon name="check" />
+            </template>
+            {{ t("charts.done") }}
+          </s-button>
+        </div>
+      </s-card>
     </transition>
     <graph-summary-merge-modal v-model:show="showMergeModal" />
   </app-page>
@@ -252,4 +248,38 @@ function hideChart({ id, mergedGraphs = [] }) {
   flex-shrink: 1
   width: auto
   min-width: 0
+
+// La dernière rangée peut remonter au-dessus de la barre
+.is-editing
+  padding-bottom: 80px
+
+.edit-bar
+  position: fixed
+  z-index: 20
+  bottom: 16px
+  left: 0
+  right: 0
+  width: fit-content
+  max-width: calc(100% - 32px)
+  margin: auto
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .35)
+
+.edit-content
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  justify-content: center
+  gap: 8px
+
+.edit-hint
+  margin-right: 8px
+
+@container window (max-width: 720px)
+  .is-editing
+    padding-bottom: 160px
+
+  .edit-hint
+    flex-basis: 100%
+    margin: 0
+    text-align: center
 </style>

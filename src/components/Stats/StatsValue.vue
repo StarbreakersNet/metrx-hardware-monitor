@@ -23,7 +23,7 @@ const { t } = useI18n();
 
 <template>
   <s-flex :size="4" align="end" vertical>
-    <s-flex :wrap="false" align="center" justify="end">
+    <s-flex :wrap="false" align="center" class="value-line" justify="end">
       <s-progress
         v-if="props.showBar && props.row.percent !== undefined"
         :percentage="props.row.percent"
@@ -39,14 +39,21 @@ const { t } = useI18n();
 </template>
 
 <style lang="sass" scoped>
+.value-line
+  max-width: 100%
+
 .value-bar
   width: 72px
-  flex-shrink: 0
+  flex-shrink: 1000
+  min-width: 0
 
 .value-text
   font-variant-numeric: tabular-nums
-  overflow-wrap: anywhere
+  overflow-wrap: break-word
   text-align: right
+
+.value-bar + .value-text
+  white-space: nowrap
 
 .value-note
   font-size: .8em

@@ -16,7 +16,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - The menu moves to the top bar, as icons with their name on hover, and the bottom bar disappears. The side menu setting stays, and About is now one click away
 - Hovering the chip, at the top of the app, tells how the machine is doing, from the thresholds you chose for each chart
 - Charts: the current value is larger and the line ends on a column of pins, which shows where the value stands on the scale
-- Edit mode: each tile can be hidden, and the round menu names its actions
+- Edit mode: each tile can be hidden, and a bar at the bottom of the window replaces the round menu, with each action spelled out
+- Data: the components are tabs, the rows are more compact and the toolbar stays in place when the page scrolls
+- Probes: the counters and actions fit on one line, and every tile is visible without scrolling at the default window size
+- About is centered in the window
 - Settings: they are sorted into General, Appearance, Charts, Metrics, Updates and Reset, with the tabs on the side when the window is wide enough. Only the options scroll, the tabs stay in place
 - A tile keeps its line when it is merged, unmerged, or hidden then shown again
 

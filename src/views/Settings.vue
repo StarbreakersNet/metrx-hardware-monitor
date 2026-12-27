@@ -14,11 +14,12 @@ import InputSettings from "@/components/InputSettings.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
 import AppScrollLayout from "@/components/Layouts/AppScrollLayout.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
+import { useMinWidth } from "@/composables/useMinWidth";
 import { getChartEntries, getVisibleEntries } from "@/models/chartEntries";
 import settingsAvailable from "@/models/settingsAvailable";
 import { useSystemStore } from "@/stores/system";
 import { useUserStore } from "@/stores/user";
-import { computed, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from "vue";
+import { computed, onDeactivated, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 const user = useUserStore();
@@ -31,16 +32,7 @@ const tab = ref(categories[0]?.key);
 // Onglets sur le côté quand la page est assez large, au-dessus des réglages sinon
 const SIDE_TABS_MIN_WIDTH = 700;
 const tabsBox = ref(null);
-const isWide = ref(true);
-const resizeObserver = new ResizeObserver(([{ contentRect }]) => {
-  // Largeur nulle : la page est en cache, hors de l'écran
-  if (contentRect.width) {
-    isWide.value = contentRect.width >= SIDE_TABS_MIN_WIDTH;
-  }
-});
-
-onMounted(() => resizeObserver.observe(tabsBox.value));
-onBeforeUnmount(() => resizeObserver.disconnect());
+const isWide = useMinWidth(tabsBox, SIDE_TABS_MIN_WIDTH);
 
 // Naive UI n'anime le contenu des onglets que s'ils sont au-dessus ou en dessous
 const slideDirection = ref(null);
