@@ -18,6 +18,7 @@
 import "./bun-compat.js";
 import { createInterface } from "node:readline";
 import * as si from "systeminformation";
+import { getMacGpu, isAppleSilicon } from "./mac-gpu.js";
 import siPackage from "systeminformation/package.json" with { type: "json" };
 
 const MIN_INTERVAL = 500;
@@ -42,7 +43,17 @@ function log(...args) {
  */
 async function get(valueObject = {}) {
   const { version, ...rest } = valueObject;
-  const data = await si.get(rest);
+  const readsMacGpu = isAppleSilicon && rest.gpu === "*";
+
+  if (readsMacGpu) {
+    delete rest.gpu;
+  }
+
+  const [data, macGpu] = await Promise.all([si.get(rest), readsMacGpu ? getMacGpu() : null]);
+
+  if (macGpu) {
+    data.gpu = macGpu;
+  }
 
   if (version !== undefined) {
     data.version = siPackage.version;

@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - About is centered in the window
 - Settings: they are sorted into General, Appearance, Charts, Metrics, Updates and Reset, with the tabs on the side when the window is wide enough. Only the options scroll, the tabs stay in place
 - A tile keeps its line when it is merged, unmerged, or hidden then shown again
+- Metrx uses less processor time: the numbers settle faster after each reading, and the charts are no longer redrawn while the window is hidden. They keep every reading taken in the meantime
+- On Mac, the name of the GPU is read once instead of at every reading. Its temperature stays live
 
 ### Added
 

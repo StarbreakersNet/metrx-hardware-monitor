@@ -22,6 +22,8 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 - À propos est centré dans la fenêtre
 - Paramètres : ils sont rangés en Général, Apparence, Graphiques, Mesures, Mises à jour et Réinitialisation, avec les onglets sur le côté quand la fenêtre est assez large. Seules les options défilent, les onglets restent en place
 - Une tuile garde sa courbe quand elle est fusionnée, défusionnée, ou masquée puis réaffichée
+- Metrx utilise moins le processeur : les chiffres se posent plus vite après chaque mesure, et les graphiques ne se redessinent plus quand la fenêtre est cachée. Ils gardent toutes les mesures faites entre-temps
+- Sur Mac, le nom du GPU est lu une seule fois au lieu de l'être à chaque mesure. Sa température reste en direct
 
 ### Nouveautés
 
