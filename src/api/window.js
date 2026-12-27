@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 const appWindow = getCurrentWindow();
@@ -14,6 +15,11 @@ export function toggleMaximize() {
 /** Ferme la fenêtre : Tauri la cache dans le tray (voir `src-tauri/src/window.rs`) */
 export function close() {
   return appWindow.close();
+}
+
+/** Notifié quand la fenêtre est cachée dans le tray (`false`) ou réaffichée (`true`) */
+export function onVisibilityChanged(callback) {
+  return listen("window:visible", ({ payload }) => callback(payload));
 }
 
 /** Notifié quand le thème du système change ("light" ou "dark") */

@@ -18,6 +18,7 @@ import ChartLineTools from "@/components/Charts/ChartLineTools.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { getChartHistory, setChartHistory } from "@/composables/chartHistory";
 import { useChartTheme } from "@/composables/chartJsThemeBuilder";
+import { isWindowVisible } from "@/composables/windowVisibility";
 import { getSerieIcon } from "@/models/chartEntries";
 import { useUserStore } from "@/stores/user";
 import {
@@ -175,9 +176,9 @@ function initChartData() {
 }
 
 const showTools = ref(false);
-const numberAnimationDuration = computed(() => {
-  return user.settings.nodeFrequency;
-});
+// Plus court que l'intervalle entre deux mesures : une animation qui dure tout l'intervalle fait
+// redessiner la fenêtre en continu
+const numberAnimationDuration = 400;
 const lineChartData = ref({
   datasets: [],
 });
@@ -412,13 +413,20 @@ function updateDatasets(newData) {
 function updateTimeRange(now) {
   const chart = chartRef.value?.chart;
 
-  if (chart) {
+  if (chart && isWindowVisible.value) {
     chart.options.scales.x.min = new Date(now.getTime() - props.bufferSize * 60 * 1000);
     chart.options.scales.x.max = now;
 
     chart.update();
   }
 }
+
+// Les points reçus fenêtre cachée sont gardés sans être dessinés : la courbe les reprend à l'ouverture
+watch(isWindowVisible, visible => {
+  if (visible) {
+    updateTimeRange(new Date());
+  }
+});
 
 let updateIntervalId = null;
 
