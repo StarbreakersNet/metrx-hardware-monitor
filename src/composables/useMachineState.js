@@ -108,6 +108,14 @@ function createMachineState() {
     ].filter(Boolean);
   });
 
+  // Les autres seuils dépassés, sinon les composants de la machine
+  const detail = computed(() => {
+    // La phrase attend qu'un seuil reste dépassé : la liste suit
+    const others = level.value === "normal" ? "" : alerts.value.slice(1).map(describe).join(", ");
+
+    return others ? t("state.also", { list: others }) : machine.value.join(" · ");
+  });
+
   const focus = computed(() => {
     if (alert.value) {
       return alert.value.id;
@@ -120,7 +128,7 @@ function createMachineState() {
     return busiest?.value > BUSY_USAGE ? busiest.id : null;
   });
 
-  return { sentence, level, alerts, machine, focus, describe };
+  return { sentence, detail, level, focus };
 }
 
 export const useMachineState = createSharedState(createMachineState);

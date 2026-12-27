@@ -7,12 +7,18 @@ import SInput from "@/components/c/sInput.vue";
 import SRadioButton from "@/components/c/sRadioButton.vue";
 import SRadioGroup from "@/components/c/sRadioGroup.vue";
 import SSwitch from "@/components/c/sSwitch.vue";
-import STag from "@/components/c/sTag.vue";
+import STab from "@/components/c/sTab.vue";
+import STabs from "@/components/c/sTabs.vue";
+import SText from "@/components/c/sText.vue";
+import STooltip from "@/components/c/sTooltip.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
+import AppScrollLayout from "@/components/Layouts/AppScrollLayout.vue";
 import StatsDetailedView from "@/components/Stats/StatsDetailedView.vue";
 import StatsSummaryView from "@/components/Stats/StatsSummaryView.vue";
 import StatsTableView from "@/components/Stats/StatsTableView.vue";
+import AppHelp from "@/components/Utils/AppHelp.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
+import { useMinWidth } from "@/composables/useMinWidth";
 import { COMPONENTS, getStatSections, getStatSummary } from "@/models/metricSources";
 import { useSystemStore } from "@/stores/system";
 import { useUserStore } from "@/stores/user";
@@ -30,6 +36,13 @@ const VIEWS = [
   { value: "table", icon: "table" },
   { value: "detailed", icon: "layout-grid" },
 ];
+
+// Composants sur le côté quand la page est assez large, au-dessus sinon, comme dans Paramètres
+const SIDE_TABS_MIN_WIDTH = 860;
+const box = ref(null);
+const isWide = useMinWidth(box, SIDE_TABS_MIN_WIDTH);
+// En dessous, le tableau n'a pas la place d'une colonne pour les clés
+const isRoomy = useMinWidth(box, 640);
 
 const query = ref("");
 const component = ref("all");
@@ -74,7 +87,11 @@ const chips = computed(() => {
 
   return ["all", ...COMPONENTS]
     .filter(key => key === "all" || items.some(item => item.component === key))
-    .map(key => ({ key, count: countRows(items, key) }));
+    .map(key => ({
+      key,
+      icon: items.find(item => item.component === key)?.icon ?? "layout-grid",
+      count: countRows(items, key),
+    }));
 });
 
 // Nombre de valeurs de la vue détaillée par composant (bouton « Détails » de la synthèse)
@@ -114,87 +131,152 @@ async function copyJson() {
 </script>
 
 <template>
-  <app-page :description="t('stats.description')" :title="t('stats.title')">
-    <template #actions>
-      <s-button type="primary" @click="copyJson()">
-        <template #icon>
-          <app-icon name="copy" />
-        </template>
-        {{ t("stats.copyJson") }}
-      </s-button>
-    </template>
-
-    <s-flex :size="[16, 10]" align="center">
-      <s-radio-group v-model:value="view" :aria-label="t('stats.views.label')">
-        <s-radio-button v-for="item in VIEWS" :key="item.value" :value="item.value">
-          <s-flex :size="6" :wrap="false" align="center">
-            <app-icon :name="item.icon" size="1.1em" />
-            {{ t(`stats.views.${item.value}`) }}
+  <app-page filled>
+    <div ref="box" :class="{ 'is-wide': isWide }" class="data-box">
+      <s-tabs
+        v-model:value="component"
+        :aria-label="t('stats.filters')"
+        :placement="isWide ? 'left' : 'top'"
+        class="data-tabs"
+        type="line">
+        <s-tab v-for="chip in chips" :key="chip.key" :name="chip.key">
+          <s-flex :size="8" :wrap="false" align="center">
+            <app-icon v-if="isWide" :name="chip.icon" />
+            {{ chip.key === "all" ? t("stats.all") : t(`stats.components.${chip.key}`) }}
+            <s-text class="tab-count" depth="3">{{ chip.count }}</s-text>
           </s-flex>
-        </s-radio-button>
-      </s-radio-group>
-      <s-flex :aria-label="t('stats.filters')" :size="4" class="filters" role="group">
-        <s-tag
-          v-for="chip in chips"
-          :key="chip.key"
-          :checked="component === chip.key"
-          checkable
-          @update:checked="component = chip.key">
-          {{ chip.key === "all" ? t("stats.all") : t(`stats.components.${chip.key}`) }}
-          <span class="chip-count">{{ chip.count }}</span>
-        </s-tag>
-      </s-flex>
-      <s-input
-        v-model:value="query"
-        :placeholder="t('stats.searchPlaceholder')"
-        class="search"
-        clearable>
-        <template #prefix>
-          <app-icon name="search" />
-        </template>
-      </s-input>
-      <s-flex :size="8" :wrap="false" align="center" tag="label">
-        <s-switch v-model:value="user.settings.statsShowKeys" size="small" />
-        {{ t("stats.keys") }}
-      </s-flex>
-    </s-flex>
+        </s-tab>
+      </s-tabs>
 
-    <app-spin :show="!summary.length">
-      <s-empty v-if="noResult" :description="t('stats.noResult', { query })" class="no-result" />
-      <stats-summary-view
-        v-else-if="view === 'summary'"
-        :detail-counts="detailCounts"
-        :groups="filteredSummary"
-        :show-keys="user.settings.statsShowKeys"
-        @details="openDetails($event)" />
-      <stats-table-view
-        v-else-if="view === 'table'"
-        :sections="filteredSections"
-        :show-keys="user.settings.statsShowKeys" />
-      <stats-detailed-view
-        v-else
-        :searching="Boolean(searchText)"
-        :sections="filteredSections"
-        :show-keys="user.settings.statsShowKeys" />
-    </app-spin>
+      <div class="data-content">
+        <div class="page-bar">
+          <s-radio-group v-model:value="view" :aria-label="t('stats.views.label')" class="views">
+            <s-radio-button
+              v-for="item in VIEWS"
+              :key="item.value"
+              :title="t(`stats.views.${item.value}`)"
+              :value="item.value">
+              <s-flex :size="6" :wrap="false" align="center" class="view-option">
+                <app-icon :name="item.icon" size="1.1em" />
+                <span class="bar-label">{{ t(`stats.views.${item.value}`) }}</span>
+              </s-flex>
+            </s-radio-button>
+          </s-radio-group>
+          <s-input
+            v-model:value="query"
+            :placeholder="t('stats.searchPlaceholder')"
+            class="search"
+            clearable>
+            <template #prefix>
+              <app-icon name="search" />
+            </template>
+          </s-input>
+          <s-flex :size="8" :wrap="false" align="center" tag="label">
+            <s-switch v-model:value="user.settings.statsShowKeys" size="small" />
+            {{ t("stats.keys") }}
+          </s-flex>
+          <s-tooltip>
+            <template #trigger>
+              <s-button :aria-label="t('stats.copyJson')" @click="copyJson()">
+                <template #icon>
+                  <app-icon name="copy" />
+                </template>
+              </s-button>
+            </template>
+            {{ t("stats.copyJson") }}
+          </s-tooltip>
+          <app-help>{{ t("stats.description") }}</app-help>
+        </div>
+
+        <stats-table-view
+          v-if="view === 'table' && filteredSections.length"
+          :compact="!isRoomy"
+          :sections="filteredSections"
+          :show-keys="user.settings.statsShowKeys"
+          class="data-table" />
+        <app-scroll-layout v-else class="page-scroll">
+          <app-spin :show="!summary.length">
+            <s-empty
+              v-if="noResult"
+              :description="t('stats.noResult', { query })"
+              class="no-result" />
+            <stats-summary-view
+              v-else-if="view === 'summary'"
+              :detail-counts="detailCounts"
+              :groups="filteredSummary"
+              :show-keys="user.settings.statsShowKeys"
+              @details="openDetails($event)" />
+            <stats-detailed-view
+              v-else
+              :searching="Boolean(searchText)"
+              :sections="filteredSections"
+              :show-keys="user.settings.statsShowKeys" />
+          </app-spin>
+        </app-scroll-layout>
+      </div>
+    </div>
   </app-page>
 </template>
 
 <style lang="sass" scoped>
-.filters
-  margin-right: auto
+.data-box
+  display: flex
+  flex-direction: column
+  gap: 12px
+  flex: 1
+  min-height: 0
+
+  &.is-wide
+    flex-direction: row
+    gap: 16px
+
+.data-tabs
+  flex-shrink: 0
+
+.is-wide .data-tabs
+  width: auto
+
+.tab-count
+  margin-left: auto
+  font-variant-numeric: tabular-nums
+
+.data-content
+  display: flex
+  flex-direction: column
+  flex: 1
+  min-width: 0
+  min-height: 0
+
+.page-bar
+  display: flex
+  align-items: center
+  gap: 12px
+
+.views
+  flex-shrink: 0
+
+.view-option
+  height: 34px
 
 .search
-  width: 21em
+  flex: 1
+  min-width: 0
 
-// Hérite de la couleur du tag, coché ou non : un gris fixe est illisible sur le tag coché
-.chip-count
-  margin-left: .4em
-  opacity: .75
-
-.n-tag--checked .chip-count
-  opacity: 1
+.data-table
+  flex: 1
+  min-height: 0
+  padding: 12px 0 1em
 
 .no-result
   padding: 3em 0
+
+@container window (max-width: 720px)
+  .data-tabs
+    --n-tab-gap: 20px !important
+
+  .page-bar
+    gap: 8px
+
+  .bar-label
+    display: none
 </style>

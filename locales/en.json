@@ -1,6 +1,7 @@
 {
   "app": {
     "common": {
+      "help": "Help",
       "reset": "Reset",
       "validate": "Confirm",
       "devEnvironment": "Development environment"
@@ -68,8 +69,9 @@
         "description": "systeminformation does not provide it for this hardware. You can hide this tile here or from the Probes page.",
         "hide": "Hide this tile"
       },
-      "organizeHint": "Drag the tiles to sort them. A hidden tile can be shown again from the Probes page.",
-      "merge": "Merge",
+      "organizeHint": "Drag the tiles to sort them",
+      "hideTileHint": "It can be shown again from the Probes page",
+      "merge": "Merge charts",
       "resetOrder": "Reset order",
       "done": "Done",
       "hideTile": "Hide",
@@ -86,7 +88,6 @@
       }
     },
     "stats": {
-      "title": "Data",
       "description": "Everything systeminformation reports on this machine. The summary shows the essentials, the table and the detailed view every value.",
       "searchPlaceholder": "Search (e.g. swap, temperature…)",
       "copyJson": "Copy as JSON",
@@ -287,14 +288,13 @@
       "keys": "Keys"
     },
     "probes": {
-      "title": "Probes",
       "description": "Choose the tiles shown on the home page. A metric your machine does not report stays visible as “Unavailable”, unless you hide it.",
       "hideUnavailable": "Hide unavailable",
       "showAll": "Show all",
       "counters": {
-        "shown": "shown",
+        "shown": "tiles shown | tile shown | tiles shown",
         "hidden": "hidden",
-        "unavailable": "unavailable on this machine"
+        "unavailable": "unavailable"
       },
       "collectionInfo": "Collection follows what is displayed: Metrx only queries the sources with a visible tile, and all of them while the Data or Probes page is open.",
       "groups": {

@@ -14,9 +14,12 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 - Sur Mac, la fenêtre de l'image disque a un fond aux mêmes couleurs, avec une flèche de Metrx vers le dossier Applications
 - Sous Windows, la première et la dernière page de l'installeur montrent la puce de Metrx au lieu de l'image par défaut
 - Le menu passe dans la barre du haut, en icônes avec leur nom au survol, et la barre du bas disparaît. Le réglage du menu latéral reste, et À propos s'ouvre maintenant en un clic
-- Le titre de l'accueil dit comment va la machine, d'après les seuils choisis pour chaque graphique
+- Au survol de la puce, en haut de l'app, une bulle dit comment va la machine, d'après les seuils choisis pour chaque graphique
 - Graphiques : la valeur actuelle est plus grande et la courbe arrive sur une colonne de broches, qui situe la valeur sur l'échelle
-- Mode édition : chaque tuile peut être masquée, et le menu rond nomme ses actions
+- Mode édition : chaque tuile peut être masquée, et une barre en bas de la fenêtre remplace le menu rond, avec chaque action écrite en toutes lettres quand la fenêtre est assez large
+- Données : les composants sont en onglets, les lignes sont plus compactes et la barre d'outils reste en place quand la page défile
+- Sondes : les compteurs et les actions tiennent sur une ligne, et toutes les tuiles se voient sans défiler à la taille de fenêtre par défaut
+- À propos est centré dans la fenêtre
 - Paramètres : ils sont rangés en Général, Apparence, Graphiques, Mesures, Mises à jour et Réinitialisation, avec les onglets sur le côté quand la fenêtre est assez large. Seules les options défilent, les onglets restent en place
 - Une tuile garde sa courbe quand elle est fusionnée, défusionnée, ou masquée puis réaffichée
 
