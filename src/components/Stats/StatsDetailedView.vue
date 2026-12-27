@@ -10,7 +10,7 @@ import SProgress from "@/components/c/sProgress.vue";
 import STag from "@/components/c/sTag.vue";
 import SText from "@/components/c/sText.vue";
 import STooltip from "@/components/c/sTooltip.vue";
-import StatsValue from "@/components/Stats/StatsValue.vue";
+import StatsRow from "@/components/Stats/StatsRow.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useThemeVars } from "naive-ui";
 import { useI18n } from "vue-i18n";
@@ -46,7 +46,7 @@ function getBarStyle(bars, bar) {
 </script>
 
 <template>
-  <app-masonry :items="props.sections">
+  <app-masonry :items="props.sections" :max-columns="4" :min-column-width="360">
     <template #default="{ item: section }">
       <s-card class="section-card" size="small">
         <template #header>
@@ -108,17 +108,9 @@ function getBarStyle(bars, bar) {
             </s-flex>
           </s-flex>
 
-          <s-grid :x-gap="24" cols="1 440:2" responsive="self">
+          <s-grid :x-gap="24" cols="1 640:2" responsive="self">
             <s-grid-item v-for="row in section.rows" :key="row.id">
-              <s-flex :wrap="false" class="row" justify="space-between">
-                <s-flex :size="0" align="start" class="row-label" vertical>
-                  <span>{{ row.label }}</span>
-                  <s-text v-if="props.showKeys" class="row-key" code depth="3">
-                    {{ row.key }}
-                  </s-text>
-                </s-flex>
-                <stats-value :row="row" class="row-value" />
-              </s-flex>
+              <stats-row :row="row" :show-key="props.showKeys" />
             </s-grid-item>
           </s-grid>
         </s-flex>
@@ -145,8 +137,7 @@ function getBarStyle(bars, bar) {
 .section-icon
   flex-shrink: 0
 
-.section-meta,
-.row-key
+.section-meta
   font-size: .8em
   overflow-wrap: anywhere
 
@@ -174,15 +165,4 @@ function getBarStyle(bars, bar) {
 
 .bars-legend
   font-size: .75em
-
-.row
-  padding: .55em 0
-  border-top: 1px solid rgba(128, 128, 128, .18)
-
-.row-label
-  min-width: 0
-
-.row-value
-  flex-shrink: 0
-  max-width: 60%
 </style>

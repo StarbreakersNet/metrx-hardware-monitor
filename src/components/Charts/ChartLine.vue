@@ -9,6 +9,7 @@ import SPopover from "@/components/c/sPopover.vue";
 import SSkeleton from "@/components/c/sSkeleton.vue";
 import STag from "@/components/c/sTag.vue";
 import SText from "@/components/c/sText.vue";
+import STooltip from "@/components/c/sTooltip.vue";
 import { UNITS } from "@/models/units";
 import { continuousRefresh, registerTooltipCustoms } from "@/components/Charts/ChartJsCustoms";
 import { PIN_COLUMN_GAP, PIN_GAP, PIN_WIDTH, pinsPlugin } from "@/components/Charts/ChartJsPins";
@@ -657,12 +658,17 @@ onUnmounted(() => {
       <transition name="fade-skeleton">
         <div v-if="editMode" class="chart-edit">
           <s-skeleton :animated="false" :sharp="false" class="chart-skeleton" />
-          <s-button size="small" @click="emit('hide')">
-            <template #icon>
-              <app-icon name="eye-off" />
+          <s-tooltip>
+            <template #trigger>
+              <s-button size="small" @click="emit('hide')">
+                <template #icon>
+                  <app-icon name="eye-off" />
+                </template>
+                {{ t("charts.hideTile") }}
+              </s-button>
             </template>
-            {{ t("charts.hideTile") }}
-          </s-button>
+            {{ t("charts.hideTileHint") }}
+          </s-tooltip>
           <app-icon class="chart-grip" name="grip-vertical" size="22" />
         </div>
       </transition>

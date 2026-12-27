@@ -1,6 +1,7 @@
 {
   "app": {
     "common": {
+      "help": "Aide",
       "reset": "Réinitialiser",
       "validate": "Valider",
       "devEnvironment": "Environnement de développement"
@@ -68,10 +69,11 @@
         "description": "systeminformation ne la fournit pas pour ce matériel. Tu peux masquer cette tuile depuis ici ou depuis la page Sondes.",
         "hide": "Masquer cette tuile"
       },
-      "organizeHint": "Glisse les tuiles pour les ranger. Une tuile masquée se réaffiche depuis la page Sondes.",
-      "merge": "Fusionner",
+      "organizeHint": "Glisse les tuiles pour les ranger",
+      "hideTileHint": "Elle se réaffiche depuis la page Sondes",
+      "merge": "Fusionner des graphiques",
       "resetOrder": "Réinitialiser l'ordre",
-      "done": "Terminé",
+      "done": "Terminer",
       "hideTile": "Masquer",
       "empty": "Toutes les tuiles sont masquées. Choisis-en dans la page Sondes.",
       "serieColor": "Couleur de {name}",
@@ -86,7 +88,6 @@
       }
     },
     "stats": {
-      "title": "Données",
       "description": "Tout ce que remonte systeminformation sur cette machine. La synthèse montre l'essentiel, le tableau et la vue détaillée chaque valeur.",
       "searchPlaceholder": "Rechercher (ex. swap, température…)",
       "copyJson": "Copier en JSON",
@@ -287,14 +288,13 @@
       "keys": "Clés"
     },
     "probes": {
-      "title": "Sondes",
       "description": "Choisis les tuiles affichées sur l'accueil. Une métrique que ta machine ne remonte pas reste visible avec la mention « Non disponible », sauf si tu la masques.",
       "hideUnavailable": "Masquer les non disponibles",
       "showAll": "Tout afficher",
       "counters": {
-        "shown": "affichées",
-        "hidden": "masquées",
-        "unavailable": "non disponibles sur cette machine"
+        "shown": "tuile affichée | tuile affichée | tuiles affichées",
+        "hidden": "masquée | masquée | masquées",
+        "unavailable": "non disponible | non disponible | non disponibles"
       },
       "collectionInfo": "La collecte suit l'affichage : Metrx n'interroge que les sources dont une tuile est affichée, et toutes quand la page Données ou Sondes est ouverte.",
       "groups": {

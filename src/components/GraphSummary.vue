@@ -1,13 +1,15 @@
 <script setup>
 import AppSpin from "@/components/AppSpin.vue";
+import SButton from "@/components/c/sButton.vue";
+import SCard from "@/components/c/sCard.vue";
 import SEmpty from "@/components/c/sEmpty.vue";
-import SFloatButton from "@/components/c/sFloatButton.vue";
+import SText from "@/components/c/sText.vue";
 import STooltip from "@/components/c/sTooltip.vue";
 import ChartLine from "@/components/Charts/ChartLine.vue";
 import GraphSummaryMergeModal from "@/components/GraphSummaryMergeModal.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
-import { useMachineState } from "@/composables/useMachineState";
+import { useMinWidth } from "@/composables/useMinWidth";
 import { useSystemStore } from "@/stores/system";
 import {
   getActiveMerges,
@@ -27,10 +29,14 @@ const system = useSystemStore();
 const user = useUserStore();
 const loadingBar = useLoadingBar();
 const { t, locale } = useI18n();
-const { sentence, level, alerts, machine, describe } = useMachineState();
 
 const TILE_GAP = 12;
 const TILE_MIN_WIDTH = 250;
+
+// En dessous, la barre du mode édition n'a pas la place d'écrire ses actions
+const LABELS_MIN_WIDTH = 790;
+const page = ref(null);
+const isWide = useMinWidth(page, LABELS_MIN_WIDTH);
 
 const listSummary = ref([]);
 const editMode = ref(false);
@@ -47,17 +53,6 @@ const tileBasis = computed(() => {
   const gaps = (colNumber.value - 1) * TILE_GAP;
 
   return `max(${TILE_MIN_WIDTH}px, calc((100% - ${gaps}px) / ${colNumber.value} - 1px))`;
-});
-
-const description = computed(() => {
-  if (editMode.value) {
-    return t("charts.organizeHint");
-  }
-
-  // La phrase attend qu'un seuil reste dépassé (useMachineState) : la liste suit
-  const others = level.value === "normal" ? "" : alerts.value.slice(1).map(describe).join(", ");
-
-  return others ? t("state.also", { list: others }) : machine.value.join(" · ");
 });
 
 function setSummary() {
@@ -160,9 +155,9 @@ function resetChartsOrder() {
 }
 
 const editActions = computed(() => [
-  { icon: "rotate-2", label: t("charts.resetOrder"), run: resetChartsOrder },
   { icon: "layers-linked", label: t("charts.merge"), run: () => (showMergeModal.value = true) },
-  { icon: "check", label: t("charts.done"), run: () => (editMode.value = false) },
+  { icon: "rotate-2", label: t("charts.resetOrder"), run: resetChartsOrder },
+  { icon: "check", label: t("charts.done"), type: "primary", run: toggleEditMode },
 ]);
 
 onMounted(() => {
@@ -186,7 +181,7 @@ function hideChart({ id, mergedGraphs = [] }) {
 </script>
 
 <template>
-  <app-page :description="description" :title="editMode ? t('charts.organize') : sentence">
+  <app-page ref="page" :class="{ 'is-editing': editMode }">
     <app-spin :show="!hasMetrics">
       <vue-draggable
         ref="draggableListRef"
@@ -227,28 +222,22 @@ function hideChart({ id, mergedGraphs = [] }) {
         class="tw:py-12" />
     </app-spin>
     <transition name="insert">
-      <s-float-button
-        v-if="editMode"
-        :aria-label="t('charts.organize')"
-        bottom="2em"
-        left="0"
-        menu-trigger="hover"
-        position="fixed"
-        right="0"
-        style="margin: auto"
-        type="primary">
-        <app-icon name="dots-vertical" />
-        <template #menu>
-          <s-tooltip v-for="action in editActions" :key="action.icon" placement="right">
+      <s-card v-if="editMode" class="edit-bar" size="small">
+        <div class="edit-content">
+          <s-text class="edit-hint" depth="3">{{ t("charts.organizeHint") }}</s-text>
+          <s-tooltip v-for="action in editActions" :key="action.icon" :disabled="isWide">
             <template #trigger>
-              <s-float-button :aria-label="action.label" @click="action.run()">
-                <app-icon :name="action.icon" />
-              </s-float-button>
+              <s-button :aria-label="action.label" :type="action.type" @click="action.run()">
+                <template #icon>
+                  <app-icon :name="action.icon" />
+                </template>
+                <template v-if="isWide" #default>{{ action.label }}</template>
+              </s-button>
             </template>
             {{ action.label }}
           </s-tooltip>
-        </template>
-      </s-float-button>
+        </div>
+      </s-card>
     </transition>
     <graph-summary-merge-modal v-model:show="showMergeModal" />
   </app-page>
@@ -265,4 +254,27 @@ function hideChart({ id, mergedGraphs = [] }) {
   flex-shrink: 1
   width: auto
   min-width: 0
+
+// La dernière rangée peut remonter au-dessus de la barre
+.is-editing
+  padding-bottom: 80px
+
+.edit-bar
+  position: fixed
+  z-index: 20
+  bottom: 16px
+  left: 0
+  right: 0
+  width: fit-content
+  max-width: calc(100% - 32px)
+  margin: auto
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .35)
+
+.edit-content
+  display: flex
+  align-items: center
+  gap: 8px
+
+.edit-hint
+  margin-right: 8px
 </style>

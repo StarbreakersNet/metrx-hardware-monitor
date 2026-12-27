@@ -21,9 +21,15 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  // Fenêtre étroite : la clé passe sous le libellé, sans colonne à elle
+  compact: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const { t } = useI18n();
+const keyColumn = computed(() => props.showKeys && !props.compact);
 const collapsed = ref(new Set());
 
 const data = computed(() => {
@@ -90,6 +96,10 @@ function collapseAll() {
   collapsed.value = new Set(data.value.map(component => component.key));
 }
 
+function renderKey(row) {
+  return h(SText, { code: true, depth: 3 }, () => row.fieldKey);
+}
+
 function renderName(row) {
   switch (row.kind) {
     case "component":
@@ -109,7 +119,9 @@ function renderName(row) {
         h(SA, { href: row.doc, target: "_blank" }, () => t("stats.documentation")),
       ]);
     default:
-      return row.label;
+      return props.showKeys && props.compact
+        ? h("span", { class: "compact-name" }, [row.label, " ", renderKey(row)])
+        : row.label;
   }
 }
 
@@ -118,20 +130,19 @@ const columns = computed(() => {
     {
       title: t("stats.columns.name"),
       key: "label",
-      minWidth: 220,
+      minWidth: props.compact ? 200 : 220,
       render: renderName,
       // Les lignes de composant et de source occupent toute la largeur
-      colSpan: row => (row.kind === "field" ? 1 : props.showKeys ? 4 : 3),
+      colSpan: row => (row.kind === "field" ? 1 : keyColumn.value ? 4 : 3),
     },
   ];
 
-  if (props.showKeys) {
+  if (keyColumn.value) {
     list.push({
       title: t("stats.columns.key"),
       key: "key",
       minWidth: 140,
-      render: row =>
-        row.kind === "field" ? h(SText, { code: true, depth: 3 }, () => row.fieldKey) : null,
+      render: row => (row.kind === "field" ? renderKey(row) : null),
     });
   }
 
@@ -140,7 +151,7 @@ const columns = computed(() => {
       title: t("stats.columns.value"),
       key: "value",
       align: "right",
-      minWidth: 140,
+      minWidth: props.compact ? 120 : 140,
       render: row => {
         if (row.kind !== "field") {
           return null;
@@ -157,7 +168,7 @@ const columns = computed(() => {
     {
       title: t("stats.columns.unit"),
       key: "unit",
-      width: 80,
+      width: props.compact ? 60 : 80,
       render: row => (row.kind !== "field" ? null : row.missing ? "—" : row.unit),
     }
   );
@@ -171,12 +182,12 @@ function rowClassName(row) {
 </script>
 
 <template>
-  <s-flex vertical>
-    <s-flex align="center" justify="space-between">
+  <div class="stats-table">
+    <s-flex :size="[12, 4]" align="center" justify="space-between">
       <s-text depth="3">
         {{ t("stats.tableSummary", { count: totals.count, missing: totals.missing }) }}
       </s-text>
-      <s-flex>
+      <s-flex :wrap="false">
         <s-button size="small" @click="expandAll()">{{ t("stats.expandAll") }}</s-button>
         <s-button size="small" @click="collapseAll()">{{ t("stats.collapseAll") }}</s-button>
       </s-flex>
@@ -185,19 +196,36 @@ function rowClassName(row) {
       :columns="columns"
       :data="data"
       :expanded-row-keys="expandedRowKeys"
-      :indent="20"
+      :indent="props.compact ? 8 : 20"
       :row-class-name="rowClassName"
       :row-key="row => row.key"
-      :scroll-x="640"
+      :scroll-x="props.compact ? 420 : 640"
       children-key="children"
+      class="table-body"
+      flex-height
       size="small"
       @update:expanded-row-keys="onExpandedChange" />
-  </s-flex>
+  </div>
 </template>
 
 <style lang="sass" scoped>
+.stats-table
+  display: flex
+  flex-direction: column
+  gap: 12px
+
+.table-body
+  flex: 1
+  min-height: 0
+
 :deep(.row-component td)
   background-color: var(--n-th-color)
+
+// À côté du retrait de l'arborescence, sans repasser dessous
+:deep(.compact-name)
+  display: inline-block
+  max-width: calc(100% - 40px)
+  vertical-align: middle
 
 :deep(.table-number)
   font-variant-numeric: tabular-nums

@@ -8,6 +8,7 @@ import SPopover from "@/components/c/sPopover.vue";
 import SSpace from "@/components/c/sSpace.vue";
 import SSwitch from "@/components/c/sSwitch.vue";
 import STag from "@/components/c/sTag.vue";
+import SText from "@/components/c/sText.vue";
 import ChipMark from "@/components/Identity/ChipMark.vue";
 import WordMark from "@/components/Identity/WordMark.vue";
 import AppMenu from "@/components/Layouts/AppMenu.vue";
@@ -31,7 +32,7 @@ const props = defineProps({
 const user = useUserStore();
 const { t } = useI18n();
 const { bugReportUrl } = useBugReport();
-const { sentence, level, focus } = useMachineState();
+const { sentence, detail, level, focus } = useMachineState();
 const chip = ref(null);
 const { gaze } = useGaze(chip, focus);
 const gnomeButtonPosition = ref(null);
@@ -82,14 +83,16 @@ const themeSelector = computed({
     :bordered="user.settings.showSideMenu"
     class="header-view"
     data-tauri-drag-region="deep">
-    <s-popover :disabled="!props.ready" placement="bottom-start">
+    <s-popover :disabled="!props.ready" placement="bottom-start" style="max-width: 24em">
       <template #trigger>
         <div ref="chip" class="header-brand">
           <chip-mark :closed="!props.ready" :gaze="gaze" :level="level" :size="26" alive />
           <word-mark :height="13" class="brand-name" />
         </div>
       </template>
-      {{ sentence }}
+      <s-text strong>{{ sentence }}</s-text>
+      <br />
+      <s-text depth="3">{{ detail }}</s-text>
     </s-popover>
 
     <transition name="fade-y">
