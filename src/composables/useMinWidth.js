@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, ref } from "vue";
 
-/** Vrai tant que l'élément fait au moins cette largeur */
+/** Vrai tant que l'élément, ou le composant, fait au moins cette largeur */
 export function useMinWidth(element, minWidth) {
   const isWide = ref(true);
   const resizeObserver = new ResizeObserver(([{ contentRect }]) => {
@@ -10,7 +10,7 @@ export function useMinWidth(element, minWidth) {
     }
   });
 
-  onMounted(() => resizeObserver.observe(element.value));
+  onMounted(() => resizeObserver.observe(element.value.$el ?? element.value));
   onBeforeUnmount(() => resizeObserver.disconnect());
 
   return isWide;
