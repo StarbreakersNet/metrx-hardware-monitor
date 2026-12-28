@@ -243,7 +243,7 @@ async function copyJson() {
             </template>
           </s-input>
           <s-flex :size="8" :wrap="false" align="center" tag="label">
-            <s-switch v-model:value="user.settings.statsShowKeys" size="small" />
+            <s-switch v-model:value="user.settings.showStatsKeys" size="small" />
             {{ t("stats.keys") }}
           </s-flex>
           <s-tooltip>
@@ -266,7 +266,7 @@ async function copyJson() {
           v-if="view === 'table' && filteredSections.length"
           :compact="!isRoomy"
           :sections="filteredSections"
-          :show-keys="user.settings.statsShowKeys"
+          :show-keys="user.settings.showStatsKeys"
           class="data-table" />
         <app-scroll-layout v-else class="page-scroll">
           <app-spin :show="!summary.length && !isOffline && !sharesNothing">
@@ -294,13 +294,13 @@ async function copyJson() {
               v-else-if="view === 'summary'"
               :detail-counts="detailCounts"
               :groups="filteredSummary"
-              :show-keys="user.settings.statsShowKeys"
+              :show-keys="user.settings.showStatsKeys"
               @details="openDetails($event)" />
             <stats-detailed-view
               v-else
               :searching="Boolean(searchText)"
               :sections="filteredSections"
-              :show-keys="user.settings.statsShowKeys" />
+              :show-keys="user.settings.showStatsKeys" />
           </app-spin>
         </app-scroll-layout>
       </div>

@@ -245,6 +245,10 @@ function showAll() {
             </span>
           </s-flex>
           <s-flex :size="8" align="center">
+            <s-flex :size="8" :wrap="false" align="center" class="keys" tag="label">
+              <s-switch v-model:value="user.settings.showProbesKeys" size="small" />
+              {{ t("stats.keys") }}
+            </s-flex>
             <s-button :disabled="!visibleUnavailable.length" @click="hideUnavailable()">
               <template #icon>
                 <app-icon name="eye-off" />
@@ -321,7 +325,13 @@ function showAll() {
                     <s-list-item v-for="row in group.rows" :key="row.entry.id">
                       <s-flex :class="{ 'row-hidden': row.hidden }" :size="[8, 0]" align="center">
                         <s-text strong>{{ row.title }}</s-text>
-                        <s-text class="row-source" code depth="3">{{ row.source }}</s-text>
+                        <s-text
+                          v-if="user.settings.showProbesKeys"
+                          class="row-source"
+                          code
+                          depth="3">
+                          {{ row.source }}
+                        </s-text>
                       </s-flex>
                       <template #suffix>
                         <s-flex :wrap="false" align="center">
@@ -427,6 +437,9 @@ function showAll() {
   .mx-figure
     margin-right: 6px
     font-size: 1.3em
+
+.keys
+  margin-right: 8px
 
 .group-card :deep(.n-list-item)
   min-height: 40px

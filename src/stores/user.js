@@ -40,9 +40,12 @@ function getDefaultUserSettings() {
     // Tuiles de cette machine que les autres Metrx ne reçoivent pas : id → true. Une tuile masquée
     // n'est pas partagée non plus
     chartsUnshared: {},
-    // Page Données : vue choisie (summary, table, detailed) et affichage des clés de la lib
+    // Page Données : vue choisie (summary, table, detailed)
     statsView: "summary",
-    statsShowKeys: true,
+    // Clés de la lib, par page. Le nom a changé avec le défaut : l'ancien `statsShowKeys` est
+    // enregistré à true chez tout le monde, même chez ceux qui n'y ont jamais touché
+    showStatsKeys: false,
+    showProbesKeys: false,
   };
 }
 
