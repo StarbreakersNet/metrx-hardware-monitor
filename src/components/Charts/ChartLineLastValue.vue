@@ -106,10 +106,9 @@ function onSerieColorRemove(serie) {
     class="last-values">
     <s-tooltip v-for="lastValue in lastValueCollection" :key="lastValue.id">
       <template #trigger>
-        <component
-          :is="isMerged ? STag : 'div'"
+        <s-tag
           :class="`is-${lastValue.colorType}`"
-          v-bind="isMerged ? getTagProps(lastValue) : null"
+          v-bind="getTagProps(lastValue)"
           class="last-value">
           <s-color-picker
             :actions="['clear']"
@@ -145,7 +144,7 @@ function onSerieColorRemove(serie) {
               <small>{{ getValueUnit(lastValue.value, props.unit) }}</small>
             </span>
           </app-skeleton-input>
-        </component>
+        </s-tag>
       </template>
       {{ lastValue.name }}
       <template v-if="hasAlert(lastValue)">
@@ -159,13 +158,16 @@ function onSerieColorRemove(serie) {
 .last-values
   display: flex
   flex-wrap: wrap
-  justify-content: flex-end
-  gap: 0 16px
+  gap: 5px
 
 .last-value
-  display: flex
-  align-items: center
-  gap: 6px
+  height: 30px
+  padding: 0 8px 0 7px
+
+  :deep(.n-tag__content)
+    display: flex
+    align-items: center
+    gap: 5px
 
 .serie-icon
   display: grid
@@ -190,14 +192,14 @@ function onSerieColorRemove(serie) {
   display: inline-flex
   align-items: baseline
   gap: 5px
-  font-size: 30px
+  font-size: 20px
   line-height: 1.1
   white-space: nowrap
   color: var(--mx-text)
   transition: color .3s
 
   small
-    font-size: .52em
+    font-size: 12px
     font-weight: 600
 
 .is-warning .number
@@ -206,34 +208,11 @@ function onSerieColorRemove(serie) {
 .is-error .number
   color: var(--mx-danger)
 
-.is-merged
-  justify-content: flex-start
-  gap: 5px
-
-  .last-value
-    height: 30px
-    padding: 0 8px 0 7px
-
-    :deep(.n-tag__content)
-      display: flex
-      align-items: center
-      gap: 5px
-
-  .number
-    font-size: 20px
-
-    small
-      font-size: 12px
-
 .is-hidden,
 .icons-only .app-skeleton
   display: none
 
 // Tuiles basses du mode dashboard (voir ChartLine.vue)
-@container tile (max-height: 120px)
-  .number
-    font-size: 24px
-
 @container tile (max-height: 63px)
   .is-hidden
     display: flex
@@ -241,29 +220,30 @@ function onSerieColorRemove(serie) {
   .icons-only .app-skeleton
     display: block
 
-  .number,
-  .is-merged .number
-    font-size: 18px
+  .last-value
+    height: 26px
+
+  .number
+    font-size: 17px
 
 @container tile (max-height: 63px) and (max-width: 240px)
-  .is-merged
+  .last-values
     flex-wrap: nowrap
     gap: 3px
 
-    .last-value
-      height: 26px
-      padding: 0 4px
+  .last-value
+    padding: 0 5px
 
-      :deep(.n-tag__content)
-        gap: 3px
+    :deep(.n-tag__content)
+      gap: 3px
 
-    .number
-      gap: 2px
-      font-size: 14px
+  .number
+    gap: 2px
+    font-size: 15px
 
-      small
-        font-size: 10px
+    small
+      font-size: 11px
 
-    .remote-mark
-      display: none
+  .remote-mark
+    display: none
 </style>

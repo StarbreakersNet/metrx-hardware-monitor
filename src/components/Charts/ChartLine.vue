@@ -165,6 +165,18 @@ const isValueVisible = computed(() => {
   return chartConfig.value?.showValue ?? user.settings.chartsDefault.showValue;
 });
 
+const showMachineTag = computed(() => Boolean(props.machine) && series.value.length === 1);
+
+/** Sans titre ni valeur, pas d'en-tête : son espace resterait vide au-dessus de la courbe */
+const hasHeader = computed(
+  () =>
+    user.settings.showChartTitle ||
+    showMachineTag.value ||
+    isValueVisible.value ||
+    series.value.length > 1 ||
+    !props.available
+);
+
 /** Ce qui reste d'une tuile trop basse pour tout montrer : sa valeur, sauf si elle est masquée */
 const compactClass = computed(() => {
   if (props.editMode || !props.available || isValueVisible.value) {
@@ -657,6 +669,7 @@ onUnmounted(() => {
       {
         'edit-mode': editMode,
         'is-fill': props.fill,
+        'is-headless': !hasHeader,
         'is-merged': series.length > 1,
         'is-unavailable': !props.available,
       },
@@ -666,7 +679,7 @@ onUnmounted(() => {
     size="small"
     @mouseenter="showTools = true"
     @mouseleave="showTools = false">
-    <template #header>
+    <template v-if="hasHeader" #header>
       <div class="chart-title">
         <app-icon v-if="user.settings.showChartTitle" :name="props.icon" class="chart-icon" />
         <s-ellipsis v-if="user.settings.showChartTitle" :line-clamp="1">
@@ -678,7 +691,7 @@ onUnmounted(() => {
           </template>
           <template #tooltip>{{ props.title }} {{ props.description }}</template>
         </s-ellipsis>
-        <machine-tag v-if="props.machine && series.length === 1" :machine="props.machine" />
+        <machine-tag v-if="showMachineTag" :machine="props.machine" />
       </div>
     </template>
     <template #header-extra>
@@ -873,6 +886,13 @@ onUnmounted(() => {
     position: relative
     color: var(--mx-muted)
 
+.is-headless
+  :deep(> .n-card-content)
+    padding-top: 12px
+
+  .chart-edit
+    top: 12px
+
 .card-tools
   position: absolute
   right: 0
@@ -956,6 +976,18 @@ onUnmounted(() => {
   .chart-card :deep(> .n-card__footer)
     padding: 0
 
+  .is-stats-only .stats
+    flex-wrap: nowrap
+    gap: 3px
+    overflow: hidden
+
+    :deep(.n-tag)
+      padding: 0 5px
+
+  .is-headless.is-stats-only :deep(> .n-card__footer)
+    margin-block: auto
+    padding: 0 10px
+
 @container tile (min-height: 63.01px) and (max-height: 91px)
   .is-curve-only :deep(> .n-card-header)
     flex: none
@@ -978,26 +1010,28 @@ onUnmounted(() => {
     position: relative
     flex: 1
 
-  .is-stats-only :deep(> .n-card__footer)
+  .is-stats-only:not(.is-headless) :deep(> .n-card__footer)
     padding: 0 10px 8px
 
-  .is-stats-only .stats
-    flex-wrap: nowrap
-    gap: 3px
-    overflow: hidden
-
-    :deep(.n-tag)
-      padding: 0 5px
 
 @container tile (max-height: 63px)
-  .chart-card.is-fill .chart-wrapper,
-  .chart-card.is-fill .stats
+  .is-fill:not(.is-headless) .chart-wrapper,
+  .is-fill:not(.is-headless) .stats
     display: none
+
+  .is-headless.is-curve-only :deep(> .n-card-content)
+    position: relative
+    flex: 1
+    padding-block: 6px
+
 
   .chart-card :deep(> .n-card-header)
     flex-flow: row
     align-items: center
-    justify-content: flex-start
+    gap: 10px
+
+  .chart-card :deep(> .n-card-header .n-card-header__main)
+    flex: 1 1 0
 
 // La machine reste dans la bulle de l'étiquette
 @container tile (max-height: 160px) and (max-width: 240px)
@@ -1013,8 +1047,16 @@ onUnmounted(() => {
   .is-merged:not(.edit-mode) .chart-title
     display: none
 
-  .is-merged:not(.edit-mode) :deep(> .n-card-header)
+  .chart-card:not(.edit-mode) :deep(> .n-card-header)
+    justify-content: flex-start
+    gap: 4px
     padding-inline: 10px
+
+  .chart-card:not(.edit-mode) :deep(> .n-card-header .n-card-header__main)
+    flex: none
+
+  .chart-title
+    gap: 4px
 
   .chart-title :deep(.machine-tag)
     padding: 0
