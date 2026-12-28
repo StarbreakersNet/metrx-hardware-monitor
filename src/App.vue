@@ -6,6 +6,7 @@ import SFlex from "@/components/c/sFlex.vue";
 import SLayout from "@/components/c/sLayout.vue";
 import SLayoutSider from "@/components/c/sLayoutSider.vue";
 import ChipMark from "@/components/Identity/ChipMark.vue";
+import { useRemoteStore } from "@/stores/remote";
 import { useSystemStore } from "@/stores/system";
 import { useUserStore } from "@/stores/user";
 import { setLocale } from "@/i18n";
@@ -34,6 +35,7 @@ const loaders = reactive({
 });
 const { t, locale } = useI18n();
 const system = useSystemStore();
+const remote = useRemoteStore();
 const user = useUserStore();
 const keepAliveBlacklist = [];
 const initStartTimer = reactive(new Timer());
@@ -99,6 +101,8 @@ onMounted(async () => {
   notifyWindowReady();
   initStartTimer.start();
   await system.init();
+  // Le partage est un plus : s'il échoue, les mesures de cette machine s'affichent quand même
+  await remote.init().catch(error => console.error("[remote]", error));
   initStartTimer.stop();
   loaders.initial.stop();
 });

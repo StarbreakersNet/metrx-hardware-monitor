@@ -71,7 +71,7 @@ function getBarStyle(bars, bar) {
         </template>
 
         <s-flex size="large" vertical>
-          <s-card v-if="!props.searching" :bordered="false" embedded size="small">
+          <s-card v-if="section.figure && !props.searching" :bordered="false" embedded size="small">
             <s-flex :size="6" vertical>
               <s-flex align="baseline" justify="space-between">
                 <s-text v-if="section.figure.value" class="mx-figure figure-value">

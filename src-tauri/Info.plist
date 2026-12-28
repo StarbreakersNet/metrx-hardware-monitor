@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <!-- Texte de l'autorisation « Réseau local » (macOS 15+), demandée au premier partage ou à la
+         première recherche. Tauri ajoute ce fichier à l'Info.plist de l'app. -->
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Metrx uses your local network to show the probes of your other machines.</string>
+    <key>NSBonjourServices</key>
+    <array>
+      <string>_metrx._tcp</string>
+    </array>
+  </dict>
+</plist>

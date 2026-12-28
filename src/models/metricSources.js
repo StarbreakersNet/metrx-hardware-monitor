@@ -308,12 +308,17 @@ export function makeRow({ id, label, key, value, format, note, percent }) {
   };
 }
 
-function getNote(sourceKey, key) {
+function getNote(sourceKey, key, info) {
   // macos-smc, qui mesure la fréquence, ne marche que sur Apple Silicon
-  if (sourceKey === "cpuCurrentSpeed" && key === "avg" && isIntelMac) {
+  if (sourceKey === "cpuCurrentSpeed" && key === "avg" && (info.isIntelMac ?? isIntelMac)) {
     return t("stats.notes.nominalClock");
   }
   return "";
+}
+
+/** Valeur qu'un autre Metrx ne partage pas : elle ne s'affiche pas, au lieu de « Non remonté » */
+function isUnshared(data, key) {
+  return Boolean(data?.unshared?.includes(key));
 }
 
 /** Champs connus puis champs supplémentaires renvoyés par la lib (tableaux et objets exclus) */
@@ -325,7 +330,7 @@ function getFields(source, data) {
     .filter(([, value]) => value === null || typeof value !== "object")
     .map(([key, value]) => field(key, guessFormat(value)));
 
-  return [...source.fields, ...extra];
+  return [...source.fields, ...extra].filter(item => !isUnshared(data, item.key));
 }
 
 function getSourceItems(source, metrics, info) {
@@ -361,7 +366,7 @@ export function getStatSections(metrics, info) {
           key: item.key,
           value,
           format: item.format,
-          note: getNote(source.key, item.key),
+          note: getNote(source.key, item.key, info),
           percent,
         });
       });
@@ -373,7 +378,7 @@ export function getStatSections(metrics, info) {
         doc: source.doc,
         fn: `si.${source.key}()`,
         title: t(`stats.sources.${source.key}`) + (suffix ? " · " + (data.model || suffix) : ""),
-        figure: getFigure(source, data),
+        figure: getFigure(source, data, info),
         bars: getBars(source, data),
         rows,
       });
@@ -383,8 +388,13 @@ export function getStatSections(metrics, info) {
   return sections;
 }
 
-function getFigure(source, data) {
+function getFigure(source, data, info) {
   const { key, sub = [], progress, format } = source.figure;
+
+  if (isUnshared(data, key)) {
+    return null;
+  }
+
   const main = source.fields.find(item => item.key === key);
   const row = makeRow({
     id: key,
@@ -413,7 +423,7 @@ function getFigure(source, data) {
     value: row.missing ? null : row.value,
     details: details.join(" · "),
     percent: isMissing(percent) ? undefined : Math.min(100, Math.max(0, percent)),
-    note: getNote(source.key, key),
+    note: getNote(source.key, key, info),
   };
 }
 
@@ -483,28 +493,35 @@ export function getStatSummary(metrics, info) {
         summaryRow("cpu.physicalCores", "stats.summary.cores", cores, "text"),
         summaryRow("cpu.cores", "stats.summary.logicalProcessors", cpu.cores, "count"),
         summaryRow("cpu.socket", "stats.summary.socket", cpu.socket),
-        summaryRow("currentLoad.currentLoad", "stats.summary.usage", load?.currentLoad, "percent", {
-          percent: load?.currentLoad,
-        }),
-        summaryRow(
-          "cpuTemperature.main",
-          "stats.summary.temperature",
-          temperature?.main,
-          "celsius",
-          {
-            percent: temperature?.main,
-          }
-        ),
-        summaryRow("cpuCurrentSpeed.avg", "stats.summary.clock", speed?.avg, "gigahertz", {
-          note: getNote("cpuCurrentSpeed", "avg"),
-        }),
+        load &&
+          summaryRow(
+            "currentLoad.currentLoad",
+            "stats.summary.usage",
+            load.currentLoad,
+            "percent",
+            {
+              percent: load.currentLoad,
+            }
+          ),
+        temperature &&
+          summaryRow(
+            "cpuTemperature.main",
+            "stats.summary.temperature",
+            temperature.main,
+            "celsius",
+            { percent: temperature.main }
+          ),
+        speed &&
+          summaryRow("cpuCurrentSpeed.avg", "stats.summary.clock", speed.avg, "gigahertz", {
+            note: getNote("cpuCurrentSpeed", "avg", info),
+          }),
         summaryRow(
           "cpu.virtualization",
           "stats.summary.virtualization",
           info.cpu?.virtualization,
           "boolean"
         ),
-      ],
+      ].filter(Boolean),
     });
   }
 
@@ -542,7 +559,7 @@ export function getStatSummary(metrics, info) {
         summaryRow("clockCore", "stats.summary.clock", controller.clockCore, "megahertz"),
         summaryRow("powerDraw", "stats.summary.power", controller.powerDraw, "watt"),
         summaryRow("fanSpeed", "stats.summary.fanSpeed", controller.fanSpeed, "percent"),
-      ],
+      ].filter(row => !isUnshared(controller, row.key)),
     });
   });
 

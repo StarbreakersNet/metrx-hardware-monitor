@@ -37,9 +37,15 @@ function getDefaultUserSettings() {
     chartsColors: {},
     // Tuiles masquées par l'utilisateur (page Sondes) : id → true. Toutes sont visibles par défaut
     chartsHidden: {},
-    // Page Données : vue choisie (summary, table, detailed) et affichage des clés de la lib
+    // Tuiles de cette machine que les autres Metrx ne reçoivent pas : id → true. Une tuile masquée
+    // n'est pas partagée non plus
+    chartsUnshared: {},
+    // Page Données : vue choisie (summary, table, detailed)
     statsView: "summary",
-    statsShowKeys: true,
+    // Clés de la lib, par page. Le nom a changé avec le défaut : l'ancien `statsShowKeys` est
+    // enregistré à true chez tout le monde, même chez ceux qui n'y ont jamais touché
+    showStatsKeys: false,
+    showProbesKeys: false,
   };
 }
 
@@ -90,7 +96,10 @@ export const useUserStore = defineStore(
     );
 
     function resetAllSettings() {
-      Object.assign(settings, getDefaultUserSettings());
+      const { chartsUnshared } = settings;
+
+      // Le partage, tenu par Rust, reste activé : ce choix aussi, sinon ces sondes partiraient
+      Object.assign(settings, getDefaultUserSettings(), { chartsUnshared });
     }
 
     return {

@@ -10,6 +10,7 @@ import GraphSummaryMergeModal from "@/components/GraphSummaryMergeModal.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useMinWidth } from "@/composables/useMinWidth";
+import { useRemoteStore } from "@/stores/remote";
 import { useSystemStore } from "@/stores/system";
 import {
   getActiveMerges,
@@ -17,6 +18,7 @@ import {
   getMergeableEntries,
   getVisibleEntries,
 } from "@/models/chartEntries";
+import { REMOTE_ORDER } from "@/models/remoteEntries";
 import { UNITS } from "@/models/units";
 import { useUserStore } from "@/stores/user";
 import _ from "lodash";
@@ -26,6 +28,7 @@ import { useI18n } from "vue-i18n";
 import { VueDraggable } from "vue-draggable-plus";
 
 const system = useSystemStore();
+const remote = useRemoteStore();
 const user = useUserStore();
 const loadingBar = useLoadingBar();
 const { t, locale } = useI18n();
@@ -58,15 +61,18 @@ const tileBasis = computed(() => {
 function setSummary() {
   // Tuiles masquées depuis la page Sondes exclues ; les non disponibles restent affichées
   let list = getVisibleEntries(
-    getChartEntries(system.metrics, {
-      cpuInfo: system.info.cpu,
-      cpuPeakClock: system.cpuPeakClock,
-    }),
+    [
+      ...getChartEntries(system.metrics, {
+        cpuInfo: system.info.cpu,
+        cpuPeakClock: system.cpuPeakClock,
+      }),
+      ...remote.entries,
+    ],
     user.settings.chartsHidden
   ).map(entry => ({
     ...entry,
     title: t(`charts.titles.${entry.titleKey}`),
-    order: user.settings.chartsOrder[entry.id] ?? 0,
+    order: user.settings.chartsOrder[entry.id] ?? (entry.machine ? REMOTE_ORDER : 0),
   }));
 
   list = _.sortBy(list, "order");
@@ -112,13 +118,14 @@ function processMergedCharts(list) {
         { description: graph.description, value: graph.value },
         ...linkedGraphs.map(({ description, value }) => ({ description, value })),
       ],
-      mergedGraphs: linkedGraphs.map(({ id, title, description, icon, min, max }) => ({
+      mergedGraphs: linkedGraphs.map(({ id, title, description, icon, min, max, machine }) => ({
         id,
         title,
         description,
         icon,
         min,
         max,
+        machine,
       })),
     };
   });
@@ -163,7 +170,12 @@ const editActions = computed(() => [
 onMounted(() => {
   loadingBar.start();
   watch(
-    [() => system.metrics, locale, () => JSON.stringify(user.settings.chartsHidden)],
+    [
+      () => system.metrics,
+      () => remote.entries,
+      locale,
+      () => JSON.stringify(user.settings.chartsHidden),
+    ],
     () => {
       setSummary();
     },
@@ -205,6 +217,7 @@ function hideChart({ id, mergedGraphs = [] }) {
             :description="item.description"
             :edit-mode="editMode"
             :icon="item.icon"
+            :machine="item.machine"
             :max="item.max"
             :merged-graphs="item.mergedGraphs"
             :min="item.min"

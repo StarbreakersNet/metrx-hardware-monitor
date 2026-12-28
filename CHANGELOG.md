@@ -14,11 +14,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - On Mac, the window of the disk image has a background in the same colors, with an arrow from Metrx to the Applications folder
 - On Windows, the first and last pages of the installer show the Metrx chip instead of the default picture
 - The menu moves to the top bar, as icons with their name on hover, and the bottom bar disappears. The side menu setting stays, and About is now one click away
-- Hovering the chip, at the top of the app, tells how the machine is doing, from the thresholds you chose for each chart
+- Hovering the chip, at the top of the app, tells how each machine is doing, from the thresholds you chose for each chart
 - Charts: the current value is larger and the line ends on a column of pins, which shows where the value stands on the scale
 - Edit mode: each tile can be hidden, and a bar at the bottom of the window replaces the round menu, with each action spelled out when the window is wide enough
 - Data: the components are tabs, the rows are more compact and the toolbar stays in place when the page scrolls
 - Probes: the counters and actions fit on one line, and every tile is visible without scrolling at the default window size
+- Data and Probes: the systeminformation keys are hidden by default, and each page has its switch to show them. Probes did not have one. If you had left them on in Data, turn the switch back on
 - About is centered in the window
 - Settings: they are sorted into General, Appearance, Charts, Metrics, Updates and Reset, with the tabs on the side when the window is wide enough. Only the options scroll, the tabs stay in place
 - A tile keeps its line when it is merged, unmerged, or hidden then shown again
@@ -27,6 +28,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Added
 
+- The probes of another machine running Metrx can be shown on the home page, next to those of this one. Turn on sharing on the other machine (Settings, Network tab), then add it from the Probes page with the code it shows. Data shows all its values, and the bubble of the chip tells how it is doing. The connection stays on the local network and is encrypted, and sharing is off by default
+- On the Probes page, a checkbox decides whether each displayed probe is shared with the other machines. It only shows while sharing is on, and it is checked by default. An unchecked or hidden probe is never sent
 - Merged charts: each current value has its own tag, with an icon for the type of metric
 - Merged charts: hovering the minimum, average and maximum shows those of each metric
 - Settings: "Names in the menu" shows the name of the pages in the top bar

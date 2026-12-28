@@ -3,6 +3,7 @@ mod autostart;
 mod gnome;
 mod i18n;
 mod menu;
+mod remote;
 mod settings;
 mod sidecar;
 mod tray;
@@ -41,6 +42,16 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             app_info::app_info,
             gnome::gnome_button_position,
+            remote::remote_close_pairing,
+            remote::remote_discover,
+            remote::remote_forget,
+            remote::remote_open_pairing,
+            remote::remote_pair,
+            remote::remote_revoke,
+            remote::remote_set_sharing,
+            remote::remote_set_unshared,
+            remote::remote_state,
+            remote::remote_watch,
             settings::settings_get,
             settings::settings_set,
             sidecar::metrics_send,
@@ -58,6 +69,10 @@ pub fn run() {
             window::create_main_window(handle)?;
             tray::init(handle)?;
             sidecar::init(handle);
+            // Un plus : sans lui, Metrx affiche quand même les sondes de cette machine
+            if let Err(error) = remote::init(handle) {
+                eprintln!("[remote] {error}");
+            }
             updater::init(handle);
 
             Ok(())
@@ -67,6 +82,7 @@ pub fn run() {
 
     app.run(|app, event| match event {
         RunEvent::Exit => {
+            remote::shutdown(app);
             sidecar::shutdown(app);
             // Comme electron-updater : une mise à jour téléchargée s'installe à la fermeture
             updater::install_pending_on_exit(app);

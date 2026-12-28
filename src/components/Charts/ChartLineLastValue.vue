@@ -12,7 +12,7 @@ import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 const props = defineProps({
-  // Une entrée par série : { id, name, icon, colorKey, value, color, colorType }
+  // Une entrée par série : { id, name, icon, colorKey, machine, value, color, colorType }
   lastValueCollection: {
     type: Array,
     required: true,
@@ -118,6 +118,11 @@ function onSerieColorRemove(serie) {
               </button>
             </template>
           </s-color-picker>
+          <app-icon
+            v-if="isMerged && lastValue.machine"
+            :name="lastValue.machine.online ? 'access-point' : 'access-point-off'"
+            class="remote-mark"
+            size="14" />
           <app-skeleton-input :show="props.editMode">
             <span v-if="!hasValue(lastValue)" class="mx-figure number">—</span>
             <span v-else class="mx-figure number">
@@ -165,6 +170,10 @@ function onSerieColorRemove(serie) {
 
   &:hover svg
     transform: scale(1.15)
+
+.remote-mark
+  flex-shrink: 0
+  color: var(--mx-muted)
 
 .number
   display: inline-flex

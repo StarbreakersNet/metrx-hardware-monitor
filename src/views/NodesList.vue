@@ -6,6 +6,7 @@ import SFlex from "@/components/c/sFlex.vue";
 import SInput from "@/components/c/sInput.vue";
 import SRadioButton from "@/components/c/sRadioButton.vue";
 import SRadioGroup from "@/components/c/sRadioGroup.vue";
+import SSelect from "@/components/c/sSelect.vue";
 import SSwitch from "@/components/c/sSwitch.vue";
 import STab from "@/components/c/sTab.vue";
 import STabs from "@/components/c/sTabs.vue";
@@ -20,13 +21,16 @@ import AppHelp from "@/components/Utils/AppHelp.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useMinWidth } from "@/composables/useMinWidth";
 import { COMPONENTS, getStatSections, getStatSummary } from "@/models/metricSources";
+import { isRemoteIntelMac } from "@/models/remoteEntries";
+import { useRemoteStore } from "@/stores/remote";
 import { useSystemStore } from "@/stores/system";
 import { useUserStore } from "@/stores/user";
 import { useMessage } from "naive-ui";
-import { computed, onActivated, onDeactivated, ref } from "vue";
+import { computed, h, onActivated, onDeactivated, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 const system = useSystemStore();
+const remote = useRemoteStore();
 const user = useUserStore();
 const message = useMessage();
 const { t, locale } = useI18n();
@@ -49,12 +53,63 @@ const component = ref("all");
 
 // La page montre tout ce que remonte la lib : toutes les sources sont collectées tant qu'elle est
 // ouverte (les infos statiques du processeur sont lues au démarrage, avec les données statiques)
-onActivated(() => system.requestFullCollection("nodes"));
-onDeactivated(() => system.releaseFullCollection("nodes"));
+const isActive = ref(false);
+
+onActivated(() => (isActive.value = true));
+onDeactivated(() => (isActive.value = false));
+
+const LOCAL = "local";
+const machineId = ref(LOCAL);
+const machine = computed(() => remote.machines.find(({ id }) => id === machineId.value) ?? null);
+const isOffline = computed(() => Boolean(machine.value) && machine.value.status !== "online");
+const sharesNothing = computed(() => Boolean(machine.value) && remote.sharesNothing(machine.value));
+const machineOptions = computed(() => [
+  { value: LOCAL, label: t("probes.thisMachine"), icon: "device-desktop" },
+  ...remote.machines.map(({ id, name, status }) => ({
+    value: id,
+    label: name,
+    icon: status === "online" ? "access-point" : "access-point-off",
+  })),
+]);
+
+function renderMachine({ icon, label }) {
+  return h(SFlex, { align: "center", size: 8, wrap: false }, () => [
+    h(AppIcon, { name: icon }),
+    label,
+  ]);
+}
+
+watch([isActive, machine], () => {
+  if (isActive.value && !machine.value) {
+    system.requestFullCollection("nodes");
+  } else {
+    system.releaseFullCollection("nodes");
+  }
+  remote.openMachine("nodes", isActive.value ? machine.value?.id : null, { detailed: true });
+});
+
+/** Un autre Metrx n'envoie toutes ses valeurs que lorsque cette page les demande : `detailed` */
+const data = computed(() => {
+  if (!machine.value) {
+    return { metrics: system.metrics, info: system.info };
+  }
+
+  const metrics = remote.metrics[machine.value.id];
+
+  if (isOffline.value || !metrics?.detailed) {
+    return { metrics: {}, info: {} };
+  }
+  return {
+    metrics,
+    info: { cpu: metrics.cpu, isIntelMac: isRemoteIntelMac(machine.value, metrics) },
+  };
+});
 
 // `locale` : les libellés et les formats de nombre suivent la langue
-const summary = computed(() => locale.value && getStatSummary(system.metrics, system.info));
-const sections = computed(() => locale.value && getStatSections(system.metrics, system.info));
+const summary = computed(() => locale.value && getStatSummary(data.value.metrics, data.value.info));
+const sections = computed(
+  () => locale.value && getStatSections(data.value.metrics, data.value.info)
+);
 const searchText = computed(() => query.value.trim().toLowerCase());
 
 function matches(row) {
@@ -118,7 +173,12 @@ function openDetails(selected) {
 }
 
 async function copyJson() {
-  const json = JSON.stringify({ cpu: system.info.cpu, ...system.metrics }, null, 2);
+  const values = { cpu: data.value.info.cpu, ...data.value.metrics };
+
+  delete values.detailed;
+  delete values.complete;
+
+  const json = JSON.stringify(values, null, 2);
 
   try {
     await navigator.clipboard.writeText(json);
@@ -133,20 +193,31 @@ async function copyJson() {
 <template>
   <app-page filled>
     <div ref="box" :class="{ 'is-wide': isWide }" class="data-box">
-      <s-tabs
-        v-model:value="component"
-        :aria-label="t('stats.filters')"
-        :placement="isWide ? 'left' : 'top'"
-        class="data-tabs"
-        type="line">
-        <s-tab v-for="chip in chips" :key="chip.key" :name="chip.key">
-          <s-flex :size="8" :wrap="false" align="center">
-            <app-icon v-if="isWide" :name="chip.icon" />
-            {{ chip.key === "all" ? t("stats.all") : t(`stats.components.${chip.key}`) }}
-            <s-text class="tab-count" depth="3">{{ chip.count }}</s-text>
-          </s-flex>
-        </s-tab>
-      </s-tabs>
+      <div class="data-side">
+        <s-select
+          v-if="remote.machines.length"
+          :aria-label="t('probes.machines')"
+          :options="machineOptions"
+          :render-label="renderMachine"
+          :value="machine?.id ?? LOCAL"
+          class="machine-select"
+          @update:value="machineId = $event" />
+        <s-tabs
+          v-if="!isOffline && !sharesNothing"
+          v-model:value="component"
+          :aria-label="t('stats.filters')"
+          :placement="isWide ? 'left' : 'top'"
+          class="data-tabs"
+          type="line">
+          <s-tab v-for="chip in chips" :key="chip.key" :name="chip.key">
+            <s-flex :size="8" :wrap="false" align="center">
+              <app-icon v-if="isWide" :name="chip.icon" />
+              {{ chip.key === "all" ? t("stats.all") : t(`stats.components.${chip.key}`) }}
+              <s-text class="tab-count" depth="3">{{ chip.count }}</s-text>
+            </s-flex>
+          </s-tab>
+        </s-tabs>
+      </div>
 
       <div class="data-content">
         <div class="page-bar">
@@ -172,12 +243,15 @@ async function copyJson() {
             </template>
           </s-input>
           <s-flex :size="8" :wrap="false" align="center" tag="label">
-            <s-switch v-model:value="user.settings.statsShowKeys" size="small" />
+            <s-switch v-model:value="user.settings.showStatsKeys" size="small" />
             {{ t("stats.keys") }}
           </s-flex>
           <s-tooltip>
             <template #trigger>
-              <s-button :aria-label="t('stats.copyJson')" @click="copyJson()">
+              <s-button
+                :aria-label="t('stats.copyJson')"
+                :disabled="!summary.length"
+                @click="copyJson()">
                 <template #icon>
                   <app-icon name="copy" />
                 </template>
@@ -192,25 +266,41 @@ async function copyJson() {
           v-if="view === 'table' && filteredSections.length"
           :compact="!isRoomy"
           :sections="filteredSections"
-          :show-keys="user.settings.statsShowKeys"
+          :show-keys="user.settings.showStatsKeys"
           class="data-table" />
         <app-scroll-layout v-else class="page-scroll">
-          <app-spin :show="!summary.length">
+          <app-spin :show="!summary.length && !isOffline && !sharesNothing">
             <s-empty
-              v-if="noResult"
+              v-if="isOffline"
+              :description="t('remote.tag.offline', { name: machine.name })"
+              class="no-result">
+              <template #icon>
+                <app-icon name="access-point-off" />
+              </template>
+            </s-empty>
+            <s-empty
+              v-else-if="sharesNothing"
+              :description="t('remote.sharesNothing')"
+              class="no-result">
+              <template #icon>
+                <app-icon name="access-point" />
+              </template>
+            </s-empty>
+            <s-empty
+              v-else-if="noResult"
               :description="t('stats.noResult', { query })"
               class="no-result" />
             <stats-summary-view
               v-else-if="view === 'summary'"
               :detail-counts="detailCounts"
               :groups="filteredSummary"
-              :show-keys="user.settings.statsShowKeys"
+              :show-keys="user.settings.showStatsKeys"
               @details="openDetails($event)" />
             <stats-detailed-view
               v-else
               :searching="Boolean(searchText)"
               :sections="filteredSections"
-              :show-keys="user.settings.statsShowKeys" />
+              :show-keys="user.settings.showStatsKeys" />
           </app-spin>
         </app-scroll-layout>
       </div>
@@ -230,11 +320,32 @@ async function copyJson() {
     flex-direction: row
     gap: 16px
 
-.data-tabs
+.data-side
+  display: flex
   flex-shrink: 0
+  align-items: center
+  gap: 16px
 
-.is-wide .data-tabs
-  width: auto
+.machine-select
+  flex-shrink: 0
+  width: 170px
+
+.data-tabs
+  flex: 1
+  min-width: 0
+
+.is-wide
+  .data-side
+    flex-direction: column
+    align-items: stretch
+    gap: 12px
+
+  .data-tabs
+    flex: none
+    width: auto
+
+    :deep(.n-tabs-nav)
+      flex: 1
 
 .tab-count
   margin-left: auto
