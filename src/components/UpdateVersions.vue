@@ -1,4 +1,5 @@
 <script setup>
+import SFlex from "@/components/c/sFlex.vue";
 import STag from "@/components/c/sTag.vue";
 import SText from "@/components/c/sText.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
@@ -31,7 +32,7 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <div class="update-versions">
+  <s-flex :size="10" class="update-versions" vertical>
     <dl class="versions">
       <div v-for="row in rows" :key="row.key" class="version-row">
         <dt>
@@ -51,7 +52,7 @@ const rows = computed(() => {
     <s-text class="hint" depth="3">
       {{ props.pending ? t("updater.installHint") : t("updater.checkHint") }}
     </s-text>
-  </div>
+  </s-flex>
 </template>
 
 <style lang="sass" scoped>
@@ -76,7 +77,5 @@ dd
   font-variant-numeric: tabular-nums
 
 .hint
-  display: block
-  margin-top: 10px
   font-size: .85em
 </style>

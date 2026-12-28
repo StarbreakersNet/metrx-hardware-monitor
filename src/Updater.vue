@@ -6,6 +6,7 @@ import {
 } from "@/api/updater";
 import AppUtils, { delay, formatBytes } from "@/appUtils";
 import SButton from "@/components/c/sButton.vue";
+import SFlex from "@/components/c/sFlex.vue";
 import SPopover from "@/components/c/sPopover.vue";
 import UpdateVersions from "@/components/UpdateVersions.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
@@ -381,18 +382,20 @@ watch(
           <s-button
             :aria-label="t('updater.check')"
             :focusable="false"
-            :loading="loaders.main.loading"
-            class="update-button"
             quaternary
             size="small"
-            @click="checkForUpdates()">
-            <template #icon>
-              <app-icon name="refresh" />
-            </template>
-            <span class="version">
-              <app-icon :name="getReleaseChannel(system.app.version).icon" size="1.1em" />
-              {{ system.app.version }}
-            </span>
+            @click="loaders.main.loading || checkForUpdates()">
+            <s-flex :size="6" :wrap="false" align="center">
+              <app-icon
+                :class="{ 'tw:animate-spin': loaders.main.loading }"
+                :name="loaders.main.loading ? 'loader-2' : 'refresh'"
+                size="18" />
+              <app-icon
+                :name="getReleaseChannel(system.app.version).icon"
+                class="wide-only"
+                size="1.1em" />
+              <span class="wide-only tw:tabular-nums">{{ system.app.version }}</span>
+            </s-flex>
           </s-button>
         </template>
         <update-versions :current="system.app.version" />
@@ -403,15 +406,16 @@ watch(
         <template #trigger>
           <s-button
             :aria-label="t('updater.install')"
-            :loading="loaders.main.loading"
-            class="update-button"
             size="small"
             type="primary"
-            @click="installUpdate()">
-            <template #icon>
-              <app-icon class="tw:animate-pulse" name="download" />
-            </template>
-            <span class="install-label">{{ t("updater.newVersion") }}</span>
+            @click="loaders.main.loading || installUpdate()">
+            <s-flex :size="6" :wrap="false" align="center">
+              <app-icon
+                :class="loaders.main.loading ? 'tw:animate-spin' : 'tw:animate-pulse'"
+                :name="loaders.main.loading ? 'loader-2' : 'download'"
+                size="18" />
+              <span class="wide-only">{{ t("updater.newVersion") }}</span>
+            </s-flex>
           </s-button>
         </template>
         <update-versions :current="system.app.version" :pending="pendingVersion" />
@@ -421,17 +425,7 @@ watch(
 </template>
 
 <style lang="sass" scoped>
-.version
-  display: inline-flex
-  align-items: center
-  gap: 5px
-  font-variant-numeric: tabular-nums
-
 @container window (max-width: 1060px)
-  .version,
-  .install-label
+  .wide-only
     display: none
-
-  .update-button :deep(.n-button__icon)
-    margin: 0
 </style>
