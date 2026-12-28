@@ -151,7 +151,7 @@ function share(params) {
       nodes,
       interval: params.interval,
       event: "share",
-      format: getSharedMetrics,
+      format: data => getSharedMetrics(data, Boolean(params.detailed)),
     });
   } else {
     stopObserver("share");

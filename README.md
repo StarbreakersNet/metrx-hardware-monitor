@@ -66,6 +66,8 @@ allowed, and by nothing else:
 - The Rust backend (`src-tauri/src/remote/`) listens on TCP port 47610, or one of the next nine when
   it is taken, and only accepts addresses of the local network. mDNS (`_metrx._tcp`) lets the other
   machines find it
+- Nothing listens while sharing is off, so Windows only asks to allow Metrx through its firewall when
+  sharing is turned on. Reading another machine does not open any port on Windows
 - A 6-digit code, shown on one machine and typed on the other, links them. It works once, for two
   minutes. From then on, each one recognizes the other by its key
 - Everything goes through an encrypted channel ([Noise](https://noiseprotocol.org)), one way: a

@@ -342,6 +342,7 @@
       "sharing": {
         "label": "Share the probes of this machine",
         "description": "The Metrx you allow read its metrics over your local network. They cannot change anything.",
+        "windowsFirewall": "When you turn it on, Windows asks you to allow Metrx on the network. If you refuse, the other machines cannot read this one.",
         "hint": "To show the probes of another machine here, open the Probes page and choose “Add a Metrx”."
       },
       "name": {
@@ -506,7 +507,7 @@
       "usage_cpu": "The processor is working hard: {value}",
       "usage_gpu": "The graphics card is flat out: {value}",
       "power_gpu": "The graphics card is drawing {value}",
-      "also": "Also above their threshold: {list}"
+      "also": "Also above their threshold"
     }
   },
   "native": {

@@ -31,5 +31,7 @@ export default {
   /** Renvoie l'id de la machine ajoutée */
   pair: (address, code) => invoke("remote_pair", { address, code }),
   forget: id => invoke("remote_forget", { id }),
-  watch: (id, sources, interval) => invoke("remote_watch", { id, sources, interval }),
+  /** `detailed` : toutes les valeurs de la page Données, au lieu de celles des tuiles */
+  watch: (id, { sources, interval, detailed }) =>
+    invoke("remote_watch", { id, sources, interval, detailed }),
 };

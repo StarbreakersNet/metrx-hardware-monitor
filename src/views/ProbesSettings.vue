@@ -22,7 +22,7 @@ import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useMinWidth } from "@/composables/useMinWidth";
 import { getChartEntries } from "@/models/chartEntries";
 import { getPlatformIcon, getPlatformName } from "@/models/platforms";
-import { getMachineId } from "@/models/remoteEntries";
+import { getMachineId, isRemoteIntelMac } from "@/models/remoteEntries";
 import { UNITS } from "@/models/units";
 import { useRemoteStore } from "@/stores/remote";
 import { useSystemStore } from "@/stores/system";
@@ -61,7 +61,7 @@ watch([isActive, machine], () => {
   } else {
     system.releaseFullCollection("probes");
   }
-  remote.fullCollectionMachine = isActive.value ? (machine.value?.id ?? null) : null;
+  remote.openMachine("probes", isActive.value ? machine.value?.id : null);
 });
 
 const entries = computed(() =>
@@ -111,7 +111,11 @@ function getValue(entry) {
 
 function getNote(entry) {
   // macos-smc, qui mesure la fréquence, ne marche que sur Apple Silicon
-  if (entry.id === "clock#cpu" && isIntelMac) {
+  const isNominalClock = machine.value
+    ? isRemoteIntelMac(machine.value, remote.metrics[machine.value.id])
+    : isIntelMac;
+
+  if (entry.titleKey === "clock" && entry.group === "cpu" && isNominalClock) {
     return t("stats.notes.nominalClock");
   }
   return "";

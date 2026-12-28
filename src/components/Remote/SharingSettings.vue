@@ -1,4 +1,5 @@
 <script setup>
+import { currentPlatform } from "@/api/app";
 import remoteApi from "@/api/remote";
 import SAlert from "@/components/c/sAlert.vue";
 import SButton from "@/components/c/sButton.vue";
@@ -92,6 +93,9 @@ const readableCode = computed(() => pairing.value?.code.replace(/(\d{3})/, "$1 "
           <s-alert v-if="sharing.error" type="error">
             {{ t(`remote.errors.${sharing.error}`) }}
           </s-alert>
+          <s-text v-else-if="currentPlatform === 'windows' && !sharing.enabled" depth="3">
+            {{ t("remote.sharing.windowsFirewall") }}
+          </s-text>
         </s-thing>
         <template #suffix>
           <s-switch

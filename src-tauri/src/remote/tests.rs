@@ -100,6 +100,7 @@ fn watch(sources: &[&str], interval: u64) -> Watch {
     Watch {
         sources: sources.iter().map(ToString::to_string).collect(),
         interval,
+        detailed: false,
     }
 }
 

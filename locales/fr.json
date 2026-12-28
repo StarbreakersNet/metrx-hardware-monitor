@@ -342,6 +342,7 @@
       "sharing": {
         "label": "Partager les sondes de cette machine",
         "description": "Les Metrx que tu autorises lisent ses mesures sur ton réseau local. Ils ne peuvent rien modifier.",
+        "windowsFirewall": "Quand tu l'actives, Windows te demande d'autoriser Metrx sur le réseau. Si tu refuses, les autres machines ne pourront pas lire celle-ci.",
         "hint": "Pour afficher ici les sondes d'une autre machine, ouvre la page Sondes et choisis « Ajouter un Metrx »."
       },
       "name": {
@@ -506,7 +507,7 @@
       "usage_cpu": "Le processeur travaille dur : {value}",
       "usage_gpu": "La carte graphique tourne à fond : {value}",
       "power_gpu": "La carte graphique consomme {value}",
-      "also": "Aussi au-dessus du seuil : {list}"
+      "also": "Aussi au-dessus du seuil"
     }
   },
   "native": {

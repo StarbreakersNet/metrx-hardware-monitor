@@ -24,7 +24,7 @@ const REQUESTS = [
     },
   },
   // Mesures pour les autres Metrx : pas d'`id`, la réponse est l'évènement `share`
-  { method: "share", params: { sources: ["currentLoad", "mem"], interval: 1000 } },
+  { method: "share", params: { sources: ["currentLoad", "mem"], interval: 1000, detailed: false } },
 ];
 
 const sidecarPath = process.argv[2];

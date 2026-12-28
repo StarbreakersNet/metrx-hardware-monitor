@@ -20,6 +20,11 @@ export function isShownByDefault(entry) {
   return entry.available && DEFAULT_TITLES.includes(entry.titleKey);
 }
 
+/** `isIntelMac` de `src/api/app.js`, pour un autre Metrx */
+export function isRemoteIntelMac({ platform }, metrics) {
+  return platform === "macos" && metrics?.cpu?.manufacturer === "Intel";
+}
+
 /** Hors ligne, les tuiles gardent leur place : leur valeur est inconnue, pas « Non disponible » */
 export function getRemoteEntries(machine, metrics, cpuPeakClock) {
   const online = machine.status === "online";

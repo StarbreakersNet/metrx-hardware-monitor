@@ -308,9 +308,9 @@ export function makeRow({ id, label, key, value, format, note, percent }) {
   };
 }
 
-function getNote(sourceKey, key) {
+function getNote(sourceKey, key, info) {
   // macos-smc, qui mesure la fréquence, ne marche que sur Apple Silicon
-  if (sourceKey === "cpuCurrentSpeed" && key === "avg" && isIntelMac) {
+  if (sourceKey === "cpuCurrentSpeed" && key === "avg" && (info.isIntelMac ?? isIntelMac)) {
     return t("stats.notes.nominalClock");
   }
   return "";
@@ -361,7 +361,7 @@ export function getStatSections(metrics, info) {
           key: item.key,
           value,
           format: item.format,
-          note: getNote(source.key, item.key),
+          note: getNote(source.key, item.key, info),
           percent,
         });
       });
@@ -373,7 +373,7 @@ export function getStatSections(metrics, info) {
         doc: source.doc,
         fn: `si.${source.key}()`,
         title: t(`stats.sources.${source.key}`) + (suffix ? " · " + (data.model || suffix) : ""),
-        figure: getFigure(source, data),
+        figure: getFigure(source, data, info),
         bars: getBars(source, data),
         rows,
       });
@@ -383,7 +383,7 @@ export function getStatSections(metrics, info) {
   return sections;
 }
 
-function getFigure(source, data) {
+function getFigure(source, data, info) {
   const { key, sub = [], progress, format } = source.figure;
   const main = source.fields.find(item => item.key === key);
   const row = makeRow({
@@ -413,7 +413,7 @@ function getFigure(source, data) {
     value: row.missing ? null : row.value,
     details: details.join(" · "),
     percent: isMissing(percent) ? undefined : Math.min(100, Math.max(0, percent)),
-    note: getNote(source.key, key),
+    note: getNote(source.key, key, info),
   };
 }
 
@@ -496,7 +496,7 @@ export function getStatSummary(metrics, info) {
           }
         ),
         summaryRow("cpuCurrentSpeed.avg", "stats.summary.clock", speed?.avg, "gigahertz", {
-          note: getNote("cpuCurrentSpeed", "avg"),
+          note: getNote("cpuCurrentSpeed", "avg", info),
         }),
         summaryRow(
           "cpu.virtualization",

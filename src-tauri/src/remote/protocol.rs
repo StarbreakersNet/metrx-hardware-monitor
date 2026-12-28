@@ -34,11 +34,13 @@ pub fn clean_name(name: &str) -> String {
     name.trim().to_string()
 }
 
-/// Sources lues et intervalle (ms) voulus par un client
+/// Ce que veut un client : sources lues, intervalle (ms), et toutes leurs valeurs pour la page
+/// Données au lieu de celles des tuiles
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Watch {
     pub sources: Vec<String>,
     pub interval: u64,
+    pub detailed: bool,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

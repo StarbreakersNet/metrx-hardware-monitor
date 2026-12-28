@@ -3,7 +3,7 @@ import { SOURCE_PARAMS } from "@/models/metricSources";
 import { getMachineId, getRemoteEntries, isShownByDefault } from "@/models/remoteEntries";
 import { useUserStore } from "@/stores/user";
 import { defineStore } from "pinia";
-import { computed, ref, shallowReactive, watch } from "vue";
+import { computed, reactive, ref, shallowReactive, watch } from "vue";
 
 export const useRemoteStore = defineStore(
   "remote",
@@ -25,7 +25,8 @@ export const useRemoteStore = defineStore(
      */
     const snapshots = ref({});
 
-    const fullCollectionMachine = ref(null);
+    /** Machine ouverte par chaque page qui montre toutes ses sources : { id, detailed } */
+    const openedMachines = reactive({});
 
     const machines = computed(() => state.value.machines);
 
@@ -44,27 +45,34 @@ export const useRemoteStore = defineStore(
     const entries = computed(() => Object.values(entriesByMachine.value).flat());
 
     /** Comme pour cette machine, seules les sources d'une tuile affichée sont demandées */
-    const watchedSources = computed(() =>
-      Object.fromEntries(
-        machines.value.map(({ id }) => [
+    function getWatchedSources(id, { isOpened, detailed }) {
+      return Object.keys(SOURCE_PARAMS).filter(source => {
+        if (source === "time") {
+          return detailed;
+        }
+
+        const tiles = entriesByMachine.value[id].filter(entry => entry.source === source);
+
+        return (
+          isOpened || !tiles.length || tiles.some(entry => !user.settings.chartsHidden[entry.id])
+        );
+      });
+    }
+
+    const watches = computed(() =>
+      machines.value.map(({ id }) => {
+        const opened = Object.values(openedMachines).filter(machine => machine.id === id);
+        const detailed = opened.some(machine => machine.detailed);
+
+        return {
           id,
-          Object.keys(SOURCE_PARAMS).filter(source => {
-            if (source === "time") {
-              return false;
-            }
-
-            const tiles = entriesByMachine.value[id].filter(entry => entry.source === source);
-
-            return (
-              fullCollectionMachine.value === id ||
-              !tiles.length ||
-              tiles.some(entry => !user.settings.chartsHidden[entry.id])
-            );
-          }),
-        ])
-      )
+          sources: getWatchedSources(id, { isOpened: opened.length > 0, detailed }),
+          interval: user.settings.nodeFrequency,
+          detailed,
+        };
+      })
     );
-    const watchKey = computed(() => JSON.stringify(watchedSources.value));
+    const watchKey = computed(() => JSON.stringify(watches.value));
 
     async function init() {
       remoteApi.onData(storeMetrics);
@@ -72,12 +80,8 @@ export const useRemoteStore = defineStore(
       state.value = await remoteApi.getState();
 
       watch(
-        [watchKey, () => user.settings.nodeFrequency],
-        () => {
-          Object.entries(watchedSources.value).forEach(([id, sources]) =>
-            remoteApi.watch(id, sources, user.settings.nodeFrequency)
-          );
-        },
+        watchKey,
+        () => watches.value.forEach(({ id, ...options }) => remoteApi.watch(id, options)),
         { immediate: true }
       );
     }
@@ -114,6 +118,15 @@ export const useRemoteStore = defineStore(
       return known.map(entry => entry.id).join() === list.map(entry => entry.id).join();
     }
 
+    /** `id` à null quand la page se ferme ou montre cette machine */
+    function openMachine(page, id, { detailed = false } = {}) {
+      if (id) {
+        openedMachines[page] = { id, detailed };
+      } else {
+        delete openedMachines[page];
+      }
+    }
+
     async function forget(id) {
       await remoteApi.forget(id);
       delete metrics[id];
@@ -143,8 +156,9 @@ export const useRemoteStore = defineStore(
       machines,
       entries,
       entriesByMachine,
-      fullCollectionMachine,
+      metrics,
       init,
+      openMachine,
       forget,
     };
   },

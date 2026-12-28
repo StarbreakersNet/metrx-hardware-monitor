@@ -157,6 +157,13 @@ pub fn remote_watch(
     id: String,
     sources: Vec<String>,
     interval: u64,
+    detailed: bool,
 ) {
-    remote.0.watch(&id, Watch { sources, interval });
+    let watch = Watch {
+        sources,
+        interval,
+        detailed,
+    };
+
+    remote.0.watch(&id, watch);
 }

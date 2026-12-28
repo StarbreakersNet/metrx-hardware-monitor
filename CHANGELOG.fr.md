@@ -14,7 +14,7 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 - Sur Mac, la fenêtre de l'image disque a un fond aux mêmes couleurs, avec une flèche de Metrx vers le dossier Applications
 - Sous Windows, la première et la dernière page de l'installeur montrent la puce de Metrx au lieu de l'image par défaut
 - Le menu passe dans la barre du haut, en icônes avec leur nom au survol, et la barre du bas disparaît. Le réglage du menu latéral reste, et À propos s'ouvre maintenant en un clic
-- Au survol de la puce, en haut de l'app, une bulle dit comment va la machine, d'après les seuils choisis pour chaque graphique
+- Au survol de la puce, en haut de l'app, une bulle dit comment va chaque machine, d'après les seuils choisis pour chaque graphique
 - Graphiques : la valeur actuelle est plus grande et la courbe arrive sur une colonne de broches, qui situe la valeur sur l'échelle
 - Mode édition : chaque tuile peut être masquée, et une barre en bas de la fenêtre remplace le menu rond, avec chaque action écrite en toutes lettres quand la fenêtre est assez large
 - Données : les composants sont en onglets, les lignes sont plus compactes et la barre d'outils reste en place quand la page défile
@@ -27,7 +27,7 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 ### Nouveautés
 
-- Les sondes d'une autre machine équipée de Metrx peuvent s'afficher sur l'accueil, à côté de celles de cette machine. Active le partage sur l'autre machine (Paramètres, onglet Réseau), puis ajoute-la depuis la page Sondes avec le code qu'elle affiche. La connexion reste sur le réseau local et elle est chiffrée, et le partage est désactivé par défaut
+- Les sondes d'une autre machine équipée de Metrx peuvent s'afficher sur l'accueil, à côté de celles de cette machine. Active le partage sur l'autre machine (Paramètres, onglet Réseau), puis ajoute-la depuis la page Sondes avec le code qu'elle affiche. Données montre toutes ses valeurs, et la bulle de la puce dit comment elle va. La connexion reste sur le réseau local et elle est chiffrée, et le partage est désactivé par défaut
 - Graphiques fusionnés : chaque valeur actuelle a son étiquette, avec une icône selon le type de mesure
 - Graphiques fusionnés : au survol du minimum, de la moyenne et du maximum, une bulle donne ceux de chaque mesure
 - Paramètres : « Noms dans le menu » affiche le nom des pages dans la barre du haut
