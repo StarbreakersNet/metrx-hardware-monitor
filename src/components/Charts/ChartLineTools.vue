@@ -35,9 +35,8 @@ const { t } = useI18n();
 const chartConfig = computed(() => {
   return settings.chartsSettings.find(chart => chart.id === props.chartId);
 });
-const chartConfigValues = computed(() => {
-  return chartConfig.value ?? settings.chartsDefault;
-});
+// Une option ajoutée depuis manque aux réglages déjà enregistrés : elle garde sa valeur par défaut
+const chartConfigValues = computed(() => ({ ...settings.chartsDefault, ...chartConfig.value }));
 
 const showThresholds = computed(() => {
   let value = chartConfig.value?.showThresholds;

@@ -4,6 +4,7 @@
  * Les textes sont traduits à l'affichage : `key` désigne la catégorie (`settings.categories.*`)
  * ou le réglage (`settings.items.*.label`, `.description` et `.info` si `info: true`).
  * Les options utilisent `labelKey` (traduit) ou `label` (affiché tel quel).
+ * `disabled` reçoit le store utilisateur et dit si un autre réglage rend celui-ci sans effet.
  */
 /** Fréquences proposées pour les sondes et pour les courbes */
 const FREQUENCY_OPTIONS = [
@@ -93,11 +94,19 @@ export default [
         storePath: ["settings", "chartColumns"],
       },
       {
+        type: "switch",
+        icon: "layout-dashboard-filled",
+        key: "chartDashboard",
+        info: true,
+        storePath: ["settings", "chartDashboard"],
+      },
+      {
         type: "number",
         icon: "ruler-measure-2",
         key: "chartHeight",
         min: 5,
         max: 50,
+        disabled: ({ settings }) => settings.chartDashboard,
         storePath: ["settings", "chartHeight"],
       },
       {

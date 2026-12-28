@@ -90,7 +90,7 @@ const readableCode = computed(() => pairing.value?.code.replace(/(\d{3})/, "$1 "
           <app-icon name="access-point" size="1.5em" />
         </template>
         <s-thing :description="t('remote.sharing.description')" :title="t('remote.sharing.label')">
-          <s-alert v-if="sharing.error" type="error">
+          <s-alert v-if="sharing.error" :show-icon="false" type="error">
             {{ t(`remote.errors.${sharing.error}`) }}
           </s-alert>
           <s-text v-else-if="currentPlatform === 'windows' && !sharing.enabled" depth="3">

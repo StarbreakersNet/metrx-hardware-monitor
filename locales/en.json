@@ -58,6 +58,7 @@
       "mergeTitle": "Merge charts",
       "tools": {
         "title": "Chart tools",
+        "showValue": "Show value",
         "showGraph": "Show chart",
         "showAverage": "Show average",
         "showMinMax": "Show min/max",
@@ -74,7 +75,7 @@
       "organizeHint": "Drag the tiles to sort them",
       "hideTileHint": "It can be shown again from the Probes page",
       "merge": "Merge charts",
-      "resetOrder": "Reset order",
+      "resetLayout": "Reset the layout",
       "done": "Done",
       "hideTile": "Hide",
       "empty": "Every tile is hidden. Pick some on the Probes page.",
@@ -87,6 +88,11 @@
         "min": "min",
         "average": "avg",
         "max": "max"
+      },
+      "size": {
+        "title": "Tile size",
+        "width": "Width",
+        "height": "Height"
       }
     },
     "stats": {
@@ -423,9 +429,14 @@
           "label": "Number of columns",
           "description": "Sets the number of columns used to display the charts"
         },
+        "chartDashboard": {
+          "label": "Dashboard mode",
+          "description": "All the charts share the window, without scrolling",
+          "info": "The size of each chart is chosen on the home page, in edit mode. If the window is too small, columns are added, then the charts only show the essentials"
+        },
         "chartHeight": {
           "label": "Chart height",
-          "description": "Sets the height of the displayed charts"
+          "description": "Sets the height of the displayed charts, outside dashboard mode"
         },
         "chartBufferSize": {
           "label": "Buffer size",

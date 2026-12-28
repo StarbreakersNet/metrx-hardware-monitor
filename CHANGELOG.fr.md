@@ -15,7 +15,7 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 - Sous Windows, la première et la dernière page de l'installeur montrent la puce de Metrx au lieu de l'image par défaut
 - Le menu passe dans la barre du haut, en icônes avec leur nom au survol, et la barre du bas disparaît. Le réglage du menu latéral reste, et À propos s'ouvre maintenant en un clic
 - Au survol de la puce, en haut de l'app, une bulle dit comment va chaque machine, d'après les seuils choisis pour chaque graphique
-- Graphiques : la valeur actuelle est plus grande et la courbe arrive sur une colonne de broches, qui situe la valeur sur l'échelle
+- Graphiques : la valeur actuelle est dans une étiquette et la courbe arrive sur une colonne de broches, qui situe la valeur sur l'échelle
 - Mode édition : chaque tuile peut être masquée, et une barre en bas de la fenêtre remplace le menu rond, avec chaque action écrite en toutes lettres quand la fenêtre est assez large
 - Données : les composants sont en onglets, les lignes sont plus compactes et la barre d'outils reste en place quand la page défile
 - Sondes : les compteurs et les actions tiennent sur une ligne, et toutes les tuiles se voient sans défiler à la taille de fenêtre par défaut
@@ -29,15 +29,19 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 ### Nouveautés
 
+- Mode dashboard (Paramètres, onglet Graphiques) : toutes les tuiles se partagent la hauteur de la fenêtre et l'accueil ne défile plus. Quand la place manque, des colonnes s'ajoutent, puis les tuiles ne gardent que l'essentiel : la courbe et la valeur, puis la valeur seule
+- Mode édition : chaque tuile a sa taille, en largeur et en hauteur, avec ou sans le mode dashboard. Les tuiles voisines remplissent la place restante
+- Outils d'un graphique : « Afficher la valeur » masque la valeur actuelle, pour ne garder que la courbe. Dans un graphique fusionné, les icônes restent, avec leur couleur
 - Les sondes d'une autre machine équipée de Metrx peuvent s'afficher sur l'accueil, à côté de celles de cette machine. Active le partage sur l'autre machine (Paramètres, onglet Réseau), puis ajoute-la depuis la page Sondes avec le code qu'elle affiche. Données montre toutes ses valeurs, et la bulle de la puce dit comment elle va. La connexion reste sur le réseau local et elle est chiffrée, et le partage est désactivé par défaut
 - Dans la page Sondes, une coche décide si chaque sonde affichée est partagée avec les autres machines. Elle ne se voit que quand le partage est actif, et elle est cochée par défaut. Une sonde décochée ou masquée n'est jamais envoyée
-- Graphiques fusionnés : chaque valeur actuelle a son étiquette, avec une icône selon le type de mesure
+- Graphiques : chaque valeur actuelle a une icône selon le type de mesure, et chaque mesure d'un graphique fusionné a son étiquette
 - Graphiques fusionnés : au survol du minimum, de la moyenne et du maximum, une bulle donne ceux de chaque mesure
 - Paramètres : « Noms dans le menu » affiche le nom des pages dans la barre du haut
 - Paramètres : un graphique en direct montre l'effet des réglages des graphiques et des mesures sans quitter la page
 
 ### Corrections
 
+- Les tuiles ne sursautent plus à l'ouverture du mode édition : chaque valeur garde sa place exacte
 - Mises à jour : le pourcentage du téléchargement avance, au lieu de rester à sa première valeur
 - La valeur affichée ne passe plus par un nombre faux quand son unité change, par exemple de 680 MHz à 1,4 GHz
 - Fusionner deux mesures du même GPU affiche leurs deux courbes, au lieu de les mélanger en une seule
