@@ -178,7 +178,8 @@ function readGpus(gpus, detailed, unshared) {
   });
   const isShared = list.some(gpu => Object.keys(gpu).some(key => key !== "unshared"));
 
-  return isShared ? list : undefined;
+  // Une lecture sans aucun GPU part vide : l'autre Metrx garde ceux qu'il connaît
+  return isShared || !gpus.length ? list : undefined;
 }
 
 let cpuInfo = null;
@@ -219,7 +220,7 @@ export async function getSharedMetrics(data, { complete, detailed, unshared }) {
     metrics.gpu = readGpus(gpu, isDetailed, unshared);
   }
   // L'heure ne dépend d'aucune tuile : elle accompagne les autres valeurs, jamais seule
-  if (time && Object.values(metrics).some(Boolean)) {
+  if (time && Object.values(metrics).some(values => values && values.length !== 0)) {
     metrics.time = read(time, SOURCES.time, true);
   }
   return { complete, detailed: isDetailed, ...metrics };

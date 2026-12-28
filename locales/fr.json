@@ -69,6 +69,7 @@
       "unavailable": {
         "tag": "Non disponible",
         "title": "Ta machine ne remonte pas cette valeur",
+        "remoteTitle": "{name} ne remonte pas cette valeur",
         "description": "systeminformation ne la fournit pas pour ce matériel. Tu peux masquer cette tuile depuis ici ou depuis la page Sondes.",
         "hide": "Masquer cette tuile"
       },
