@@ -3,6 +3,7 @@ import { currentPlatform, openDevTools } from "@/api/app";
 import { close, getGnomeButtonPosition, minimize, toggleMaximize } from "@/api/window";
 import SButton from "@/components/c/sButton.vue";
 import SButtonGroup from "@/components/c/sButtonGroup.vue";
+import SFlex from "@/components/c/sFlex.vue";
 import SLayoutHeader from "@/components/c/sLayoutHeader.vue";
 import SPopover from "@/components/c/sPopover.vue";
 import SSpace from "@/components/c/sSpace.vue";
@@ -85,10 +86,10 @@ const themeSelector = computed({
     data-tauri-drag-region="deep">
     <s-popover :disabled="!props.ready" placement="bottom-start" style="max-width: 27em">
       <template #trigger>
-        <div ref="chip" class="header-brand">
+        <s-flex ref="chip" :size="10" :wrap="false" align="center" class="header-brand">
           <chip-mark :closed="!props.ready" :gaze="gaze" :level="level" :size="26" alive />
           <word-mark :height="13" class="brand-name" />
-        </div>
+        </s-flex>
       </template>
       <machines-state :machines="machines" />
     </s-popover>
@@ -198,9 +199,6 @@ const themeSelector = computed({
     padding-left: 0
 
 .header-brand
-  display: flex
-  align-items: center
-  gap: 10px
   padding-right: 14px
   color: var(--mx-text)
 

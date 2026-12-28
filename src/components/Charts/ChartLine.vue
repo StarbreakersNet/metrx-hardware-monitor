@@ -733,15 +733,11 @@ onUnmounted(() => {
             @update:size="emit('update:size', $event)" />
           <s-tooltip>
             <template #trigger>
-              <s-button
-                :aria-label="t('charts.hideTile')"
-                class="chart-hide"
-                size="small"
-                @click="emit('hide')">
-                <template #icon>
-                  <app-icon name="eye-off" />
-                </template>
-                {{ t("charts.hideTile") }}
+              <s-button :aria-label="t('charts.hideTile')" size="small" @click="emit('hide')">
+                <s-flex :size="6" :wrap="false" align="center">
+                  <app-icon name="eye-off" size="18" />
+                  <span class="hide-label">{{ t("charts.hideTile") }}</span>
+                </s-flex>
               </s-button>
             </template>
             {{ t("charts.hideTileHint") }}
@@ -963,11 +959,8 @@ onUnmounted(() => {
   .edit-mode :deep(:is(.last-values, .machine-tag)),
   .chart-edit .chart-skeleton,
   .chart-edit .chart-grip,
-  .chart-hide :deep(.n-button__content)
+  .hide-label
     display: none
-
-  .chart-hide :deep(.n-button__icon)
-    margin: 0
 
   .chart-edit
     inset: 0 10px 0 auto
@@ -1065,10 +1058,4 @@ onUnmounted(() => {
 @container tile (max-height: 91px) and (max-width: 170px)
   .edit-mode :deep(> .n-card-header)
     padding-right: 90px
-
-  .chart-edit :deep(.n-button__content)
-    display: none
-
-  .chart-edit :deep(.n-button__icon)
-    margin: 0
 </style>

@@ -40,10 +40,10 @@ const axes = computed(() => [
   <s-popover trigger="click">
     <template #trigger>
       <s-button :aria-label="t('charts.size.title')" size="small">
-        <template #icon>
-          <app-icon name="dimensions" />
-        </template>
-        {{ size.columns }} × {{ size.rows }}
+        <s-flex :size="6" :wrap="false" align="center">
+          <app-icon name="dimensions" size="18" />
+          <span class="size-label">{{ size.columns }} × {{ size.rows }}</span>
+        </s-flex>
       </s-button>
     </template>
     <s-flex vertical>
@@ -62,3 +62,10 @@ const axes = computed(() => [
     </s-flex>
   </s-popover>
 </template>
+
+<style lang="sass" scoped>
+// Tuiles basses et étroites du mode dashboard (voir ChartLine.vue)
+@container tile (max-height: 91px) and (max-width: 170px)
+  .size-label
+    display: none
+</style>

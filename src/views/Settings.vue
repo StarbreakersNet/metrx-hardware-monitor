@@ -82,7 +82,7 @@ function translateOptions(options) {
               {{ t(`settings.categories.${category.key}`) }}
             </s-flex>
           </template>
-          <div v-if="category.preview && preview" class="live-preview">
+          <s-flex v-if="category.preview && preview" :size="8" class="live-preview" vertical>
             <s-text class="preview-label" depth="3">{{ t("settings.preview") }}</s-text>
             <chart-line
               :buffer-size="user.settings.chartBufferSize"
@@ -95,7 +95,7 @@ function translateOptions(options) {
               :title="t(`charts.titles.${preview.titleKey}`)"
               :unit="preview.unit"
               preview />
-          </div>
+          </s-flex>
           <app-scroll-layout class="settings-scroll">
             <s-list bordered>
               <s-list-item v-for="setting in category.children" :key="setting.key">
@@ -220,9 +220,6 @@ function translateOptions(options) {
     flex-shrink: 0
 
 .live-preview
-  display: flex
-  flex-direction: column
-  gap: 8px
   padding: 1em var(--scrollbar-room) 0 0
 
   // L'aperçu ne dépasse pas 40 % de la fenêtre

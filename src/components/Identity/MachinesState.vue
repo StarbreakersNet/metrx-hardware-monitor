@@ -20,8 +20,14 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <ul class="machines">
-    <li v-for="machine in props.machines" :key="machine.id" class="machine">
+  <s-flex :size="14" class="tw:py-1" role="list" vertical>
+    <s-flex
+      v-for="machine in props.machines"
+      :key="machine.id"
+      :size="12"
+      :wrap="false"
+      class="machine"
+      role="listitem">
       <chip-mark
         :class="{ asleep: !machine.online }"
         :closed="!machine.online"
@@ -39,29 +45,19 @@ const { t } = useI18n();
             {{ other.label }}
           </s-tag>
         </s-flex>
-        <s-text class="small hardware" depth="3">
-          <span v-for="component in machine.hardware" :key="component">{{ component }}</span>
+        <s-text class="small hardware" depth="3" tag="div">
+          <s-flex :size="0">
+            <span v-for="component in machine.hardware" :key="component">{{ component }}</span>
+          </s-flex>
         </s-text>
       </s-flex>
-    </li>
-  </ul>
+    </s-flex>
+  </s-flex>
 </template>
 
 <style lang="sass" scoped>
-.machines
-  display: flex
-  flex-direction: column
-  gap: 14px
-  margin: 0
-  padding: 4px 0
-  list-style: none
-
-.machine
-  display: flex
-  gap: 12px
-
-  :deep(.chip-mark)
-    margin-top: 1px
+.machine :deep(.chip-mark)
+  margin-top: 1px
 
 .asleep
   opacity: .45
@@ -76,14 +72,10 @@ const { t } = useI18n();
   font-size: .85em
 
 // Un composant ne se coupe pas : la ligne passe entre deux
-.hardware
-  display: flex
-  flex-wrap: wrap
+.hardware span
+  white-space: nowrap
 
-  span
-    white-space: nowrap
-
-    &:not(:last-child)::after
-      content: "·"
-      margin: 0 .35em
+  &:not(:last-child)::after
+    content: "·"
+    margin: 0 .35em
 </style>

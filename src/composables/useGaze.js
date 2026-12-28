@@ -17,7 +17,7 @@ export function useGaze(chip, tileId) {
       return;
     }
 
-    const from = chip.value.getBoundingClientRect();
+    const from = (chip.value.$el ?? chip.value).getBoundingClientRect();
     const to = tile.getBoundingClientRect();
     const x = to.left + to.width / 2 - (from.left + 13);
     const y = to.top + to.height / 2 - (from.top + 13);

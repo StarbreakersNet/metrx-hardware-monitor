@@ -124,14 +124,16 @@ async function pair() {
           <s-text depth="3">{{ t("remote.add.searching") }}</s-text>
         </s-list-item>
       </s-list>
-      <form class="address" @submit.prevent="selectAddress()">
-        <s-input
-          v-model:value="address"
-          :aria-label="t('remote.add.address')"
-          :placeholder="t('remote.add.addressPlaceholder')" />
-        <s-button :disabled="!address.trim()" attr-type="submit">
-          {{ t("remote.add.byAddress") }}
-        </s-button>
+      <form @submit.prevent="selectAddress()">
+        <s-flex :size="8" :wrap="false">
+          <s-input
+            v-model:value="address"
+            :aria-label="t('remote.add.address')"
+            :placeholder="t('remote.add.addressPlaceholder')" />
+          <s-button :disabled="!address.trim()" attr-type="submit">
+            {{ t("remote.add.byAddress") }}
+          </s-button>
+        </s-flex>
       </form>
     </s-flex>
 
@@ -167,10 +169,6 @@ async function pair() {
 </template>
 
 <style lang="sass" scoped>
-.address
-  display: flex
-  gap: 8px
-
 .searching
   cursor: default
 

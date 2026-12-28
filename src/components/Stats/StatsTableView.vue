@@ -182,7 +182,7 @@ function rowClassName(row) {
 </script>
 
 <template>
-  <div class="stats-table">
+  <s-flex :size="12" vertical>
     <s-flex :size="[12, 4]" align="center" justify="space-between">
       <s-text depth="3">
         {{ t("stats.tableSummary", { count: totals.count, missing: totals.missing }) }}
@@ -205,15 +205,10 @@ function rowClassName(row) {
       flex-height
       size="small"
       @update:expanded-row-keys="onExpandedChange" />
-  </div>
+  </s-flex>
 </template>
 
 <style lang="sass" scoped>
-.stats-table
-  display: flex
-  flex-direction: column
-  gap: 12px
-
 .table-body
   flex: 1
   min-height: 0

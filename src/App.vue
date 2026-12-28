@@ -122,11 +122,11 @@ onBeforeUnmount(() => {
     inline-theme-disabled>
     <n-loading-bar-provider>
       <n-message-provider :keep-alive-on-hover="true" :max="5" placement="bottom">
-        <s-flex class="main-view" vertical>
+        <s-flex :size="0" class="main-view" vertical>
           <app-header-menu :ready="!loaders.initial.loading" />
           <transition mode="out-in">
             <s-flex v-if="loaders.initial.loading" class="tw:grow">
-              <div class="loading-view tw:fixed tw:size-full">
+              <s-flex align="center" class="loading-view tw:fixed tw:size-full" justify="center">
                 <loader-spinner :size-ratio="7">
                   <s-flex align="center" class="loader-title" vertical>
                     <chip-mark :size="220" class="loader-img" closed />
@@ -136,7 +136,7 @@ onBeforeUnmount(() => {
                     </transition>
                   </s-flex>
                 </loader-spinner>
-              </div>
+              </s-flex>
             </s-flex>
             <s-layout v-else>
               <s-layout has-sider position="absolute">
@@ -187,7 +187,6 @@ onBeforeUnmount(() => {
 .main-view
   container: window / size
   height: 100vh
-  gap: unset !important
   background: var(--mx-bg)
 
 .router-wrapper
@@ -201,10 +200,6 @@ onBeforeUnmount(() => {
     height: 100%
 
 .loading-view
-  display: flex
-  justify-content: center
-  align-items: center
-
   .loader-title
     font-family: var(--mx-font-display)
 
