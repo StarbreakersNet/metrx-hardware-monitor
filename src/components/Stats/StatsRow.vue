@@ -1,4 +1,5 @@
 <script setup>
+import SFlex from "@/components/c/sFlex.vue";
 import SText from "@/components/c/sText.vue";
 import StatsValue from "@/components/Stats/StatsValue.vue";
 
@@ -20,20 +21,17 @@ const props = defineProps({
 </script>
 
 <template>
-  <div class="stats-row">
+  <s-flex :size="8" :wrap="false" align="center" class="stats-row">
     <span class="row-label">{{ props.row.label }}</span>
     <s-text v-if="props.showKey" :title="props.row.key" class="row-key" code depth="3">
       {{ props.row.key }}
     </s-text>
     <stats-value :row="props.row" :show-bar="props.showBar" class="row-value" />
-  </div>
+  </s-flex>
 </template>
 
 <style lang="sass" scoped>
 .stats-row
-  display: flex
-  align-items: center
-  gap: 8px
   min-height: 32px
   padding: 4px 0
   box-sizing: border-box

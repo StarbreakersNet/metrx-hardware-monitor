@@ -192,8 +192,19 @@ async function copyJson() {
 
 <template>
   <app-page filled>
-    <div ref="box" :class="{ 'is-wide': isWide }" class="data-box">
-      <div class="data-side">
+    <s-flex
+      ref="box"
+      :class="{ 'is-wide': isWide }"
+      :size="isWide ? 16 : 12"
+      :vertical="!isWide"
+      :wrap="false"
+      class="data-box">
+      <s-flex
+        :align="isWide ? 'stretch' : 'center'"
+        :size="isWide ? 12 : 16"
+        :vertical="isWide"
+        :wrap="false"
+        class="data-side">
         <s-select
           v-if="remote.machines.length"
           :aria-label="t('probes.machines')"
@@ -217,9 +228,9 @@ async function copyJson() {
             </s-flex>
           </s-tab>
         </s-tabs>
-      </div>
+      </s-flex>
 
-      <div class="data-content">
+      <s-flex :size="0" class="data-content" vertical>
         <div class="page-bar">
           <s-radio-group v-model:value="view" :aria-label="t('stats.views.label')" class="views">
             <s-radio-button
@@ -303,28 +314,18 @@ async function copyJson() {
               :show-keys="user.settings.showStatsKeys" />
           </app-spin>
         </app-scroll-layout>
-      </div>
-    </div>
+      </s-flex>
+    </s-flex>
   </app-page>
 </template>
 
 <style lang="sass" scoped>
 .data-box
-  display: flex
-  flex-direction: column
-  gap: 12px
   flex: 1
   min-height: 0
 
-  &.is-wide
-    flex-direction: row
-    gap: 16px
-
 .data-side
-  display: flex
   flex-shrink: 0
-  align-items: center
-  gap: 16px
 
 .machine-select
   flex-shrink: 0
@@ -334,26 +335,18 @@ async function copyJson() {
   flex: 1
   min-width: 0
 
-.is-wide
-  .data-side
-    flex-direction: column
-    align-items: stretch
-    gap: 12px
+.is-wide .data-tabs
+  flex: none
+  width: auto
 
-  .data-tabs
-    flex: none
-    width: auto
-
-    :deep(.n-tabs-nav)
-      flex: 1
+  :deep(.n-tabs-nav)
+    flex: 1
 
 .tab-count
   margin-left: auto
   font-variant-numeric: tabular-nums
 
 .data-content
-  display: flex
-  flex-direction: column
   flex: 1
   min-width: 0
   min-height: 0

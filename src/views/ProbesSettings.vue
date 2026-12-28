@@ -210,7 +210,13 @@ function showAll() {
 
 <template>
   <app-page filled>
-    <div ref="box" :class="{ 'is-wide': isWide }" class="probes-box">
+    <s-flex
+      ref="box"
+      :class="{ 'is-wide': isWide }"
+      :size="isWide ? 16 : 12"
+      :vertical="!isWide"
+      :wrap="false"
+      class="probes-box">
       <s-tabs
         v-if="remote.machines.length"
         v-model:value="tab"
@@ -232,8 +238,8 @@ function showAll() {
         </s-tab>
       </s-tabs>
 
-      <div class="probes-content">
-        <div class="page-bar">
+      <s-flex :size="0" class="probes-content" vertical>
+        <s-flex :size="8" align="center">
           <s-flex :size="[16, 0]" class="counters">
             <span v-for="counter in counters" :key="counter.key">
               <s-text
@@ -275,9 +281,9 @@ function showAll() {
               </s-flex>
             </app-help>
           </s-flex>
-        </div>
+        </s-flex>
 
-        <div v-if="machine" class="machine-bar">
+        <s-flex v-if="machine" :size="12" :wrap="false" align="center" class="machine-bar">
           <app-icon :name="getPlatformIcon(machine.platform)" size="1.5em" />
           <s-flex :size="0" class="machine-name" vertical>
             <s-text strong>{{ machine.name }}</s-text>
@@ -297,7 +303,7 @@ function showAll() {
             </template>
             {{ t("remote.forgetConfirm", { name: machine.name }) }}
           </s-popconfirm>
-        </div>
+        </s-flex>
 
         <app-scroll-layout class="page-scroll">
           <s-empty
@@ -383,23 +389,16 @@ function showAll() {
             </app-masonry>
           </app-spin>
         </app-scroll-layout>
-      </div>
-    </div>
+      </s-flex>
+    </s-flex>
     <add-machine-modal v-model:show="showAddModal" @added="onMachineAdded($event)" />
   </app-page>
 </template>
 
 <style lang="sass" scoped>
 .probes-box
-  display: flex
-  flex-direction: column
-  gap: 12px
   flex: 1
   min-height: 0
-
-  &.is-wide
-    flex-direction: row
-    gap: 16px
 
 .machine-tabs
   flex-shrink: 0
@@ -409,27 +408,16 @@ function showAll() {
   max-width: 16em
 
 .probes-content
-  display: flex
-  flex-direction: column
   flex: 1
   min-width: 0
   min-height: 0
 
 .machine-bar
-  display: flex
-  align-items: center
-  gap: 12px
   padding: 10px 0 2px
 
 .machine-name
   margin-right: auto
   min-width: 0
-
-.page-bar
-  display: flex
-  flex-wrap: wrap
-  align-items: center
-  gap: 8px
 
 .counters
   margin-right: auto

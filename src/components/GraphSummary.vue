@@ -3,6 +3,7 @@ import AppSpin from "@/components/AppSpin.vue";
 import SButton from "@/components/c/sButton.vue";
 import SCard from "@/components/c/sCard.vue";
 import SEmpty from "@/components/c/sEmpty.vue";
+import SFlex from "@/components/c/sFlex.vue";
 import SText from "@/components/c/sText.vue";
 import STooltip from "@/components/c/sTooltip.vue";
 import ChartLine from "@/components/Charts/ChartLine.vue";
@@ -290,7 +291,7 @@ function hideChart({ id, mergedGraphs = [] }) {
     </app-spin>
     <transition name="insert">
       <s-card v-if="editMode" class="edit-bar" size="small">
-        <div class="edit-content">
+        <s-flex :size="8" :wrap="false" align="center">
           <s-text class="edit-hint" depth="3">{{ t("charts.organizeHint") }}</s-text>
           <s-tooltip v-for="action in editActions" :key="action.icon" :disabled="isWide">
             <template #trigger>
@@ -303,7 +304,7 @@ function hideChart({ id, mergedGraphs = [] }) {
             </template>
             {{ action.label }}
           </s-tooltip>
-        </div>
+        </s-flex>
       </s-card>
     </transition>
     <graph-summary-merge-modal v-model:show="showMergeModal" />
@@ -348,11 +349,6 @@ function hideChart({ id, mergedGraphs = [] }) {
   max-width: calc(100% - 32px)
   margin: auto
   box-shadow: 0 6px 24px rgba(0, 0, 0, .35)
-
-.edit-content
-  display: flex
-  align-items: center
-  gap: 8px
 
 .edit-hint
   margin-right: 8px
