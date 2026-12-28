@@ -24,6 +24,7 @@ const props = defineProps({
 .scroll-layout-container
   --gradient-color: v-bind(props.color)
   --gradient-size: v-bind(props.size)
+  --bottom-bar-room: 80px
 
   background: var(--gradient-color)
   overflow: auto
@@ -63,6 +64,9 @@ const props = defineProps({
       padding-bottom: 0
 
   // Rien ne passe sous le bas de la page : le fondu flouterait son contenu
-  &:has(.app-page.is-fixed):after
+  &:has(.app-page.is-fixed:not(.has-bottom-bar)):after
     display: none
+
+  &:has(.app-page.is-fixed.has-bottom-bar) > :deep(* > * > .n-scrollbar-content)
+    height: calc(100% + var(--bottom-bar-room))
 </style>

@@ -16,6 +16,14 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  /**
+   * Une barre flotte en bas de la page : on peut défiler assez pour voir ce qu'elle couvre, et le
+   * contenu garde sa taille, même dans une page `fixed`
+   */
+  bottomBar: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const isFilled = computed(() => props.filled || props.fixed);
@@ -23,7 +31,7 @@ const isFilled = computed(() => props.filled || props.fixed);
 
 <template>
   <s-flex
-    :class="{ 'is-filled': isFilled, 'is-fixed': props.fixed }"
+    :class="{ 'is-filled': isFilled, 'is-fixed': props.fixed, 'has-bottom-bar': props.bottomBar }"
     :size="isFilled ? 0 : 'large'"
     :wrap="!isFilled"
     class="app-page"
@@ -48,4 +56,10 @@ const isFilled = computed(() => props.filled || props.fixed);
 .is-fixed
   box-sizing: border-box
   padding-bottom: 1em
+
+.has-bottom-bar
+  padding-bottom: var(--bottom-bar-room)
+
+  &.is-fixed
+    padding-bottom: calc(1em + var(--bottom-bar-room))
 </style>

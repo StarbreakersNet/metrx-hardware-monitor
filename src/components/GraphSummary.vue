@@ -40,8 +40,6 @@ const LABELS_MIN_WIDTH = 790;
 const page = ref(null);
 const isWide = useMinWidth(page, LABELS_MIN_WIDTH);
 
-// Hauteur que la barre du mode édition prend aux tuiles : elle ne doit pas changer leur disposition
-const EDIT_ROOM = 80;
 const gridBox = ref(null);
 const gridSize = useElementSize(gridBox);
 
@@ -68,7 +66,7 @@ const layout = computed(() =>
   getChartLayout(tiles.value, {
     columns: user.settings.chartColumns ?? 2,
     width: gridSize.width,
-    height: isDashboard.value ? gridSize.height + (editMode.value ? EDIT_ROOM : 0) : undefined,
+    height: isDashboard.value ? gridSize.height : undefined,
   })
 );
 
@@ -237,7 +235,7 @@ function hideChart({ id, mergedGraphs = [] }) {
 </script>
 
 <template>
-  <app-page ref="page" :class="{ 'is-editing': editMode }" :fixed="isDashboard">
+  <app-page ref="page" :bottom-bar="editMode" :fixed="isDashboard">
     <app-spin :show="!hasMetrics" class="graph-spin">
       <div ref="gridBox" class="graph-box">
         <vue-draggable
@@ -339,13 +337,6 @@ function hideChart({ id, mergedGraphs = [] }) {
 
   .graph-box
     height: 100%
-
-// La dernière rangée peut remonter au-dessus de la barre
-.is-editing
-  padding-bottom: 80px
-
-  &.is-fixed
-    padding-bottom: calc(1em + v-bind(EDIT_ROOM) * 1px)
 
 .edit-bar
   position: fixed
