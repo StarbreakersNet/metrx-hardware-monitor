@@ -43,7 +43,7 @@ function createMachineState() {
         }),
         ...remote.entries,
       ],
-      user.settings.chartsHidden
+      user.settings
     )
   );
 

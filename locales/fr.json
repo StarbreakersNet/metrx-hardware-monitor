@@ -297,7 +297,7 @@
       "keys": "Clés"
     },
     "probes": {
-      "description": "Choisis les tuiles affichées sur l'accueil. Une métrique que ta machine ne remonte pas reste visible avec la mention « Non disponible », sauf si tu la masques.",
+      "description": "Choisis les tuiles affichées sur l'accueil. Une métrique que ta machine ne remonte pas est masquée au départ, active-la pour l'afficher quand même.",
       "hideUnavailable": "Masquer les non disponibles",
       "showAll": "Tout afficher",
       "counters": {

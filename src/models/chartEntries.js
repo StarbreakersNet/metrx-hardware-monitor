@@ -35,8 +35,8 @@ export function getSerieIcon(id) {
  * page Sondes partagent cette liste.
  *
  * Chaque tuile d'une source collectée est listée, même quand la machine ne remonte pas sa valeur :
- * elle est alors `available: false` et s'affiche « Non disponible ». C'est l'utilisateur qui
- * choisit de la masquer (page Sondes), Metrx ne réinterprète pas ce que remonte systeminformation.
+ * elle est alors `available: false` et s'affiche « Non disponible ». Celle de cette machine est
+ * masquée une fois pour toutes si aucune valeur n'arrive (voir `settleTiles`, stores/system.js).
  *
  * L'id (ordre, fusions, masquage) repose sur la clé du titre (`charts.titles.*`) et la
  * description, et non sur le texte traduit : changer de langue ne fait pas perdre la
@@ -191,14 +191,24 @@ export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
   return list;
 }
 
-/** Tuiles affichées sur l'accueil : toutes, sauf celles que l'utilisateur a masquées */
-export function getVisibleEntries(entries, chartsHidden) {
-  return entries.filter(entry => !chartsHidden?.[entry.id]);
+/**
+ * Masquée (`chartsHidden`), ou sans valeur et pas encore décidée (`chartsSettled`) : la montrer
+ * pour la masquer quelques secondes plus tard ferait bouger l'accueil au premier lancement.
+ */
+export function isEntryHidden(entry, { chartsHidden, chartsSettled }) {
+  const isPending = !entry.machine && !entry.available && !chartsSettled[entry.id];
+
+  return Boolean(chartsHidden[entry.id]) || isPending;
+}
+
+/** Tuiles affichées sur l'accueil */
+export function getVisibleEntries(entries, settings) {
+  return entries.filter(entry => !isEntryHidden(entry, settings));
 }
 
 /** Tuiles qu'on peut fusionner : affichées et dont la machine remonte la valeur */
-export function getMergeableEntries(entries, chartsHidden) {
-  return getVisibleEntries(entries, chartsHidden).filter(entry => entry.available);
+export function getMergeableEntries(entries, settings) {
+  return getVisibleEntries(entries, settings).filter(entry => entry.available);
 }
 
 /**

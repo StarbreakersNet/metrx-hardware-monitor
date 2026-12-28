@@ -82,7 +82,6 @@ const gridStyle = computed(() => ({
 }));
 
 function setSummary() {
-  // Tuiles masquées depuis la page Sondes exclues ; les non disponibles restent affichées
   let list = getVisibleEntries(
     [
       ...getChartEntries(system.metrics, {
@@ -91,7 +90,7 @@ function setSummary() {
       }),
       ...remote.entries,
     ],
-    user.settings.chartsHidden
+    user.settings
   ).map(entry => ({
     ...entry,
     title: t(`charts.titles.${entry.titleKey}`),
@@ -109,7 +108,7 @@ function processMergedCharts(list) {
   // Seules les tuiles dont la valeur est remontée se fusionnent
   const merges = getActiveMerges(
     user.settings.chartsMerged,
-    getMergeableEntries(list, user.settings.chartsHidden)
+    getMergeableEntries(list, user.settings)
   );
   const mergedIds = Object.values(merges).flat();
   const filteredList = list.filter(item => !mergedIds.includes(item.id));

@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Edit mode: each tile can be hidden, and a bar at the bottom of the window replaces the round menu, with each action spelled out when the window is wide enough
 - Data: the components are tabs, the rows are more compact and the toolbar stays in place when the page scrolls
 - Probes: the counters and actions fit on one line, and every tile is visible without scrolling at the default window size
+- A probe the machine does not report is hidden from the home page by default, as with "Hide this tile". Turn it on in the Probes page to show it
 - Data and Probes: the systeminformation keys are hidden by default, and each page has its switch to show them. Probes did not have one. If you had left them on in Data, turn the switch back on
 - About is centered in the window
 - Settings: they are sorted into General, Appearance, Charts, Metrics, Updates and Reset, with the tabs on the side when the window is wide enough. Only the options scroll, the tabs stay in place

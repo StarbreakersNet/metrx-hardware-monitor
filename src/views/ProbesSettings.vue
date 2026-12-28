@@ -25,7 +25,7 @@ import MachineIcon from "@/components/Remote/MachineIcon.vue";
 import AppHelp from "@/components/Utils/AppHelp.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useMinWidth } from "@/composables/useMinWidth";
-import { getChartEntries } from "@/models/chartEntries";
+import { getChartEntries, isEntryHidden } from "@/models/chartEntries";
 import { getPlatformIcon, getPlatformName } from "@/models/platforms";
 import { getMachineId, isRemoteIntelMac } from "@/models/remoteEntries";
 import { UNITS } from "@/models/units";
@@ -86,10 +86,13 @@ async function forgetMachine({ id }) {
 }
 
 function isHidden(entry) {
-  return Boolean(user.settings.chartsHidden[entry.id]);
+  return isEntryHidden(entry, user.settings);
 }
 
 function setVisible(entry, visible) {
+  if (!entry.machine) {
+    user.settings.chartsSettled[entry.id] = true;
+  }
   if (visible) {
     delete user.settings.chartsHidden[entry.id];
   } else {
@@ -207,6 +210,7 @@ function showAll() {
   Object.keys(user.settings.chartsHidden)
     .filter(id => getMachineId(id) === machineId)
     .forEach(id => delete user.settings.chartsHidden[id]);
+  entries.value.forEach(entry => setVisible(entry, true));
 }
 </script>
 
@@ -344,7 +348,7 @@ function showAll() {
                       </s-flex>
                       <template #suffix>
                         <s-flex :wrap="false" align="center">
-                          <s-tag v-if="row.hidden" size="small">
+                          <s-tag v-if="row.hidden && row.entry.available" size="small">
                             {{ t("probes.hiddenTag") }}
                           </s-tag>
                           <s-flex

@@ -297,7 +297,7 @@
       "keys": "Keys"
     },
     "probes": {
-      "description": "Choose the tiles shown on the home page. A metric your machine does not report stays visible as “Unavailable”, unless you hide it.",
+      "description": "Choose the tiles shown on the home page. A metric your machine does not report is hidden at first, turn it on to show it anyway.",
       "hideUnavailable": "Hide unavailable",
       "showAll": "Show all",
       "counters": {

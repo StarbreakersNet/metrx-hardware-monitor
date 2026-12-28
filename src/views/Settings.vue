@@ -53,7 +53,7 @@ const preview = computed(() =>
       cpuInfo: system.info.cpu,
       cpuPeakClock: system.cpuPeakClock,
     }),
-    user.settings.chartsHidden
+    user.settings
   ).find(entry => entry.available)
 );
 
