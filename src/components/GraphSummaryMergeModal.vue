@@ -34,10 +34,7 @@ const { t } = useI18n();
 // Mêmes graphiques que l'accueil (GraphSummary.vue) : on ne propose que les tuiles affichées
 // dont la valeur est remontée
 const entries = computed(() =>
-  getMergeableEntries(
-    [...getChartEntries(system.metrics), ...remote.entries],
-    user.settings.chartsHidden
-  )
+  getMergeableEntries([...getChartEntries(system.metrics), ...remote.entries], user.settings)
 );
 const activeMerges = computed(() => getActiveMerges(user.settings.chartsMerged, entries.value));
 
