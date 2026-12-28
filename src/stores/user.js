@@ -40,6 +40,8 @@ function getDefaultUserSettings() {
     chartsSizes: {},
     chartsMerged: {},
     chartsColors: {},
+    // Couleurs choisies pour les autres Metrx : id de la machine → couleur (voir useMachineColors)
+    machinesColors: {},
     // Tuiles masquées par l'utilisateur (page Sondes) : id → true. Toutes sont visibles par défaut
     chartsHidden: {},
     // Tuiles de cette machine que les autres Metrx ne reçoivent pas : id → true. Une tuile masquée
@@ -92,6 +94,10 @@ export const useUserStore = defineStore(
       desktopListenerRegistered = true;
     }
 
+    const currentTheme = computed(() =>
+      settings.theme === "system" ? settings.osTheme : settings.theme
+    );
+
     /**
      * Intervalle effectif des courbes : jamais plus court que celui des sondes, sinon les
      * nouveaux points répéteraient la même valeur.
@@ -111,6 +117,7 @@ export const useUserStore = defineStore(
       desktop,
       settings,
       isEnvDev,
+      currentTheme,
       chartInterval,
       resetAllSettings,
       getDefaultUpdateChannel,

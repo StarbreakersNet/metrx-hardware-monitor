@@ -1,11 +1,12 @@
 <script setup>
 import AppIcon from "@/components/Utils/AppIcon.vue";
-import { useMachineColorsStore } from "@/stores/machineColors";
+import { useMachineColors } from "@/composables/useMachineColors";
 
 /** Icône d'un autre Metrx, à sa couleur : la même partout où il apparaît */
 const props = defineProps({
-  machineId: {
-    type: String,
+  // { id, name }
+  machine: {
+    type: Object,
     required: true,
   },
   online: {
@@ -14,11 +15,11 @@ const props = defineProps({
   },
 });
 
-const colors = useMachineColorsStore();
+const { getColor } = useMachineColors();
 </script>
 
 <template>
   <app-icon
     :name="props.online ? 'access-point' : 'access-point-off'"
-    :style="{ color: colors.getColor(props.machineId), flexShrink: 0 }" />
+    :style="{ color: getColor(props.machine), flexShrink: 0 }" />
 </template>

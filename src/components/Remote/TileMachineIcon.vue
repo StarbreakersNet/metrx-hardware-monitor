@@ -24,7 +24,7 @@ const status = computed(() =>
     <template #trigger>
       <machine-icon
         :aria-label="status"
-        :machine-id="props.machine.id"
+        :machine="props.machine"
         :online="props.machine.online"
         class="tile-machine-icon"
         role="img" />

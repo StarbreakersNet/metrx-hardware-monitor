@@ -335,6 +335,8 @@
         "incompatible": "Incompatible version"
       },
       "sharesNothing": "Shares no probe",
+      "color": "Color",
+      "defaultColor": "Default color",
       "added": "Machine added. Its usage and temperatures are on the home page.",
       "forget": "Remove",
       "forgetConfirm": "Remove {name} and its tiles?",

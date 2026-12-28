@@ -131,7 +131,7 @@ function onSerieColorRemove(serie) {
           </s-color-picker>
           <machine-icon
             v-if="isMerged && lastValue.machine"
-            :machine-id="lastValue.machine.id"
+            :machine="lastValue.machine"
             :online="lastValue.machine.online"
             class="remote-mark"
             size="18" />

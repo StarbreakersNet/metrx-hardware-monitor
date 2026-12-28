@@ -335,6 +335,8 @@
         "incompatible": "Version incompatible"
       },
       "sharesNothing": "Ne partage aucune sonde",
+      "color": "Couleur",
+      "defaultColor": "Couleur par défaut",
       "added": "Machine ajoutée. Son utilisation et ses températures sont sur l'accueil.",
       "forget": "Retirer",
       "forgetConfirm": "Retirer {name} et ses tuiles ?",

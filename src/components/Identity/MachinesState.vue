@@ -38,7 +38,7 @@ const { t } = useI18n();
       <s-flex :size="0" class="machine-text" vertical>
         <s-flex :size="6" :wrap="false" align="center">
           <s-text strong>{{ machine.name }}</s-text>
-          <machine-icon v-if="machine.isRemote" :machine-id="machine.id" :online="machine.online" />
+          <machine-icon v-if="machine.isRemote" :machine="machine" :online="machine.online" />
         </s-flex>
         <s-text :depth="machine.online ? 1 : 3" :type="TYPES[machine.level]">
           {{ machine.sentence }}

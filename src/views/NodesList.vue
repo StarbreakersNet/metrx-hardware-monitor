@@ -77,7 +77,7 @@ function renderMachine({ value, label, online }) {
   return h(SFlex, { align: "center", size: 8, wrap: false }, () => [
     value === LOCAL
       ? h(AppIcon, { name: "device-desktop" })
-      : h(MachineIcon, { machineId: value, online }),
+      : h(MachineIcon, { machine: { id: value, name: label }, online }),
     label,
   ]);
 }
