@@ -17,7 +17,7 @@ import AppScrollLayout from "@/components/Layouts/AppScrollLayout.vue";
 import StatsDetailedView from "@/components/Stats/StatsDetailedView.vue";
 import StatsSummaryView from "@/components/Stats/StatsSummaryView.vue";
 import StatsTableView from "@/components/Stats/StatsTableView.vue";
-import MachineBadge from "@/components/Remote/MachineBadge.vue";
+import MachineIcon from "@/components/Remote/MachineIcon.vue";
 import AppHelp from "@/components/Utils/AppHelp.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useMinWidth } from "@/composables/useMinWidth";
@@ -77,7 +77,7 @@ function renderMachine({ value, label, online }) {
   return h(SFlex, { align: "center", size: 8, wrap: false }, () => [
     value === LOCAL
       ? h(AppIcon, { name: "device-desktop" })
-      : h(MachineBadge, { machineId: value, online }),
+      : h(MachineIcon, { machineId: value, online }),
     label,
   ]);
 }

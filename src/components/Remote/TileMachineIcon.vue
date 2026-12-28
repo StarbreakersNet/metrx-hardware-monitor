@@ -1,6 +1,6 @@
 <script setup>
 import STooltip from "@/components/c/sTooltip.vue";
-import MachineBadge from "@/components/Remote/MachineBadge.vue";
+import MachineIcon from "@/components/Remote/MachineIcon.vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -22,11 +22,11 @@ const status = computed(() =>
 <template>
   <s-tooltip>
     <template #trigger>
-      <machine-badge
+      <machine-icon
         :aria-label="status"
         :machine-id="props.machine.id"
         :online="props.machine.online"
-        class="machine-tag"
+        class="tile-machine-icon"
         role="img" />
     </template>
     {{ props.machine.name }}

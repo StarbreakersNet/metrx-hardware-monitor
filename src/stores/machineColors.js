@@ -32,9 +32,7 @@ export const useMachineColorsStore = defineStore(
     }
 
     function getColor(id) {
-      const color = `--mx-machine-${numbers.value[id]}`;
-
-      return { main: `var(${color})`, soft: `var(${color}-soft)` };
+      return `var(--mx-machine-${numbers.value[id]})`;
     }
 
     return { numbers, assign, release, getColor };
