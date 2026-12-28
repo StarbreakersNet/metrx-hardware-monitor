@@ -1,6 +1,11 @@
 import remoteApi from "@/api/remote";
 import { SOURCE_PARAMS } from "@/models/metricSources";
-import { getMachineId, getRemoteEntries, isShownByDefault } from "@/models/remoteEntries";
+import {
+  getMachineId,
+  getRemoteEntries,
+  isShownByDefault,
+  keepKnownGpus,
+} from "@/models/remoteEntries";
 import { useUserStore } from "@/stores/user";
 import { defineStore } from "pinia";
 import { computed, reactive, ref, shallowReactive, watch } from "vue";
@@ -28,6 +33,9 @@ export const useRemoteStore = defineStore(
     /** Ids des tuiles déjà reçues de chaque machine : les nouvelles suivent `isShownByDefault` */
     const knownTiles = ref({});
 
+    /** Par machine, borne haute des tuiles qui ont déjà eu une valeur (voir `getRemoteEntries`) */
+    const seenMaxima = ref({});
+
     /** Machine ouverte par chaque page qui montre toutes ses sources : { id, detailed } */
     const openedMachines = reactive({});
 
@@ -37,11 +45,10 @@ export const useRemoteStore = defineStore(
       Object.fromEntries(
         machines.value.map(machine => [
           machine.id,
-          getRemoteEntries(
-            machine,
-            metrics[machine.id] ?? snapshots.value[machine.id] ?? {},
-            peakClocks[machine.id]
-          ),
+          getRemoteEntries(machine, metrics[machine.id] ?? snapshots.value[machine.id] ?? {}, {
+            cpuPeakClock: peakClocks[machine.id],
+            seenMaxima: seenMaxima.value[machine.id],
+          }),
         ])
       )
     );
@@ -98,26 +105,36 @@ export const useRemoteStore = defineStore(
       watch(unshared, ids => remoteApi.setUnshared(ids), { immediate: true });
     }
 
-    function storeMetrics({ id, metrics: received }) {
+    function storeMetrics({ id, metrics: payload }) {
       const machine = machines.value.find(item => item.id === id);
 
       if (!machine) {
         return;
       }
 
+      const known = metrics[id] ?? snapshots.value[id];
+      const received = keepKnownGpus(payload, known);
+
       peakClocks[id] = Math.max(peakClocks[id] ?? 0, received.cpuCurrentSpeed?.avg ?? 0);
       // Les sources qui ne sont plus demandées gardent leur dernière valeur : leurs tuiles restent
       // connues de la page Sondes
-      metrics[id] = received.complete
-        ? received
-        : { ...(metrics[id] ?? snapshots.value[id]), ...received };
+      metrics[id] = received.complete ? received : { ...known, ...received };
 
-      const list = getRemoteEntries(machine, metrics[id], peakClocks[id]);
+      const list = getRemoteEntries(machine, metrics[id], { cpuPeakClock: peakClocks[id] });
 
+      rememberSeenTiles(id, list);
       if (!snapshots.value[id] || !hasSameTiles(id, list)) {
         hideNewTiles(id, list);
         snapshots.value[id] = metrics[id];
       }
+    }
+
+    function rememberSeenTiles(id, list) {
+      const maxima = (seenMaxima.value[id] ??= {});
+
+      list
+        .filter(entry => entry.available && maxima[entry.id] !== (entry.max ?? null))
+        .forEach(entry => (maxima[entry.id] = entry.max ?? null));
     }
 
     function hideNewTiles(id, list) {
@@ -155,6 +172,7 @@ export const useRemoteStore = defineStore(
       delete metrics[id];
       delete snapshots.value[id];
       delete knownTiles.value[id];
+      delete seenMaxima.value[id];
       delete peakClocks[id];
       forgetTiles(id);
     }
@@ -163,7 +181,13 @@ export const useRemoteStore = defineStore(
       const { settings } = user;
       const isForgotten = key => getMachineId(key) === machineId;
 
-      [settings.chartsHidden, settings.chartsOrder, settings.chartsMerged, settings.chartsColors]
+      [
+        settings.chartsHidden,
+        settings.chartsOrder,
+        settings.chartsSizes,
+        settings.chartsMerged,
+        settings.chartsColors,
+      ]
         .flatMap(map => Object.keys(map).map(key => [map, key]))
         .filter(([, key]) => isForgotten(key))
         .forEach(([map, key]) => delete map[key]);
@@ -178,6 +202,7 @@ export const useRemoteStore = defineStore(
       state,
       snapshots,
       knownTiles,
+      seenMaxima,
       machines,
       entries,
       entriesByMachine,
@@ -188,5 +213,5 @@ export const useRemoteStore = defineStore(
       forget,
     };
   },
-  { persist: { pick: ["snapshots", "knownTiles"] } }
+  { persist: { pick: ["snapshots", "knownTiles", "seenMaxima"] } }
 );
