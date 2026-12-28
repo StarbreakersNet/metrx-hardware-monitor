@@ -24,7 +24,19 @@ const REQUESTS = [
     },
   },
   // Mesures pour les autres Metrx : pas d'`id`, la réponse est l'évènement `share`
-  { method: "share", params: { sources: ["currentLoad", "mem"], interval: 1000, detailed: false } },
+  {
+    method: "share",
+    params: {
+      revision: 1,
+      collection: {
+        sources: [],
+        interval: 1000,
+        detailed: false,
+        complete: true,
+        unshared: ["usage#ram"],
+      },
+    },
+  },
 ];
 
 const sidecarPath = process.argv[2];
@@ -62,6 +74,11 @@ createInterface({ input: sidecar.stdout }).on("line", line => {
 
   if (message.error) {
     console.error(`❌ Erreur pour la requête ${message.id} : ${message.error}`);
+    process.exit(1);
+  }
+
+  if (message.event === "share" && (!message.payload.currentLoad || message.payload.mem)) {
+    console.error("❌ Les mesures partagées ne suivent pas ce qui a été demandé");
     process.exit(1);
   }
 

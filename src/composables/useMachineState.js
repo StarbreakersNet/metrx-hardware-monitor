@@ -64,6 +64,7 @@ function createMachineState() {
         name,
         status,
         online: status === "online",
+        sharesNothing: remote.sharesNothing({ id, status }),
         cpu: metrics.cpu,
         metrics,
         entries: getMachineEntries(entries.value, id),
@@ -90,6 +91,9 @@ function createMachineState() {
   function getSentence(machine, alert) {
     if (!machine.online) {
       return t(`remote.status.${machine.status}`);
+    }
+    if (machine.sharesNothing) {
+      return t("remote.sharesNothing");
     }
     if (!alert) {
       return t("state.calm");

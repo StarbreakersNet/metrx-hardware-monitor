@@ -316,6 +316,11 @@ function getNote(sourceKey, key, info) {
   return "";
 }
 
+/** Valeur qu'un autre Metrx ne partage pas : elle ne s'affiche pas, au lieu de « Non remonté » */
+function isUnshared(data, key) {
+  return Boolean(data?.unshared?.includes(key));
+}
+
 /** Champs connus puis champs supplémentaires renvoyés par la lib (tableaux et objets exclus) */
 function getFields(source, data) {
   const known = new Set(source.fields.map(item => item.key.split(".")[0]));
@@ -325,7 +330,7 @@ function getFields(source, data) {
     .filter(([, value]) => value === null || typeof value !== "object")
     .map(([key, value]) => field(key, guessFormat(value)));
 
-  return [...source.fields, ...extra];
+  return [...source.fields, ...extra].filter(item => !isUnshared(data, item.key));
 }
 
 function getSourceItems(source, metrics, info) {
@@ -385,6 +390,11 @@ export function getStatSections(metrics, info) {
 
 function getFigure(source, data, info) {
   const { key, sub = [], progress, format } = source.figure;
+
+  if (isUnshared(data, key)) {
+    return null;
+  }
+
   const main = source.fields.find(item => item.key === key);
   const row = makeRow({
     id: key,
@@ -483,28 +493,35 @@ export function getStatSummary(metrics, info) {
         summaryRow("cpu.physicalCores", "stats.summary.cores", cores, "text"),
         summaryRow("cpu.cores", "stats.summary.logicalProcessors", cpu.cores, "count"),
         summaryRow("cpu.socket", "stats.summary.socket", cpu.socket),
-        summaryRow("currentLoad.currentLoad", "stats.summary.usage", load?.currentLoad, "percent", {
-          percent: load?.currentLoad,
-        }),
-        summaryRow(
-          "cpuTemperature.main",
-          "stats.summary.temperature",
-          temperature?.main,
-          "celsius",
-          {
-            percent: temperature?.main,
-          }
-        ),
-        summaryRow("cpuCurrentSpeed.avg", "stats.summary.clock", speed?.avg, "gigahertz", {
-          note: getNote("cpuCurrentSpeed", "avg", info),
-        }),
+        load &&
+          summaryRow(
+            "currentLoad.currentLoad",
+            "stats.summary.usage",
+            load.currentLoad,
+            "percent",
+            {
+              percent: load.currentLoad,
+            }
+          ),
+        temperature &&
+          summaryRow(
+            "cpuTemperature.main",
+            "stats.summary.temperature",
+            temperature.main,
+            "celsius",
+            { percent: temperature.main }
+          ),
+        speed &&
+          summaryRow("cpuCurrentSpeed.avg", "stats.summary.clock", speed.avg, "gigahertz", {
+            note: getNote("cpuCurrentSpeed", "avg", info),
+          }),
         summaryRow(
           "cpu.virtualization",
           "stats.summary.virtualization",
           info.cpu?.virtualization,
           "boolean"
         ),
-      ],
+      ].filter(Boolean),
     });
   }
 
@@ -542,7 +559,7 @@ export function getStatSummary(metrics, info) {
         summaryRow("clockCore", "stats.summary.clock", controller.clockCore, "megahertz"),
         summaryRow("powerDraw", "stats.summary.power", controller.powerDraw, "watt"),
         summaryRow("fanSpeed", "stats.summary.fanSpeed", controller.fanSpeed, "percent"),
-      ],
+      ].filter(row => !isUnshared(controller, row.key)),
     });
   });
 

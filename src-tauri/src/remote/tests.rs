@@ -8,6 +8,7 @@ use std::time::Duration;
 use serde_json::value::RawValue;
 
 use super::core::{Error, Remote, Sink, State};
+use super::host::Collection;
 use super::link::Status;
 use super::protocol::Watch;
 
@@ -17,7 +18,7 @@ struct Recorder(Arc<Mutex<Records>>);
 #[derive(Default)]
 struct Records {
     metrics: Vec<(String, String)>,
-    collected: Vec<Option<Watch>>,
+    collected: Vec<(u64, Option<Collection>)>,
 }
 
 impl Sink for Recorder {
@@ -29,8 +30,12 @@ impl Sink for Recorder {
         self.0.lock().unwrap().metrics.push(metrics);
     }
 
-    fn collect(&self, watch: Option<&Watch>) {
-        self.0.lock().unwrap().collected.push(watch.cloned());
+    fn collect(&self, revision: u64, collection: Option<&Collection>) {
+        self.0
+            .lock()
+            .unwrap()
+            .collected
+            .push((revision, collection.cloned()));
     }
 }
 
@@ -71,6 +76,26 @@ impl Metrx {
         self.remote.state().pairing.unwrap().code
     }
 
+    /// Dernière demande faite au sidecar
+    fn collected(&self) -> Option<Collection> {
+        let records = self.recorder.0.lock().unwrap();
+
+        records.collected.last().and_then(|(_, it)| it.clone())
+    }
+
+    /// Réponse du sidecar à la dernière demande
+    fn answer(&self, metrics: &str) {
+        let revision = self.recorder.0.lock().unwrap().collected.last().unwrap().0;
+
+        self.remote.broadcast(revision, &raw(metrics));
+    }
+
+    fn received(&self) -> Vec<String> {
+        let records = self.recorder.0.lock().unwrap();
+
+        records.metrics.iter().map(|(_, it)| it.clone()).collect()
+    }
+
     fn status(&self) -> Status {
         self.remote.state().machines[0].status
     }
@@ -104,6 +129,18 @@ fn watch(sources: &[&str], interval: u64) -> Watch {
     }
 }
 
+fn collection(watch: Watch, complete: bool, unshared: &[&str]) -> Option<Collection> {
+    Some(Collection {
+        watch,
+        complete,
+        unshared: unshared.iter().map(ToString::to_string).collect(),
+    })
+}
+
+fn raw(metrics: &str) -> Box<RawValue> {
+    RawValue::from_string(metrics.to_string()).unwrap()
+}
+
 #[tokio::test]
 async fn paired_metrx_reads_the_metrics_it_asked_for() {
     let (host, client) = (Metrx::new("Salon"), Metrx::new("Bureau"));
@@ -112,19 +149,20 @@ async fn paired_metrx_reads_the_metrics_it_asked_for() {
 
     client.remote.watch(&id, watch(&["mem", "gpu"], 1000));
     eventually("en ligne", || client.status() == Status::Online).await;
-    eventually("collecte demandée", || {
-        let records = host.recorder.0.lock().unwrap();
-
-        records.collected.last() == Some(&Some(watch(&["gpu", "mem"], 1000)))
+    eventually("envoi complet demandé", || {
+        host.collected() == collection(watch(&["gpu", "mem"], 1000), true, &[])
     })
     .await;
 
     // Plus long qu'une trame Noise
     let metrics = format!(r#"{{"mem":{{"total":1}},"pad":"{}"}}"#, "x".repeat(100_000));
-    let raw = RawValue::from_string(metrics.clone()).unwrap();
 
-    host.remote.broadcast(&raw);
-    host.remote.broadcast(&raw);
+    host.answer(&metrics);
+    assert_eq!(
+        host.collected(),
+        collection(watch(&["gpu", "mem"], 1000), false, &[])
+    );
+    host.answer(&metrics);
     eventually("mesures reçues", || {
         client.recorder.0.lock().unwrap().metrics.len() == 2
     })
@@ -181,19 +219,52 @@ async fn revoked_metrx_is_disconnected_and_refused() {
     let id = client.remote.pair(&address, &host.code()).await.unwrap();
 
     client.remote.watch(&id, watch(&["mem"], 1000));
-    eventually("collecte demandée", || {
-        !host.recorder.0.lock().unwrap().collected.is_empty()
-    })
-    .await;
+    eventually("collecte demandée", || host.collected().is_some()).await;
 
     let client_id = host.remote.state().clients[0].id.clone();
 
     host.remote.revoke(&client_id).unwrap();
-    assert_eq!(
-        host.recorder.0.lock().unwrap().collected.last(),
-        Some(&None)
-    );
+    assert_eq!(host.collected(), None);
     eventually("accès refusé", || client.status() == Status::Refused).await;
+}
+
+#[tokio::test]
+async fn everything_shared_is_sent_once_and_again_when_the_choice_changes() {
+    let (host, client) = (Metrx::new("Salon"), Metrx::new("Bureau"));
+    let address = host.share().await;
+    let id = client.remote.pair(&address, &host.code()).await.unwrap();
+
+    // Il ne lit aucune sonde, mais reçoit quand même ce qui est partagé
+    client.remote.watch(&id, watch(&[], 1000));
+    eventually("envoi complet demandé", || {
+        host.collected() == collection(watch(&[], 1000), true, &[])
+    })
+    .await;
+    host.answer("1");
+    assert_eq!(host.collected(), None);
+
+    client.remote.watch(&id, watch(&["mem"], 1000));
+    eventually("mesures demandées", || {
+        host.collected() == collection(watch(&["mem"], 1000), false, &[])
+    })
+    .await;
+
+    let before = host.recorder.0.lock().unwrap().collected.last().unwrap().0;
+
+    host.remote.set_unshared(vec!["usage#ram".into()]).unwrap();
+    assert_eq!(
+        host.collected(),
+        collection(watch(&["mem"], 1000), true, &["usage#ram"])
+    );
+    // Lue avant le changement : elle ne doit plus partir
+    host.remote.broadcast(before, &raw("2"));
+    host.answer("3");
+    eventually("mesures reçues", || client.received().len() == 2).await;
+    assert_eq!(client.received(), ["1", "3"]);
+
+    let saved = super::config::Config::load(&host.path).unwrap();
+
+    assert_eq!(saved.unshared, ["usage#ram"]);
 }
 
 #[tokio::test]

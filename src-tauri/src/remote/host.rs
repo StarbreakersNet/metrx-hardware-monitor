@@ -5,6 +5,7 @@ use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::Arc;
 use std::time::Duration;
 
+use serde::Serialize;
 use serde_json::value::RawValue;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::mpsc;
@@ -53,8 +54,23 @@ pub(super) struct Pairing {
 /// Metrx connecté, qui lit cette machine
 pub(super) struct Reader {
     pub client_id: String,
-    watch: Watch,
+    /// `None` tant qu'il n'a rien demandé
+    watch: Option<Watch>,
+    /// A reçu toutes les valeurs partagées au moins une fois depuis la dernière fois qu'elles ont été
+    /// choisies
+    complete: bool,
     sender: mpsc::Sender<Box<RawValue>>,
+}
+
+/// Ce que le sidecar lit pour tous les Metrx connectés
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Collection {
+    #[serde(flatten)]
+    pub watch: Watch,
+    /// Toutes les valeurs partagées, même celles qui ne changent pas, quoi que demande `watch`
+    pub complete: bool,
+    /// Ids des tuiles à ne pas envoyer
+    pub unshared: Vec<String>,
 }
 
 impl Remote {
@@ -83,6 +99,25 @@ impl Remote {
 
         self.publish();
         saved
+    }
+
+    pub fn set_unshared(&self, mut probes: Vec<String>) -> Result<(), Error> {
+        probes.sort();
+        probes.dedup();
+        {
+            let mut inner = self.lock();
+
+            if inner.config.unshared == probes {
+                return Ok(());
+            }
+            inner.config.unshared = probes;
+            // Un nouvel envoi complet remplace tout ce que les autres Metrx connaissent
+            for reader in inner.readers.values_mut() {
+                reader.complete = false;
+            }
+        }
+        self.update_collection();
+        self.save()
     }
 
     pub(super) async fn start_host(self: &Arc<Self>) {
@@ -402,7 +437,8 @@ impl Remote {
             id,
             Reader {
                 client_id,
-                watch: Watch::default(),
+                watch: None,
+                complete: false,
                 sender,
             },
         );
@@ -414,41 +450,52 @@ impl Remote {
 
     fn set_watch(&self, reader_id: u64, watch: Watch) {
         if let Some(reader) = self.lock().readers.get_mut(&reader_id) {
-            reader.watch = watch;
+            reader.watch = Some(watch);
         }
         self.update_collection();
     }
 
     /// Une seule collecte pour tous les Metrx connectés : toutes leurs sources, au rythme du plus
-    /// rapide
+    /// rapide, et un envoi complet quand il en manque un à l'un d'eux
     fn update_collection(&self) {
         let mut inner = self.lock();
-        let mut wanted: Option<Watch> = None;
+        let mut wanted: Option<Collection> = None;
 
-        for watch in inner.readers.values().map(|reader| &reader.watch) {
-            if watch.sources.is_empty() {
+        for reader in inner.readers.values() {
+            let Some(watch) = &reader.watch else {
+                continue;
+            };
+
+            if reader.complete && watch.sources.is_empty() {
                 continue;
             }
 
-            let wanted = wanted.get_or_insert_with(|| Watch {
-                sources: Vec::new(),
-                interval: u64::MAX,
-                detailed: false,
+            let wanted = wanted.get_or_insert_with(|| Collection {
+                watch: Watch {
+                    sources: Vec::new(),
+                    interval: u64::MAX,
+                    detailed: false,
+                },
+                complete: false,
+                unshared: inner.config.unshared.clone(),
             });
 
-            wanted.interval = wanted
+            wanted.complete |= !reader.complete;
+            wanted.watch.interval = wanted
+                .watch
                 .interval
                 .min(watch.interval.clamp(MIN_INTERVAL, MAX_INTERVAL));
-            wanted.detailed |= watch.detailed;
-            wanted.sources.extend(watch.sources.iter().cloned());
+            wanted.watch.detailed |= watch.detailed;
+            wanted.watch.sources.extend(watch.sources.iter().cloned());
         }
         if let Some(wanted) = &mut wanted {
-            wanted.sources.sort();
-            wanted.sources.dedup();
+            wanted.watch.sources.sort();
+            wanted.watch.sources.dedup();
         }
 
         if wanted != inner.collected {
-            self.sink.collect(wanted.as_ref());
+            inner.revision += 1;
+            self.sink.collect(inner.revision, wanted.as_ref());
             inner.collected = wanted;
         }
     }
@@ -458,15 +505,34 @@ impl Remote {
         let inner = self.lock();
 
         if inner.collected.is_some() {
-            self.sink.collect(inner.collected.as_ref());
+            self.sink.collect(inner.revision, inner.collected.as_ref());
         }
     }
 
-    pub fn broadcast(&self, metrics: &RawValue) {
-        for reader in self.lock().readers.values() {
-            if !reader.watch.sources.is_empty() {
-                let _ = reader.sender.try_send(metrics.to_owned());
+    pub fn broadcast(&self, revision: u64, metrics: &RawValue) {
+        let complete = {
+            let mut inner = self.lock();
+            let complete = inner.collected.as_ref().is_some_and(|it| it.complete);
+
+            if revision != inner.revision {
+                return;
             }
+            for reader in inner.readers.values_mut() {
+                let Some(watch) = &reader.watch else {
+                    continue;
+                };
+
+                if !reader.complete || !watch.sources.is_empty() {
+                    let sent = reader.sender.try_send(metrics.to_owned()).is_ok();
+
+                    reader.complete |= complete && sent;
+                }
+            }
+            complete
+        };
+
+        if complete {
+            self.update_collection();
         }
     }
 }

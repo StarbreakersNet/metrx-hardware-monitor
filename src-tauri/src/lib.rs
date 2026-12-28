@@ -49,6 +49,7 @@ pub fn run() {
             remote::remote_pair,
             remote::remote_revoke,
             remote::remote_set_sharing,
+            remote::remote_set_unshared,
             remote::remote_state,
             remote::remote_watch,
             settings::settings_get,

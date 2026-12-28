@@ -27,7 +27,7 @@ const MIN_INTERVAL = 500;
 
 /**
  * Qui reçoit les mesures : la fenêtre de Metrx (`window`) et les autres Metrx du réseau (`share`).
- * `{ nodes, delay, dueAt, lastPayload, format }`, absent quand personne n'écoute.
+ * `{ nodes, header, delay, dueAt, lastPayload, format }`, absent quand personne n'écoute.
  */
 const observers = {};
 let timer = null;
@@ -73,10 +73,10 @@ async function get(valueObject = {}) {
  *
  * Une seule collecte sert tout le monde : partager les sondes ne les fait pas lire deux fois.
  */
-function startObserver(name, { nodes, interval, event, format }) {
+function startObserver(name, { nodes, interval, header, format }) {
   observers[name] = {
     nodes,
-    event,
+    header,
     format,
     delay: Math.max(Number(interval) || 0, MIN_INTERVAL),
     dueAt: 0,
@@ -138,20 +138,23 @@ async function notify(observer, data) {
 
   if (isActive && payload !== observer.lastPayload) {
     observer.lastPayload = payload;
-    process.stdout.write(`{"event":"${observer.event}","payload":${payload}}\n`);
+    process.stdout.write(`${JSON.stringify(observer.header).slice(0, -1)},"payload":${payload}}\n`);
   }
 }
 
-/** Demande de Rust : `null` quand plus aucun Metrx n'est connecté */
-function share(params) {
-  const nodes = getSharedNodes(params?.sources);
+/**
+ * Demande de Rust, `collection` à `null` quand plus aucun Metrx n'est connecté. `revision` revient
+ * avec chaque mesure : Rust écarte celles d'une demande qui n'est plus la dernière.
+ */
+function share({ revision, collection }) {
+  const nodes = collection ? getSharedNodes(collection) : {};
 
   if (Object.keys(nodes).length) {
     startObserver("share", {
       nodes,
-      interval: params.interval,
-      event: "share",
-      format: data => getSharedMetrics(data, Boolean(params.detailed)),
+      interval: collection.interval,
+      header: { event: "share", revision },
+      format: data => getSharedMetrics(data, collection),
     });
   } else {
     stopObserver("share");
@@ -160,7 +163,8 @@ function share(params) {
 
 const methods = {
   get: params => get(params),
-  start: ({ nodes, interval }) => startObserver("window", { nodes, interval, event: "data" }),
+  start: ({ nodes, interval }) =>
+    startObserver("window", { nodes, interval, header: { event: "data" } }),
   stop: () => stopObserver("window"),
   share,
   versions: () => ({

@@ -112,6 +112,7 @@ fn schedule_restart<R: Runtime>(app: AppHandle<R>, delay: Duration) {
 
 #[derive(Deserialize)]
 struct SharedMetrics<'a> {
+    revision: u64,
     #[serde(borrow)]
     payload: &'a RawValue,
 }
@@ -126,7 +127,7 @@ fn forward_message<R: Runtime>(app: &AppHandle<R>, line: &[u8]) {
 
     if line.starts_with(SHARE_PREFIX) {
         match serde_json::from_str::<SharedMetrics>(line) {
-            Ok(message) => remote::on_shared_metrics(app, message.payload),
+            Ok(message) => remote::on_shared_metrics(app, message.revision, message.payload),
             Err(error) => eprintln!("[sidecar] Mesures partagées ignorées : {error}"),
         }
         return;

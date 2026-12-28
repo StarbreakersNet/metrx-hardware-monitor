@@ -18,10 +18,15 @@ import { listen } from "@tauri-apps/api/event";
 export default {
   getState: () => invoke("remote_state"),
   onState: callback => listen("remote:state", ({ payload }) => callback(payload)),
-  /** `callback({ id, metrics })` : mesures d'une machine, au format de systeminformation */
+  /**
+   * `callback({ id, metrics })` : mesures d'une machine, au format de systeminformation. Avec
+   * `metrics.complete`, ce sont toutes celles qu'elle partage : le reste n'existe plus.
+   */
   onData: callback => listen("remote:data", ({ payload }) => callback(payload)),
 
   setSharing: (enabled, name) => invoke("remote_set_sharing", { enabled, name }),
+  /** `probes` : ids des tuiles de cette machine à ne jamais envoyer */
+  setUnshared: probes => invoke("remote_set_unshared", { probes }),
   openPairing: () => invoke("remote_open_pairing"),
   closePairing: () => invoke("remote_close_pairing"),
   revoke: id => invoke("remote_revoke", { id }),

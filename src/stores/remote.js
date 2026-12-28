@@ -25,6 +25,9 @@ export const useRemoteStore = defineStore(
      */
     const snapshots = ref({});
 
+    /** Ids des tuiles déjà reçues de chaque machine : les nouvelles suivent `isShownByDefault` */
+    const knownTiles = ref({});
+
     /** Machine ouverte par chaque page qui montre toutes ses sources : { id, detailed } */
     const openedMachines = reactive({});
 
@@ -44,20 +47,26 @@ export const useRemoteStore = defineStore(
     );
     const entries = computed(() => Object.values(entriesByMachine.value).flat());
 
-    /** Comme pour cette machine, seules les sources d'une tuile affichée sont demandées */
+    /**
+     * Comme pour cette machine, seules les sources d'une tuile affichée sont demandées. Les autres
+     * sont connues quand même : une machine envoie tout ce qu'elle partage à la connexion.
+     */
     function getWatchedSources(id, { isOpened, detailed }) {
       return Object.keys(SOURCE_PARAMS).filter(source => {
         if (source === "time") {
           return detailed;
         }
-
-        const tiles = entriesByMachine.value[id].filter(entry => entry.source === source);
-
-        return (
-          isOpened || !tiles.length || tiles.some(entry => !user.settings.chartsHidden[entry.id])
-        );
+        return entriesByMachine.value[id]
+          .filter(entry => entry.source === source)
+          .some(entry => isOpened || !user.settings.chartsHidden[entry.id]);
       });
     }
+
+    const unshared = computed(() => {
+      const { chartsHidden, chartsUnshared } = user.settings;
+
+      return Object.keys({ ...chartsHidden, ...chartsUnshared }).filter(id => !getMachineId(id));
+    });
 
     const watches = computed(() =>
       machines.value.map(({ id }) => {
@@ -84,6 +93,7 @@ export const useRemoteStore = defineStore(
         () => watches.value.forEach(({ id, ...options }) => remoteApi.watch(id, options)),
         { immediate: true }
       );
+      watch(unshared, ids => remoteApi.setUnshared(ids), { immediate: true });
     }
 
     function storeMetrics({ id, metrics: received }) {
@@ -93,23 +103,29 @@ export const useRemoteStore = defineStore(
         return;
       }
 
-      const isNew = !snapshots.value[id];
-
       peakClocks[id] = Math.max(peakClocks[id] ?? 0, received.cpuCurrentSpeed?.avg ?? 0);
       // Les sources qui ne sont plus demandées gardent leur dernière valeur : leurs tuiles restent
       // connues de la page Sondes
-      metrics[id] = { ...(metrics[id] ?? snapshots.value[id]), ...received };
+      metrics[id] = received.complete
+        ? received
+        : { ...(metrics[id] ?? snapshots.value[id]), ...received };
 
       const list = getRemoteEntries(machine, metrics[id], peakClocks[id]);
 
-      if (isNew) {
-        list
-          .filter(entry => !isShownByDefault(entry))
-          .forEach(entry => (user.settings.chartsHidden[entry.id] = true));
-      }
-      if (isNew || !hasSameTiles(id, list)) {
+      if (!snapshots.value[id] || !hasSameTiles(id, list)) {
+        hideNewTiles(id, list);
         snapshots.value[id] = metrics[id];
       }
+    }
+
+    function hideNewTiles(id, list) {
+      const known = knownTiles.value[id] ?? [];
+      const added = list.filter(entry => !known.includes(entry.id));
+
+      added
+        .filter(entry => !isShownByDefault(entry))
+        .forEach(entry => (user.settings.chartsHidden[entry.id] = true));
+      knownTiles.value[id] = [...known, ...added.map(entry => entry.id)];
     }
 
     function hasSameTiles(id, list) {
@@ -127,10 +143,16 @@ export const useRemoteStore = defineStore(
       }
     }
 
+    /** Elle est connectée, mais son utilisateur a choisi de ne rien montrer */
+    function sharesNothing({ id, status }) {
+      return status === "online" && Boolean(metrics[id]) && !entriesByMachine.value[id].length;
+    }
+
     async function forget(id) {
       await remoteApi.forget(id);
       delete metrics[id];
       delete snapshots.value[id];
+      delete knownTiles.value[id];
       delete peakClocks[id];
       forgetTiles(id);
     }
@@ -153,14 +175,16 @@ export const useRemoteStore = defineStore(
     return {
       state,
       snapshots,
+      knownTiles,
       machines,
       entries,
       entriesByMachine,
       metrics,
       init,
       openMachine,
+      sharesNothing,
       forget,
     };
   },
-  { persist: { pick: ["snapshots"] } }
+  { persist: { pick: ["snapshots", "knownTiles"] } }
 );

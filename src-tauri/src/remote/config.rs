@@ -22,6 +22,10 @@ pub struct Config {
     pub public_key: Vec<u8>,
     pub name: String,
     pub sharing: bool,
+    /// Ids des tuiles de cette machine qui ne sont pas partagées. Gardés ici pour que le partage les
+    /// respecte dès le lancement, avant que l'interface soit prête
+    #[serde(default)]
+    pub unshared: Vec<String>,
     #[serde(default)]
     pub clients: Vec<Client>,
     #[serde(default)]
@@ -73,6 +77,7 @@ impl Config {
             public_key: keys.public,
             name: default_name(),
             sharing: false,
+            unshared: Vec::new(),
             clients: Vec::new(),
             machines: Vec::new(),
         })

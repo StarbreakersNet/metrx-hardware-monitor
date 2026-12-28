@@ -16,9 +16,9 @@ use tokio::task::AbortHandle;
 
 use super::config::{Config, key_id};
 use super::discovery::{self, Event, Found};
-use super::host::{Host, Pairing, Reader};
+use super::host::{Collection, Host, Pairing, Reader};
 use super::link::{Link, Status};
-use super::protocol::{Identity, Watch};
+use super::protocol::Identity;
 
 const MAX_CONNECTIONS: usize = 32;
 const GOODBYE_TIMEOUT: Duration = Duration::from_millis(300);
@@ -27,7 +27,7 @@ pub trait Sink: Send + Sync + 'static {
     fn state(&self, state: &State);
     fn metrics(&self, machine_id: &str, metrics: &RawValue);
     /// Mesures à lire sur cette machine pour les Metrx connectés, `None` quand il n'y en a plus
-    fn collect(&self, watch: Option<&Watch>);
+    fn collect(&self, revision: u64, collection: Option<&Collection>);
 }
 
 /// Codes traduits par l'interface (`remote.errors.*`)
@@ -114,7 +114,9 @@ pub(super) struct Inner {
     pub pairing: Option<Pairing>,
     pub readers: HashMap<u64, Reader>,
     pub next_reader: u64,
-    pub collected: Option<Watch>,
+    pub collected: Option<Collection>,
+    /// Change avec `collected` : les mesures d'une demande précédente ne partent plus
+    pub revision: u64,
     pub links: HashMap<String, Link>,
     pub found: Vec<Found>,
     pub daemon: Option<ServiceDaemon>,
@@ -147,6 +149,7 @@ impl Remote {
                 readers: HashMap::new(),
                 next_reader: 0,
                 collected: None,
+                revision: 0,
                 links: HashMap::new(),
                 found: Vec::new(),
                 daemon: None,

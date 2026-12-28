@@ -62,6 +62,7 @@ const LOCAL = "local";
 const machineId = ref(LOCAL);
 const machine = computed(() => remote.machines.find(({ id }) => id === machineId.value) ?? null);
 const isOffline = computed(() => Boolean(machine.value) && machine.value.status !== "online");
+const sharesNothing = computed(() => Boolean(machine.value) && remote.sharesNothing(machine.value));
 const machineOptions = computed(() => [
   { value: LOCAL, label: t("probes.thisMachine"), icon: "device-desktop" },
   ...remote.machines.map(({ id, name, status }) => ({
@@ -175,6 +176,7 @@ async function copyJson() {
   const values = { cpu: data.value.info.cpu, ...data.value.metrics };
 
   delete values.detailed;
+  delete values.complete;
 
   const json = JSON.stringify(values, null, 2);
 
@@ -201,7 +203,7 @@ async function copyJson() {
           class="machine-select"
           @update:value="machineId = $event" />
         <s-tabs
-          v-if="!isOffline"
+          v-if="!isOffline && !sharesNothing"
           v-model:value="component"
           :aria-label="t('stats.filters')"
           :placement="isWide ? 'left' : 'top'"
@@ -267,13 +269,21 @@ async function copyJson() {
           :show-keys="user.settings.statsShowKeys"
           class="data-table" />
         <app-scroll-layout v-else class="page-scroll">
-          <app-spin :show="!summary.length && !isOffline">
+          <app-spin :show="!summary.length && !isOffline && !sharesNothing">
             <s-empty
               v-if="isOffline"
               :description="t('remote.tag.offline', { name: machine.name })"
               class="no-result">
               <template #icon>
                 <app-icon name="access-point-off" />
+              </template>
+            </s-empty>
+            <s-empty
+              v-else-if="sharesNothing"
+              :description="t('remote.sharesNothing')"
+              class="no-result">
+              <template #icon>
+                <app-icon name="access-point" />
               </template>
             </s-empty>
             <s-empty

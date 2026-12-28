@@ -28,6 +28,7 @@ use serde_json::value::RawValue;
 use tauri::{AppHandle, Emitter, Manager, Runtime, State as TauriState};
 
 use self::core::{Error, Remote, Sink, State};
+use self::host::Collection;
 use self::protocol::Watch;
 use crate::sidecar;
 use crate::window::MAIN_WINDOW;
@@ -60,8 +61,11 @@ impl<R: Runtime> Sink for AppSink<R> {
         );
     }
 
-    fn collect(&self, watch: Option<&Watch>) {
-        let request = json!({ "method": "share", "params": watch });
+    fn collect(&self, revision: u64, collection: Option<&Collection>) {
+        let request = json!({
+            "method": "share",
+            "params": { "revision": revision, "collection": collection },
+        });
 
         // Sidecar arrêté : la demande repart quand il redémarre (`on_sidecar_ready`)
         if let Err(error) = sidecar::send(&self.0, &request.to_string()) {
@@ -94,9 +98,9 @@ pub fn on_sidecar_ready<R: Runtime>(app: &AppHandle<R>) {
 }
 
 /// Mesures lues par le sidecar pour les Metrx connectés
-pub fn on_shared_metrics<R: Runtime>(app: &AppHandle<R>, metrics: &RawValue) {
+pub fn on_shared_metrics<R: Runtime>(app: &AppHandle<R>, revision: u64, metrics: &RawValue) {
     if let Some(state) = app.try_state::<RemoteState>() {
-        state.0.broadcast(metrics);
+        state.0.broadcast(revision, metrics);
     }
 }
 
@@ -112,6 +116,14 @@ pub async fn remote_set_sharing(
     name: String,
 ) -> Result<(), Error> {
     remote.0.set_sharing(enabled, &name).await
+}
+
+#[tauri::command]
+pub fn remote_set_unshared(
+    remote: TauriState<'_, RemoteState>,
+    probes: Vec<String>,
+) -> Result<(), Error> {
+    remote.0.set_unshared(probes)
 }
 
 #[tauri::command]

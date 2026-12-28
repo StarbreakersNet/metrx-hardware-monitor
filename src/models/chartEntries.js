@@ -113,8 +113,14 @@ export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
       };
       const vram = controller.memoryTotal ?? controller.vram;
 
-      add({
-        ...gpu,
+      // Un autre Metrx dit ainsi ce qu'il ne partage pas (voir `src-sidecar/shared-metrics.js`)
+      function addGpu(field, entry) {
+        if (!controller.unshared?.includes(field)) {
+          add({ ...gpu, ...entry });
+        }
+      }
+
+      addGpu("utilizationGpu", {
         max: 100,
         min: 0,
         titleKey: "usage",
@@ -123,8 +129,7 @@ export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
         value: controller.utilizationGpu,
       });
       // La taille de la VRAM est souvent connue sans son utilisation (GPU AMD, Intel)
-      add({
-        ...gpu,
+      addGpu("memoryUsed", {
         max: vram ? mebibytesToBytes(vram) : undefined,
         min: 0,
         titleKey: "vramUsage",
@@ -132,8 +137,7 @@ export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
         unit: UNITS.BYTES,
         value: mebibytesToBytes(controller.memoryUsed),
       });
-      add({
-        ...gpu,
+      addGpu("temperatureGpu", {
         max: 100,
         min: 0,
         titleKey: "temperature",
@@ -142,8 +146,7 @@ export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
         value: controller.temperatureGpu,
       });
       // Sans limite de puissance connue, l'échelle est automatique
-      add({
-        ...gpu,
+      addGpu("powerDraw", {
         max: controller.powerLimit || undefined,
         min: 0,
         titleKey: "power",
@@ -151,8 +154,7 @@ export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
         unit: UNITS.WATT,
         value: controller.powerDraw,
       });
-      add({
-        ...gpu,
+      addGpu("clockCore", {
         max: megahertzToHertz(5000),
         min: 0,
         titleKey: "clock",
@@ -160,8 +162,7 @@ export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
         unit: UNITS.HERTZ,
         value: megahertzToHertz(controller.clockCore),
       });
-      add({
-        ...gpu,
+      addGpu("fanSpeed", {
         max: 100,
         min: 0,
         titleKey: "fanSpeed",

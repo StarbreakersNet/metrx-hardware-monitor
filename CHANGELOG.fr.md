@@ -28,6 +28,7 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 ### Nouveautés
 
 - Les sondes d'une autre machine équipée de Metrx peuvent s'afficher sur l'accueil, à côté de celles de cette machine. Active le partage sur l'autre machine (Paramètres, onglet Réseau), puis ajoute-la depuis la page Sondes avec le code qu'elle affiche. Données montre toutes ses valeurs, et la bulle de la puce dit comment elle va. La connexion reste sur le réseau local et elle est chiffrée, et le partage est désactivé par défaut
+- Dans la page Sondes, une coche décide si chaque sonde affichée est partagée avec les autres machines. Elle ne se voit que quand le partage est actif, et elle est cochée par défaut. Une sonde décochée ou masquée n'est jamais envoyée
 - Graphiques fusionnés : chaque valeur actuelle a son étiquette, avec une icône selon le type de mesure
 - Graphiques fusionnés : au survol du minimum, de la moyenne et du maximum, une bulle donne ceux de chaque mesure
 - Paramètres : « Noms dans le menu » affiche le nom des pages dans la barre du haut

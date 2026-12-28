@@ -295,10 +295,15 @@
       "showAll": "Tout afficher",
       "counters": {
         "shown": "tuile affichée | tuile affichée | tuiles affichées",
+        "shared": "partagée | partagée | partagées",
         "hidden": "masquée | masquée | masquées",
         "unavailable": "non disponible | non disponible | non disponibles"
       },
       "collectionInfo": "La collecte suit l'affichage : Metrx n'interroge que les sources dont une tuile est affichée, et toutes quand la page Données ou Sondes est ouverte.",
+      "sharingInfo": "La coche partage une sonde avec les Metrx que tu as autorisés. Décochée ou masquée, elle ne quitte pas cette machine.",
+      "shareLabel": "Partager « {name} » ({group}) avec les autres Metrx",
+      "shared": "Partagée avec les Metrx que tu as autorisés",
+      "notShared": "Non partagée",
       "groups": {
         "cpu": "Processeur",
         "ram": "Mémoire"
@@ -322,6 +327,7 @@
         "refused": "Accès retiré",
         "incompatible": "Version incompatible"
       },
+      "sharesNothing": "Ne partage aucune sonde",
       "added": "Machine ajoutée. Son utilisation et ses températures sont sur l'accueil.",
       "forget": "Retirer",
       "forgetConfirm": "Retirer {name} et ses tuiles ?",
@@ -343,7 +349,7 @@
         "label": "Partager les sondes de cette machine",
         "description": "Les Metrx que tu autorises lisent ses mesures sur ton réseau local. Ils ne peuvent rien modifier.",
         "windowsFirewall": "Quand tu l'actives, Windows te demande d'autoriser Metrx sur le réseau. Si tu refuses, les autres machines ne pourront pas lire celle-ci.",
-        "hint": "Pour afficher ici les sondes d'une autre machine, ouvre la page Sondes et choisis « Ajouter un Metrx »."
+        "hint": "Dans la page Sondes, choisis ce que cette machine partage, ou ajoute une autre machine pour voir ses sondes ici."
       },
       "name": {
         "label": "Nom de cette machine",

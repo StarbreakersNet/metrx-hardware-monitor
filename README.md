@@ -72,6 +72,8 @@ allowed, and by nothing else:
   minutes. From then on, each one recognizes the other by its key
 - Everything goes through an encrypted channel ([Noise](https://noiseprotocol.org)), one way: a
   linked Metrx can only read what `src-sidecar/shared-metrics.js` lists
+- Each probe has a checkbox in the Probes page. An unchecked or hidden probe is removed before
+  sending. Everything else is sent once when a machine connects, then only what it displays
 
 ### Translations
 

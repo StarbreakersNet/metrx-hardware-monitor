@@ -5,6 +5,8 @@ import AppMasonry from "@/components/AppMasonry.vue";
 import AppSpin from "@/components/AppSpin.vue";
 import SButton from "@/components/c/sButton.vue";
 import SCard from "@/components/c/sCard.vue";
+import SCheckbox from "@/components/c/sCheckbox.vue";
+import SEmpty from "@/components/c/sEmpty.vue";
 import SFlex from "@/components/c/sFlex.vue";
 import SList from "@/components/c/sList.vue";
 import SListItem from "@/components/c/sListItem.vue";
@@ -14,6 +16,7 @@ import STab from "@/components/c/sTab.vue";
 import STabs from "@/components/c/sTabs.vue";
 import STag from "@/components/c/sTag.vue";
 import SText from "@/components/c/sText.vue";
+import STooltip from "@/components/c/sTooltip.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
 import AppScrollLayout from "@/components/Layouts/AppScrollLayout.vue";
 import AddMachineModal from "@/components/Remote/AddMachineModal.vue";
@@ -49,6 +52,8 @@ const isActive = ref(false);
 const showAddModal = ref(false);
 const machine = computed(() => remote.machines.find(({ id }) => id === tab.value) ?? null);
 const isOffline = computed(() => Boolean(machine.value) && machine.value.status !== "online");
+const sharesNothing = computed(() => Boolean(machine.value) && remote.sharesNothing(machine.value));
+const canShare = computed(() => !machine.value && remote.state.sharing.enabled);
 
 onActivated(() => (isActive.value = true));
 onDeactivated(() => (isActive.value = false));
@@ -87,6 +92,18 @@ function setVisible(entry, visible) {
     delete user.settings.chartsHidden[entry.id];
   } else {
     user.settings.chartsHidden[entry.id] = true;
+  }
+}
+
+function isShared(entry) {
+  return !isHidden(entry) && !user.settings.chartsUnshared[entry.id];
+}
+
+function setShared(entry, shared) {
+  if (shared) {
+    delete user.settings.chartsUnshared[entry.id];
+  } else {
+    user.settings.chartsUnshared[entry.id] = true;
   }
 }
 
@@ -138,6 +155,7 @@ const groups = computed(() => {
       value: entry.available ? getValue(entry) : "",
       note: getNote(entry),
       hidden: isHidden(entry),
+      shared: isShared(entry),
     });
   });
 
@@ -157,18 +175,19 @@ function setGroupVisible(group, visible) {
   group.rows.forEach(row => setVisible(row.entry, visible));
 }
 
-const counters = computed(() => {
-  const hidden = entries.value.filter(isHidden).length;
+const hiddenCount = computed(() => entries.value.filter(isHidden).length);
 
+const counters = computed(() => {
   return [
-    { key: "shown", value: entries.value.length - hidden },
-    { key: "hidden", value: hidden },
+    { key: "shown", value: entries.value.length - hiddenCount.value },
+    { key: "shared", value: entries.value.filter(isShared).length },
+    { key: "hidden", value: hiddenCount.value },
     {
       key: "unavailable",
       value: entries.value.filter(entry => !entry.available).length,
       warning: true,
     },
-  ];
+  ].filter(({ key }) => key !== "shared" || canShare.value);
 });
 
 const visibleUnavailable = computed(() =>
@@ -232,7 +251,7 @@ function showAll() {
               </template>
               {{ t("probes.hideUnavailable") }}
             </s-button>
-            <s-button :disabled="!counters[1].value" @click="showAll()">
+            <s-button :disabled="!hiddenCount" @click="showAll()">
               <template #icon>
                 <app-icon name="eye" />
               </template>
@@ -248,6 +267,7 @@ function showAll() {
               <s-flex vertical>
                 <span>{{ t("probes.description") }}</span>
                 <span>{{ t("probes.collectionInfo") }}</span>
+                <span v-if="canShare">{{ t("probes.sharingInfo") }}</span>
               </s-flex>
             </app-help>
           </s-flex>
@@ -276,7 +296,15 @@ function showAll() {
         </div>
 
         <app-scroll-layout class="page-scroll">
-          <app-spin :show="!groups.length && !isOffline">
+          <s-empty
+            v-if="sharesNothing"
+            :description="t('remote.sharesNothing')"
+            class="nothing-shared">
+            <template #icon>
+              <app-icon name="access-point" />
+            </template>
+          </s-empty>
+          <app-spin v-else :show="!groups.length && !isOffline">
             <app-masonry :items="groups" :max-columns="3" :min-column-width="360">
               <template #default="{ item: group }">
                 <s-card :title="group.title" class="group-card" size="small">
@@ -314,6 +342,22 @@ function showAll() {
                               {{ row.note }}
                             </s-text>
                           </s-flex>
+                          <div v-if="canShare" class="row-share">
+                            <s-tooltip v-if="!row.hidden">
+                              <template #trigger>
+                                <s-checkbox
+                                  :aria-label="
+                                    t('probes.shareLabel', { name: row.title, group: group.title })
+                                  "
+                                  :checked="row.shared"
+                                  @update:checked="setShared(row.entry, $event)">
+                                  <app-icon
+                                    :name="row.shared ? 'access-point' : 'access-point-off'" />
+                                </s-checkbox>
+                              </template>
+                              {{ t(row.shared ? "probes.shared" : "probes.notShared") }}
+                            </s-tooltip>
+                          </div>
                           <s-switch
                             :aria-label="
                               t('probes.switchLabel', { name: row.title, group: group.title })
@@ -404,6 +448,17 @@ function showAll() {
   text-align: right
   font-variant-numeric: tabular-nums
   white-space: nowrap
+
+// Gardée pour une tuile masquée : les valeurs restent alignées
+.row-share
+  width: 46px
+
+  :deep(.n-checkbox__label)
+    display: flex
+    padding: 0 0 0 6px
+
+.nothing-shared
+  margin-top: 60px
 
 .row-note
   font-size: .8em

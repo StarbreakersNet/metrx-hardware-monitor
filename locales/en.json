@@ -295,10 +295,15 @@
       "showAll": "Show all",
       "counters": {
         "shown": "tiles shown | tile shown | tiles shown",
+        "shared": "shared",
         "hidden": "hidden",
         "unavailable": "unavailable"
       },
       "collectionInfo": "Collection follows what is displayed: Metrx only queries the sources with a visible tile, and all of them while the Data or Probes page is open.",
+      "sharingInfo": "The checkbox shares a probe with the Metrx you allowed. Unchecked or hidden, it never leaves this machine.",
+      "shareLabel": "Share “{name}” ({group}) with the other Metrx",
+      "shared": "Shared with the Metrx you allowed",
+      "notShared": "Not shared",
       "groups": {
         "cpu": "Processor",
         "ram": "Memory"
@@ -322,6 +327,7 @@
         "refused": "Access removed",
         "incompatible": "Incompatible version"
       },
+      "sharesNothing": "Shares no probe",
       "added": "Machine added. Its usage and temperatures are on the home page.",
       "forget": "Remove",
       "forgetConfirm": "Remove {name} and its tiles?",
@@ -343,7 +349,7 @@
         "label": "Share the probes of this machine",
         "description": "The Metrx you allow read its metrics over your local network. They cannot change anything.",
         "windowsFirewall": "When you turn it on, Windows asks you to allow Metrx on the network. If you refuse, the other machines cannot read this one.",
-        "hint": "To show the probes of another machine here, open the Probes page and choose “Add a Metrx”."
+        "hint": "In the Probes page, choose what this machine shares, or add another machine to see its probes here."
       },
       "name": {
         "label": "Name of this machine",
