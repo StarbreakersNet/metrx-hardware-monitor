@@ -17,7 +17,7 @@ import ChartLineLastValue from "@/components/Charts/ChartLineLastValue.vue";
 import ChartLineSize from "@/components/Charts/ChartLineSize.vue";
 import ChartLineStats from "@/components/Charts/ChartLineStats.vue";
 import ChartLineTools from "@/components/Charts/ChartLineTools.vue";
-import MachineTag from "@/components/Remote/MachineTag.vue";
+import TileMachineIcon from "@/components/Remote/TileMachineIcon.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { getChartHistory, setChartHistory } from "@/composables/chartHistory";
 import { useChartTheme } from "@/composables/chartJsThemeBuilder";
@@ -165,13 +165,13 @@ const isValueVisible = computed(() => {
   return chartConfig.value?.showValue ?? user.settings.chartsDefault.showValue;
 });
 
-const showMachineTag = computed(() => Boolean(props.machine) && series.value.length === 1);
+const showMachineIcon = computed(() => Boolean(props.machine) && series.value.length === 1);
 
 /** Sans titre ni valeur, pas d'en-tête : son espace resterait vide au-dessus de la courbe */
 const hasHeader = computed(
   () =>
     user.settings.showChartTitle ||
-    showMachineTag.value ||
+    showMachineIcon.value ||
     isValueVisible.value ||
     series.value.length > 1 ||
     !props.available
@@ -691,7 +691,7 @@ onUnmounted(() => {
           </template>
           <template #tooltip>{{ props.title }} {{ props.description }}</template>
         </s-ellipsis>
-        <machine-tag v-if="showMachineTag" :machine="props.machine" />
+        <tile-machine-icon v-if="showMachineIcon" :machine="props.machine" />
       </div>
     </template>
     <template #header-extra>
@@ -962,7 +962,7 @@ onUnmounted(() => {
   .edit-mode :deep(> .n-card-header)
     padding-right: 136px
 
-  .edit-mode :deep(:is(.last-values, .machine-tag)),
+  .edit-mode :deep(:is(.last-values, .tile-machine-icon)),
   .chart-edit .chart-skeleton,
   .chart-edit .chart-grip,
   .hide-label
@@ -1032,15 +1032,6 @@ onUnmounted(() => {
   .chart-card :deep(> .n-card-header .n-card-header__main)
     flex: 1 1 0
 
-// La machine reste dans la bulle de l'étiquette
-@container tile (max-height: 160px) and (max-width: 240px)
-  .chart-title :deep(.machine-tag)
-    flex: none
-    min-width: 0
-
-    .n-tag__content
-      display: none
-
 @container tile (max-height: 63px) and (max-width: 240px)
   .chart-card:not(.edit-mode) .chart-title :deep(.n-ellipsis),
   .is-merged:not(.edit-mode) .chart-title
@@ -1056,10 +1047,6 @@ onUnmounted(() => {
 
   .chart-title
     gap: 4px
-
-  .chart-title :deep(.machine-tag)
-    padding: 0
-    background: none
 
 @container tile (max-height: 91px) and (max-width: 170px)
   .edit-mode :deep(> .n-card-header)

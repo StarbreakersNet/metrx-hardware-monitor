@@ -3,6 +3,7 @@ import SFlex from "@/components/c/sFlex.vue";
 import STag from "@/components/c/sTag.vue";
 import SText from "@/components/c/sText.vue";
 import ChipMark from "@/components/Identity/ChipMark.vue";
+import MachineIcon from "@/components/Remote/MachineIcon.vue";
 import { useI18n } from "vue-i18n";
 
 /** Bulle de la puce : comment va chaque machine (voir `useMachineState`) */
@@ -35,7 +36,10 @@ const { t } = useI18n();
         :level="machine.level"
         :size="22" />
       <s-flex :size="0" class="machine-text" vertical>
-        <s-text strong>{{ machine.name }}</s-text>
+        <s-flex :size="6" :wrap="false" align="center">
+          <s-text strong>{{ machine.name }}</s-text>
+          <machine-icon v-if="machine.isRemote" :machine="machine" :online="machine.online" />
+        </s-flex>
         <s-text :depth="machine.online ? 1 : 3" :type="TYPES[machine.level]">
           {{ machine.sentence }}
         </s-text>

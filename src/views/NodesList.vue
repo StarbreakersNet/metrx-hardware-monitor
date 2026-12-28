@@ -17,6 +17,7 @@ import AppScrollLayout from "@/components/Layouts/AppScrollLayout.vue";
 import StatsDetailedView from "@/components/Stats/StatsDetailedView.vue";
 import StatsSummaryView from "@/components/Stats/StatsSummaryView.vue";
 import StatsTableView from "@/components/Stats/StatsTableView.vue";
+import MachineIcon from "@/components/Remote/MachineIcon.vue";
 import AppHelp from "@/components/Utils/AppHelp.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useMinWidth } from "@/composables/useMinWidth";
@@ -64,17 +65,19 @@ const machine = computed(() => remote.machines.find(({ id }) => id === machineId
 const isOffline = computed(() => Boolean(machine.value) && machine.value.status !== "online");
 const sharesNothing = computed(() => Boolean(machine.value) && remote.sharesNothing(machine.value));
 const machineOptions = computed(() => [
-  { value: LOCAL, label: t("probes.thisMachine"), icon: "device-desktop" },
+  { value: LOCAL, label: t("probes.thisMachine") },
   ...remote.machines.map(({ id, name, status }) => ({
     value: id,
     label: name,
-    icon: status === "online" ? "access-point" : "access-point-off",
+    online: status === "online",
   })),
 ]);
 
-function renderMachine({ icon, label }) {
+function renderMachine({ value, label, online }) {
   return h(SFlex, { align: "center", size: 8, wrap: false }, () => [
-    h(AppIcon, { name: icon }),
+    value === LOCAL
+      ? h(AppIcon, { name: "device-desktop" })
+      : h(MachineIcon, { machine: { id: value, name: label }, online }),
     label,
   ]);
 }

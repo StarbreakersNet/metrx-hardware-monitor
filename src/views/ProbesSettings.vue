@@ -20,6 +20,8 @@ import STooltip from "@/components/c/sTooltip.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
 import AppScrollLayout from "@/components/Layouts/AppScrollLayout.vue";
 import AddMachineModal from "@/components/Remote/AddMachineModal.vue";
+import MachineColorPicker from "@/components/Remote/MachineColorPicker.vue";
+import MachineIcon from "@/components/Remote/MachineIcon.vue";
 import AppHelp from "@/components/Utils/AppHelp.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useMinWidth } from "@/composables/useMinWidth";
@@ -236,7 +238,7 @@ function showAll() {
         </s-tab>
         <s-tab v-for="item in remote.machines" :key="item.id" :name="item.id">
           <s-flex :size="8" :wrap="false" align="center">
-            <app-icon :name="item.status === 'online' ? 'access-point' : 'access-point-off'" />
+            <machine-icon :machine="item" :online="item.status === 'online'" />
             {{ item.name }}
           </s-flex>
         </s-tab>
@@ -298,6 +300,7 @@ function showAll() {
           <s-tag :type="machine.status === 'online' ? 'primary' : 'warning'" size="small">
             {{ t(`remote.status.${machine.status}`) }}
           </s-tag>
+          <machine-color-picker :machine="machine" />
           <s-popconfirm
             :negative-button-props="{ secondary: true }"
             :positive-button-props="{ type: 'error' }"

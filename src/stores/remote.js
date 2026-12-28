@@ -173,6 +173,7 @@ export const useRemoteStore = defineStore(
       delete seenMaxima.value[id];
       delete peakClocks[id];
       forgetTiles(id);
+      delete user.settings.machinesColors[id];
     }
 
     function forgetTiles(machineId) {
