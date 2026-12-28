@@ -12,7 +12,7 @@ import _ from "lodash";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { REMOTE_ORDER } from "@/models/remoteEntries";
-import { getActiveMerges, getChartEntries, getMergeableEntries } from "@/models/chartEntries";
+import { getActiveMerges, getMergeableEntries } from "@/models/chartEntries";
 import { useUserStore } from "@/stores/user";
 import { useRemoteStore } from "@/stores/remote";
 import { useSystemStore } from "@/stores/system";
@@ -34,10 +34,7 @@ const { t } = useI18n();
 // Mêmes graphiques que l'accueil (GraphSummary.vue) : on ne propose que les tuiles affichées
 // dont la valeur est remontée
 const entries = computed(() =>
-  getMergeableEntries(
-    [...getChartEntries(system.metrics), ...remote.entries],
-    user.settings.chartsHidden
-  )
+  getMergeableEntries([...system.entries, ...remote.entries], user.settings.chartsHidden)
 );
 const activeMerges = computed(() => getActiveMerges(user.settings.chartsMerged, entries.value));
 

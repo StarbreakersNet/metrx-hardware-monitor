@@ -16,7 +16,7 @@ import AppScrollLayout from "@/components/Layouts/AppScrollLayout.vue";
 import SharingSettings from "@/components/Remote/SharingSettings.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useMinWidth } from "@/composables/useMinWidth";
-import { getChartEntries, getVisibleEntries } from "@/models/chartEntries";
+import { getVisibleEntries } from "@/models/chartEntries";
 import settingsAvailable from "@/models/settingsAvailable";
 import { useSystemStore } from "@/stores/system";
 import { useUserStore } from "@/stores/user";
@@ -48,13 +48,7 @@ onDeactivated(() => {
 
 // Une tuile de l'accueil, pour voir l'effet des réglages des graphiques sans changer de page
 const preview = computed(() =>
-  getVisibleEntries(
-    getChartEntries(system.metrics, {
-      cpuInfo: system.info.cpu,
-      cpuPeakClock: system.cpuPeakClock,
-    }),
-    user.settings.chartsHidden
-  ).find(entry => entry.available)
+  getVisibleEntries(system.entries, user.settings.chartsHidden).find(entry => entry.available)
 );
 
 function translateOptions(options) {

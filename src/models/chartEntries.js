@@ -35,8 +35,8 @@ export function getSerieIcon(id) {
  * page Sondes partagent cette liste.
  *
  * Chaque tuile d'une source collectée est listée, même quand la machine ne remonte pas sa valeur :
- * elle est alors `available: false` et s'affiche « Non disponible ». C'est l'utilisateur qui
- * choisit de la masquer (page Sondes), Metrx ne réinterprète pas ce que remonte systeminformation.
+ * elle est alors `available: false`. La page Sondes la montre « Non disponible », et l'accueil
+ * seulement si l'utilisateur l'a choisi (voir `isEntryHidden`).
  *
  * L'id (ordre, fusions, masquage) repose sur la clé du titre (`charts.titles.*`) et la
  * description, et non sur le texte traduit : changer de langue ne fait pas perdre la
@@ -191,9 +191,13 @@ export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
   return list;
 }
 
-/** Tuiles affichées sur l'accueil : toutes, sauf celles que l'utilisateur a masquées */
+/** Le choix de l'utilisateur (`chartsHidden`) passe toujours avant `hiddenByDefault` */
+export function isEntryHidden(entry, chartsHidden) {
+  return chartsHidden?.[entry.id] ?? entry.hiddenByDefault ?? false;
+}
+
 export function getVisibleEntries(entries, chartsHidden) {
-  return entries.filter(entry => !chartsHidden?.[entry.id]);
+  return entries.filter(entry => !isEntryHidden(entry, chartsHidden));
 }
 
 /** Tuiles qu'on peut fusionner : affichées et dont la machine remonte la valeur */

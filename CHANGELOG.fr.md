@@ -19,6 +19,7 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 - Mode édition : chaque tuile peut être masquée, et une barre en bas de la fenêtre remplace le menu rond, avec chaque action écrite en toutes lettres quand la fenêtre est assez large
 - Données : les composants sont en onglets, les lignes sont plus compactes et la barre d'outils reste en place quand la page défile
 - Sondes : les compteurs et les actions tiennent sur une ligne, et toutes les tuiles se voient sans défiler à la taille de fenêtre par défaut
+- Une sonde que la machine ne remonte pas n'apparaît plus sur l'accueil par défaut. Elle reste dans la page Sondes, où tu peux l'afficher, et sa tuile arrive d'elle-même si une valeur est lue un jour
 - Données et Sondes : les clés de systeminformation sont masquées par défaut, et chaque page a son interrupteur pour les afficher. Sondes n'en avait pas. Si tu les gardais affichées dans Données, réactive l'interrupteur
 - À propos est centré dans la fenêtre
 - Paramètres : ils sont rangés en Général, Apparence, Graphiques, Mesures, Mises à jour et Réinitialisation, avec les onglets sur le côté quand la fenêtre est assez large. Seules les options défilent, les onglets restent en place

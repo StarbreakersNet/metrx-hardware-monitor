@@ -1,7 +1,7 @@
 import { formatValue } from "@/appUtils";
 import { createSharedState } from "@/composables/sharedState";
 import { useSettled } from "@/composables/useSettled";
-import { getChartEntries, getVisibleEntries } from "@/models/chartEntries";
+import { getVisibleEntries } from "@/models/chartEntries";
 import {
   getAlerts,
   getComponentNames,
@@ -35,16 +35,7 @@ function createMachineState() {
   const { t } = useI18n();
 
   const entries = computed(() =>
-    getVisibleEntries(
-      [
-        ...getChartEntries(system.metrics, {
-          cpuInfo: system.info.cpu,
-          cpuPeakClock: system.cpuPeakClock,
-        }),
-        ...remote.entries,
-      ],
-      user.settings.chartsHidden
-    )
+    getVisibleEntries([...system.entries, ...remote.entries], user.settings.chartsHidden)
   );
 
   const sources = computed(() => [

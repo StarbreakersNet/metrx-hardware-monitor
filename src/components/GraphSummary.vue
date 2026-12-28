@@ -14,12 +14,7 @@ import { useElementSize } from "@/composables/useElementSize";
 import { useMinWidth } from "@/composables/useMinWidth";
 import { useRemoteStore } from "@/stores/remote";
 import { useSystemStore } from "@/stores/system";
-import {
-  getActiveMerges,
-  getChartEntries,
-  getMergeableEntries,
-  getVisibleEntries,
-} from "@/models/chartEntries";
+import { getActiveMerges, getMergeableEntries, getVisibleEntries } from "@/models/chartEntries";
 import { getChartLayout, getTileSize, TILE_GAP } from "@/models/chartLayout";
 import { REMOTE_ORDER } from "@/models/remoteEntries";
 import { UNITS } from "@/models/units";
@@ -82,15 +77,8 @@ const gridStyle = computed(() => ({
 }));
 
 function setSummary() {
-  // Tuiles masquées depuis la page Sondes exclues ; les non disponibles restent affichées
   let list = getVisibleEntries(
-    [
-      ...getChartEntries(system.metrics, {
-        cpuInfo: system.info.cpu,
-        cpuPeakClock: system.cpuPeakClock,
-      }),
-      ...remote.entries,
-    ],
+    [...system.entries, ...remote.entries],
     user.settings.chartsHidden
   ).map(entry => ({
     ...entry,
@@ -214,7 +202,7 @@ onMounted(() => {
   loadingBar.start();
   watch(
     [
-      () => system.metrics,
+      () => system.entries,
       () => remote.entries,
       locale,
       () => JSON.stringify(user.settings.chartsHidden),

@@ -23,7 +23,7 @@ import AddMachineModal from "@/components/Remote/AddMachineModal.vue";
 import AppHelp from "@/components/Utils/AppHelp.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useMinWidth } from "@/composables/useMinWidth";
-import { getChartEntries } from "@/models/chartEntries";
+import { isEntryHidden } from "@/models/chartEntries";
 import { getPlatformIcon, getPlatformName } from "@/models/platforms";
 import { getMachineId, isRemoteIntelMac } from "@/models/remoteEntries";
 import { UNITS } from "@/models/units";
@@ -70,7 +70,7 @@ watch([isActive, machine], () => {
 });
 
 const entries = computed(() =>
-  machine.value ? remote.entriesByMachine[machine.value.id] : getChartEntries(system.metrics)
+  machine.value ? remote.entriesByMachine[machine.value.id] : system.entries
 );
 
 function onMachineAdded(id) {
@@ -84,15 +84,11 @@ async function forgetMachine({ id }) {
 }
 
 function isHidden(entry) {
-  return Boolean(user.settings.chartsHidden[entry.id]);
+  return isEntryHidden(entry, user.settings.chartsHidden);
 }
 
 function setVisible(entry, visible) {
-  if (visible) {
-    delete user.settings.chartsHidden[entry.id];
-  } else {
-    user.settings.chartsHidden[entry.id] = true;
-  }
+  user.settings.chartsHidden[entry.id] = !visible;
 }
 
 function isShared(entry) {
@@ -205,6 +201,7 @@ function showAll() {
   Object.keys(user.settings.chartsHidden)
     .filter(id => getMachineId(id) === machineId)
     .forEach(id => delete user.settings.chartsHidden[id]);
+  entries.value.forEach(entry => setVisible(entry, true));
 }
 </script>
 
@@ -341,7 +338,7 @@ function showAll() {
                       </s-flex>
                       <template #suffix>
                         <s-flex :wrap="false" align="center">
-                          <s-tag v-if="row.hidden" size="small">
+                          <s-tag v-if="row.hidden && row.entry.available" size="small">
                             {{ t("probes.hiddenTag") }}
                           </s-tag>
                           <s-flex
