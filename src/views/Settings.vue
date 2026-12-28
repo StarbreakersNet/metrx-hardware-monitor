@@ -105,15 +105,13 @@ function translateOptions(options) {
                 <s-thing
                   :description="t(`settings.items.${setting.key}.description`)"
                   :title="t(`settings.items.${setting.key}.label`)">
-                  <s-alert v-if="setting.info" type="info">
-                    <template #icon>
-                      <app-icon name="info-square-rounded" />
-                    </template>
+                  <s-alert v-if="setting.info" :show-icon="false" type="info">
                     {{ t(`settings.items.${setting.key}.info`) }}
                   </s-alert>
                 </s-thing>
                 <template #suffix>
                   <input-settings
+                    :disabled="setting.disabled?.(user)"
                     :max="setting.max"
                     :min="setting.min"
                     :options="translateOptions(setting.options)"
@@ -228,7 +226,7 @@ function translateOptions(options) {
   padding: 1em var(--scrollbar-room) 0 0
 
   // L'aperçu ne dépasse pas 40 % de la fenêtre
-  :deep(canvas)
+  :deep(.chart-wrapper)
     max-height: calc(40cqh - 110px)
 
 .settings-scroll
@@ -242,7 +240,7 @@ function translateOptions(options) {
   .preview-label
     display: none
 
-  .live-preview :deep(canvas)
+  .live-preview :deep(.chart-wrapper)
     max-height: calc(40cqh - 120px)
 
 // Très basse : l'aperçu garde sa courbe et sa valeur, sans minimum, moyenne ni maximum

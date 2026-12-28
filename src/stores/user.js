@@ -15,6 +15,8 @@ function getDefaultUserSettings() {
     chartFrequency: 1000,
     chartColumns: 2,
     chartHeight: 10,
+    // Les tuiles se partagent la hauteur de la fenêtre, au lieu de `chartHeight`
+    chartDashboard: false,
     chartBufferSize: 5,
     chartAnimation: false,
     chartCursorSync: false,
@@ -26,6 +28,7 @@ function getDefaultUserSettings() {
     chartsDefault: {
       warningThreshold: 75,
       dangerThreshold: 90,
+      showValue: true,
       showGraph: true,
       showAverage: true,
       showMinMax: true,
@@ -33,6 +36,8 @@ function getDefaultUserSettings() {
     },
     chartsSettings: [],
     chartsOrder: {},
+    // Place prise par une tuile dans la grille : id → { columns, rows }. Une case par défaut
+    chartsSizes: {},
     chartsMerged: {},
     chartsColors: {},
     // Tuiles masquées par l'utilisateur (page Sondes) : id → true. Toutes sont visibles par défaut

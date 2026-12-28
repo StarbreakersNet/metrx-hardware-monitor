@@ -34,6 +34,10 @@ const props = defineProps({
     type: Number,
     default: null,
   },
+  disabled: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 function getValueByPath(store, path) {
@@ -97,6 +101,7 @@ const value = computed({
     :value="value"
     :min="min"
     :max="max"
+    :disabled="disabled"
     class="field"
     @update:value="updateValue($event)" />
   <s-switch v-else-if="type === 'switch'" :value="value" @update:value="updateValue($event)" />

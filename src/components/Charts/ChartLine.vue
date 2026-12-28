@@ -14,6 +14,7 @@ import { UNITS } from "@/models/units";
 import { continuousRefresh, registerTooltipCustoms } from "@/components/Charts/ChartJsCustoms";
 import { PIN_COLUMN_GAP, PIN_GAP, PIN_WIDTH, pinsPlugin } from "@/components/Charts/ChartJsPins";
 import ChartLineLastValue from "@/components/Charts/ChartLineLastValue.vue";
+import ChartLineSize from "@/components/Charts/ChartLineSize.vue";
 import ChartLineStats from "@/components/Charts/ChartLineStats.vue";
 import ChartLineTools from "@/components/Charts/ChartLineTools.vue";
 import MachineTag from "@/components/Remote/MachineTag.vue";
@@ -124,9 +125,23 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  // Place choisie dans la grille de l'accueil : { columns, rows }
+  size: {
+    type: Object,
+    default: () => ({ columns: 1, rows: 1 }),
+  },
+  maxColumns: {
+    type: Number,
+    default: 1,
+  },
+  // Mode dashboard : la courbe prend la hauteur laissée par la grille, au lieu de celle des réglages
+  fill: {
+    type: Boolean,
+    default: false,
+  },
 });
 
-const emit = defineEmits(["editOrders", "hide"]);
+const emit = defineEmits(["editOrders", "hide", "update:size"]);
 
 const chartId = computed(() => {
   if (props.chartKey) {
@@ -145,6 +160,32 @@ const chartConfig = computed(() => {
 const isChartVisible = computed(() => {
   return chartConfig.value?.showGraph ?? user.settings.chartsDefault.showGraph;
 });
+
+const isValueVisible = computed(() => {
+  return chartConfig.value?.showValue ?? user.settings.chartsDefault.showValue;
+});
+
+const showMachineTag = computed(() => Boolean(props.machine) && series.value.length === 1);
+
+/** Sans titre ni valeur, pas d'en-tête : son espace resterait vide au-dessus de la courbe */
+const hasHeader = computed(
+  () =>
+    user.settings.showChartTitle ||
+    showMachineTag.value ||
+    isValueVisible.value ||
+    series.value.length > 1 ||
+    !props.available
+);
+
+/** Ce qui reste d'une tuile trop basse pour tout montrer : sa valeur, sauf si elle est masquée */
+const compactClass = computed(() => {
+  if (props.editMode || !props.available || isValueVisible.value) {
+    return null;
+  }
+  return isChartVisible.value ? "is-curve-only" : "is-stats-only";
+});
+
+const chartHeight = computed(() => `${user.settings.chartHeight * props.size.rows}em`);
 
 /** Tuiles réunies dans celle-ci : la sienne, puis celles fusionnées avec elle */
 const series = computed(() => {
@@ -623,17 +664,22 @@ onUnmounted(() => {
 <template>
   <s-card
     :key="'#' + chartId"
-    :class="{
-      'edit-mode': editMode,
-      'is-merged': series.length > 1,
-      'is-unavailable': !props.available,
-    }"
+    :class="[
+      compactClass,
+      {
+        'edit-mode': editMode,
+        'is-fill': props.fill,
+        'is-headless': !hasHeader,
+        'is-merged': series.length > 1,
+        'is-unavailable': !props.available,
+      },
+    ]"
     :data-tiles="series.map(serie => serie.id).join(' ')"
     class="chart-card"
     size="small"
     @mouseenter="showTools = true"
     @mouseleave="showTools = false">
-    <template #header>
+    <template v-if="hasHeader" #header>
       <div class="chart-title">
         <app-icon v-if="user.settings.showChartTitle" :name="props.icon" class="chart-icon" />
         <s-ellipsis v-if="user.settings.showChartTitle" :line-clamp="1">
@@ -645,7 +691,7 @@ onUnmounted(() => {
           </template>
           <template #tooltip>{{ props.title }} {{ props.description }}</template>
         </s-ellipsis>
-        <machine-tag v-if="props.machine && series.length === 1" :machine="props.machine" />
+        <machine-tag v-if="showMachineTag" :machine="props.machine" />
       </div>
     </template>
     <template #header-extra>
@@ -658,6 +704,7 @@ onUnmounted(() => {
         :edit-mode="editMode"
         :last-value-collection="lastValuesCollection"
         :precision="labelPrecision"
+        :show-value="isValueVisible"
         :unit="props.unit" />
     </template>
     <template #default>
@@ -680,9 +727,17 @@ onUnmounted(() => {
       <transition name="fade-skeleton">
         <div v-if="editMode" class="chart-edit">
           <s-skeleton :animated="false" :sharp="false" class="chart-skeleton" />
+          <chart-line-size
+            :max-columns="props.maxColumns"
+            :size="props.size"
+            @update:size="emit('update:size', $event)" />
           <s-tooltip>
             <template #trigger>
-              <s-button size="small" @click="emit('hide')">
+              <s-button
+                :aria-label="t('charts.hideTile')"
+                class="chart-hide"
+                size="small"
+                @click="emit('hide')">
                 <template #icon>
                   <app-icon name="eye-off" />
                 </template>
@@ -756,6 +811,8 @@ onUnmounted(() => {
 
   :deep(> .n-card-content)
     position: relative
+    display: flex
+    flex-direction: column
     padding: 0 14px 0 16px
 
   :deep(> .n-card__footer)
@@ -788,14 +845,20 @@ onUnmounted(() => {
 
 .chart-wrapper
   position: relative
+  flex: 1 0 auto
+  height: v-bind(chartHeight)
 
   :deep(canvas)
-    display: block
-    height: v-bind('user.settings.chartHeight + "em"') !important
+    position: absolute
+    inset: 0
+    // Chart.js ne suit une nouvelle taille qu'au dessin suivant : la courbe ne déborde pas d'ici là
+    width: 100% !important
+    height: 100% !important
 
 .chart-unavailable
   justify-content: center
-  min-height: v-bind('user.settings.chartHeight + "em"')
+  flex: 1
+  min-height: v-bind(chartHeight)
 
   :deep(.n-empty__description)
     max-width: 34em
@@ -823,6 +886,13 @@ onUnmounted(() => {
     position: relative
     color: var(--mx-muted)
 
+.is-headless
+  :deep(> .n-card-content)
+    padding-top: 12px
+
+  .chart-edit
+    top: 12px
+
 .card-tools
   position: absolute
   right: 0
@@ -830,4 +900,175 @@ onUnmounted(() => {
   padding: .5em
   background: var(--mx-card)
   border-radius: 10px
+
+.is-fill
+  container-type: size
+
+  :deep(> .n-card-content)
+    min-height: 0
+
+  .chart-wrapper,
+  .chart-unavailable
+    flex: 1 1 0
+    height: 0
+    min-height: 0
+    overflow: hidden
+
+// Une tuile basse du mode dashboard perd d'abord ses statistiques, puis sa courbe, puis les noms.
+// Quand la valeur est masquée, la courbe reste à sa place, ou les statistiques sans courbe. Les
+// tuiles les plus basses n'ont la place de rien d'autre : la valeur y revient.
+// Mêmes hauteurs dans ChartLineLastValue.vue et models/chartLayout.js
+@container tile (max-height: 160px)
+  .chart-card:not(.is-stats-only) .stats,
+  .chart-unavailable :deep(.n-empty__description)
+    display: none
+
+  .chart-card :deep(> .n-card__footer)
+    min-height: 0
+    padding-block: 0 10px
+
+@container tile (max-height: 120px)
+  .chart-card :deep(> .n-card-header)
+    padding-block: 7px 3px
+
+  .chart-card :deep(> .n-card__footer)
+    padding-bottom: 6px
+
+@container tile (max-height: 91px)
+  .chart-card:not(.is-curve-only) .chart-wrapper,
+  .chart-unavailable
+    display: none
+
+  .chart-card :deep(> .n-card-header)
+    flex: 1
+    flex-flow: column
+    align-items: flex-start
+    justify-content: center
+    gap: 2px
+    padding-block: 0
+
+  .chart-card :deep(> .n-card-header .n-card-header__main)
+    flex: none
+    max-width: 100%
+    font-size: 13px
+
+  // Les actions du mode édition remplacent la valeur, à droite du titre
+  .chart-card :deep(> .n-card-content)
+    position: static
+    flex: none
+
+  .edit-mode :deep(> .n-card-header)
+    padding-right: 136px
+
+  .edit-mode :deep(:is(.last-values, .machine-tag)),
+  .chart-edit .chart-skeleton,
+  .chart-edit .chart-grip,
+  .chart-hide :deep(.n-button__content)
+    display: none
+
+  .chart-hide :deep(.n-button__icon)
+    margin: 0
+
+  .chart-edit
+    inset: 0 10px 0 auto
+    gap: 6px
+
+  .chart-card :deep(> .n-card__footer)
+    padding: 0
+
+  .is-stats-only .stats
+    flex-wrap: nowrap
+    gap: 3px
+    overflow: hidden
+
+    :deep(.n-tag)
+      padding: 0 5px
+
+  .is-headless.is-stats-only :deep(> .n-card__footer)
+    margin-block: auto
+    padding: 0 10px
+
+@container tile (min-height: 63.01px) and (max-height: 91px)
+  .is-curve-only :deep(> .n-card-header)
+    flex: none
+    flex-flow: row
+    align-items: center
+    justify-content: space-between
+    min-height: 0
+    padding-top: 6px
+
+  .is-curve-only :deep(> .n-card-header .n-card-header__main)
+    flex: 1 1 0
+
+  .is-curve-only :deep(.last-values)
+    flex-wrap: nowrap
+
+  .is-curve-only :deep(.last-value)
+    height: 22px
+
+  .is-curve-only :deep(> .n-card-content)
+    position: relative
+    flex: 1
+
+  .is-stats-only:not(.is-headless) :deep(> .n-card__footer)
+    padding: 0 10px 8px
+
+
+@container tile (max-height: 63px)
+  .is-fill:not(.is-headless) .chart-wrapper,
+  .is-fill:not(.is-headless) .stats
+    display: none
+
+  .is-headless.is-curve-only :deep(> .n-card-content)
+    position: relative
+    flex: 1
+    padding-block: 6px
+
+
+  .chart-card :deep(> .n-card-header)
+    flex-flow: row
+    align-items: center
+    gap: 10px
+
+  .chart-card :deep(> .n-card-header .n-card-header__main)
+    flex: 1 1 0
+
+// La machine reste dans la bulle de l'étiquette
+@container tile (max-height: 160px) and (max-width: 240px)
+  .chart-title :deep(.machine-tag)
+    flex: none
+    min-width: 0
+
+    .n-tag__content
+      display: none
+
+@container tile (max-height: 63px) and (max-width: 240px)
+  .chart-card:not(.edit-mode) .chart-title :deep(.n-ellipsis),
+  .is-merged:not(.edit-mode) .chart-title
+    display: none
+
+  .chart-card:not(.edit-mode) :deep(> .n-card-header)
+    justify-content: flex-start
+    gap: 4px
+    padding-inline: 10px
+
+  .chart-card:not(.edit-mode) :deep(> .n-card-header .n-card-header__main)
+    flex: none
+
+  .chart-title
+    gap: 4px
+
+  .chart-title :deep(.machine-tag)
+    padding: 0
+    background: none
+
+@container tile (max-height: 91px) and (max-width: 170px)
+  .edit-mode :deep(> .n-card-header)
+    padding-right: 90px
+
+  .chart-edit :deep(.n-button__content)
+    display: none
+
+  .chart-edit :deep(.n-button__icon)
+    margin: 0
 </style>
