@@ -224,7 +224,7 @@ function onSerieColorRemove(serie) {
       gap: 3px
 
     .remote-mark
-      padding: 0 2px
+      padding: 0 1px
 
   .number
     font-size: 17px

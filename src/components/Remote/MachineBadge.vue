@@ -2,6 +2,7 @@
 import STag from "@/components/c/sTag.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useMachineColorsStore } from "@/stores/machineColors";
+import { computed } from "vue";
 
 /** Pastille d'un autre Metrx, à sa couleur : la même partout où il apparaît */
 const props = defineProps({
@@ -16,32 +17,21 @@ const props = defineProps({
 });
 
 const colors = useMachineColorsStore();
+
+// Hors ligne, un contour remplace le fond : l'état se voit aussi sans distinguer les teintes
+const tagColor = computed(() => {
+  const { main, soft } = colors.getColor(props.machineId);
+
+  return { textColor: main, borderColor: main, color: props.online ? soft : "transparent" };
+});
 </script>
 
 <template>
   <s-tag
-    :class="{ 'is-offline': !props.online }"
-    :style="{ '--machine-color': colors.getColor(props.machineId) }"
-    class="machine-badge"
+    :bordered="!props.online"
+    :color="tagColor"
+    :theme-overrides="{ padding: '0 3px' }"
     size="small">
-    <app-icon :name="props.online ? 'access-point' : 'access-point-off'" size="14" />
+    <app-icon :name="props.online ? 'access-point' : 'access-point-off'" size="16" />
   </s-tag>
 </template>
-
-<style lang="sass" scoped>
-.machine-badge
-  flex-shrink: 0
-  height: 20px
-  padding: 0 3px
-  color: var(--mx-card)
-  background: var(--machine-color)
-
-  :deep(.n-tag__content)
-    display: flex
-
-  // Vidée de sa couleur : l'état se voit aussi sans distinguer les teintes
-  &.is-offline
-    color: var(--machine-color)
-    background: none
-    box-shadow: inset 0 0 0 1px var(--machine-color)
-</style>

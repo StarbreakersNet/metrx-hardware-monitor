@@ -14,7 +14,7 @@ const props = defineProps({
 
 const { t } = useI18n();
 
-const label = computed(() =>
+const status = computed(() =>
   t(`remote.tag.${props.machine.online ? "online" : "offline"}`, { name: props.machine.name })
 );
 </script>
@@ -23,12 +23,12 @@ const label = computed(() =>
   <s-tooltip>
     <template #trigger>
       <machine-badge
-        :aria-label="label"
+        :aria-label="status"
         :machine-id="props.machine.id"
         :online="props.machine.online"
         class="machine-tag"
         role="img" />
     </template>
-    {{ label }}
+    {{ props.machine.name }}
   </s-tooltip>
 </template>

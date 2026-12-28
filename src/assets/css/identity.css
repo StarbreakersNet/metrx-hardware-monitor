@@ -22,10 +22,14 @@
   --mx-danger-soft: rgb(248 113 113 / 0.14);
   --mx-glint: #ffffff;
   /* Une par autre Metrx : ni un état (vert, orange, rouge), ni une couleur de courbe */
-  --mx-machine-1: #c31fcf;
+  --mx-machine-1: #d23edd;
+  --mx-machine-1-soft: rgb(210 62 221 / 0.18);
   --mx-machine-2: #3cbbf9;
-  --mx-machine-3: #5d66fc;
+  --mx-machine-2-soft: rgb(60 187 249 / 0.18);
+  --mx-machine-3: #6a72ff;
+  --mx-machine-3-soft: rgb(106 114 255 / 0.18);
   --mx-machine-4: #a86292;
+  --mx-machine-4-soft: rgb(168 98 146 / 0.18);
 }
 
 [data-metrx-theme="light"] {
@@ -44,7 +48,11 @@
   --mx-danger-soft: rgb(200 30 30 / 0.09);
   --mx-glint: #007a80;
   --mx-machine-1: #b131f4;
+  --mx-machine-1-soft: rgb(177 49 244 / 0.12);
   --mx-machine-2: #17559b;
+  --mx-machine-2-soft: rgb(23 85 155 / 0.12);
   --mx-machine-3: #5e17cd;
+  --mx-machine-3-soft: rgb(94 23 205 / 0.12);
   --mx-machine-4: #843753;
+  --mx-machine-4-soft: rgb(132 55 83 / 0.12);
 }
