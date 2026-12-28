@@ -130,6 +130,7 @@ impl Remote {
                 let _ = daemon.unregister(&name);
             }
         }
+        self.release_daemon();
         self.update_collection();
     }
 
@@ -432,11 +433,13 @@ impl Remote {
             let wanted = wanted.get_or_insert_with(|| Watch {
                 sources: Vec::new(),
                 interval: u64::MAX,
+                detailed: false,
             });
 
             wanted.interval = wanted
                 .interval
                 .min(watch.interval.clamp(MIN_INTERVAL, MAX_INTERVAL));
+            wanted.detailed |= watch.detailed;
             wanted.sources.extend(watch.sources.iter().cloned());
         }
         if let Some(wanted) = &mut wanted {

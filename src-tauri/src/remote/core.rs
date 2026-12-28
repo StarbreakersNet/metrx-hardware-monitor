@@ -8,13 +8,14 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use mdns_sd::{ServiceDaemon, ServiceEvent};
+use mdns_sd::ServiceDaemon;
 use serde::Serialize;
 use serde_json::value::RawValue;
-use tokio::sync::{Semaphore, broadcast};
+use tokio::sync::{Semaphore, broadcast, mpsc};
+use tokio::task::AbortHandle;
 
 use super::config::{Config, key_id};
-use super::discovery::{self, Found};
+use super::discovery::{self, Event, Found};
 use super::host::{Host, Pairing, Reader};
 use super::link::{Link, Status};
 use super::protocol::{Identity, Watch};
@@ -118,6 +119,7 @@ pub(super) struct Inner {
     pub found: Vec<Found>,
     pub daemon: Option<ServiceDaemon>,
     browsers: usize,
+    search: Option<Search>,
     /// Recherche demandée par la fenêtre « Ajouter un Metrx »
     discovery: Option<Browse>,
 }
@@ -149,6 +151,7 @@ impl Remote {
                 found: Vec::new(),
                 daemon: None,
                 browsers: 0,
+                search: None,
                 discovery: None,
             }),
         }))
@@ -276,7 +279,8 @@ impl Remote {
         }
     }
 
-    /// Le service mDNS n'est lancé qu'au premier besoin (partage, recherche, machine injoignable)
+    /// Le service mDNS ouvre un port : il n'est lancé qu'au premier besoin (partage, ou recherche
+    /// ailleurs que sous Windows)
     pub(super) fn daemon(&self) -> Result<ServiceDaemon, Error> {
         let mut inner = self.lock();
 
@@ -293,6 +297,24 @@ impl Remote {
         Ok(daemon)
     }
 
+    /// Referme le port de mDNS dès que ni le partage ni une recherche ne s'en servent
+    pub(super) fn release_daemon(&self) {
+        let daemon = {
+            let mut inner = self.lock();
+            let is_searching =
+                inner.browsers > 0 && !matches!(inner.search, Some(Search::Questions(_)));
+
+            if inner.host.is_some() || is_searching {
+                return;
+            }
+            inner.daemon.take()
+        };
+
+        if let Some(daemon) = daemon {
+            let _ = daemon.shutdown();
+        }
+    }
+
     pub fn discover(self: &Arc<Self>, active: bool) -> Result<(), Error> {
         let browse = active.then(|| self.browse()).transpose()?;
         // L'ancienne recherche se termine hors du verrou : elle le reprend pour se retirer
@@ -306,7 +328,6 @@ impl Remote {
     /// Cherche les autres Metrx tant que la valeur renvoyée existe. Une seule recherche est
     /// partagée entre tous ceux qui en ont besoin.
     pub(super) fn browse(self: &Arc<Self>) -> Result<Browse, Error> {
-        let daemon = self.daemon()?;
         let is_first = {
             let mut inner = self.lock();
 
@@ -316,35 +337,45 @@ impl Remote {
         let browse = Browse(self.clone());
 
         if is_first {
-            let events = discovery::browse(&daemon).map_err(|error| {
-                eprintln!("[remote] Recherche impossible : {error}");
-                Error::Discovery
-            })?;
-            let remote = Arc::downgrade(self);
+            let search = self.start_search()?;
 
-            tokio::spawn(async move {
-                while let Ok(event) = events.recv_async().await {
-                    let Some(remote) = remote.upgrade() else {
-                        break;
-                    };
-
-                    match event {
-                        ServiceEvent::SearchStopped(_) => break,
-                        event => remote.on_discovery(event),
-                    }
-                }
-            });
+            self.lock().search = Some(search);
         }
-
         Ok(browse)
     }
 
-    fn on_discovery(&self, event: ServiceEvent) {
-        match event {
-            ServiceEvent::ServiceResolved(service) => {
-                let Some(found) = discovery::read(&service) else {
-                    return;
+    fn start_search(self: &Arc<Self>) -> Result<Search, Error> {
+        let (sender, mut events) = mpsc::channel(16);
+        let search = if cfg!(windows) {
+            Search::Questions(tokio::spawn(discovery::ask(sender)).abort_handle())
+        } else {
+            let daemon = self.daemon()?;
+            let browsing = discovery::browse(daemon.clone(), sender);
+
+            tokio::spawn(async move {
+                if let Err(error) = browsing.await {
+                    eprintln!("[remote] Recherche impossible : {error}");
+                }
+            });
+            Search::Announcements(daemon)
+        };
+        let remote = Arc::downgrade(self);
+
+        tokio::spawn(async move {
+            while let Some(event) = events.recv().await {
+                let Some(remote) = remote.upgrade() else {
+                    break;
                 };
+
+                remote.on_discovery(event);
+            }
+        });
+        Ok(search)
+    }
+
+    fn on_discovery(&self, event: Event) {
+        match event {
+            Event::Found(found) => {
                 let id = found.id.clone();
                 let changed = {
                     let mut inner = self.lock();
@@ -371,22 +402,25 @@ impl Remote {
                     self.publish();
                 }
             }
-            ServiceEvent::ServiceRemoved(_, fullname) => {
-                let id = discovery::id_from_fullname(&fullname);
-
+            Event::Gone(id) => {
                 self.lock().found.retain(|found| found.id != id);
                 self.publish();
             }
-            _ => {}
         }
     }
+}
+
+/// Voir `discovery.rs`
+enum Search {
+    Announcements(ServiceDaemon),
+    Questions(AbortHandle),
 }
 
 pub(super) struct Browse(Arc<Remote>);
 
 impl Drop for Browse {
     fn drop(&mut self) {
-        let daemon = {
+        let search = {
             let mut inner = self.0.lock();
 
             inner.browsers -= 1;
@@ -394,12 +428,15 @@ impl Drop for Browse {
                 return;
             }
             inner.found.clear();
-            inner.daemon.clone()
+            inner.search.take()
         };
 
-        if let Some(daemon) = daemon {
-            discovery::stop_browse(&daemon);
+        match search {
+            Some(Search::Announcements(daemon)) => discovery::stop_browse(&daemon),
+            Some(Search::Questions(task)) => task.abort(),
+            None => {}
         }
+        self.0.release_daemon();
     }
 }
 
