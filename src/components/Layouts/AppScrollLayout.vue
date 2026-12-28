@@ -61,4 +61,8 @@ const props = defineProps({
 
     > .scroll-layout-content
       padding-bottom: 0
+
+  // Rien ne passe sous le bas de la page : le fondu flouterait son contenu
+  &:has(.app-page.is-fixed):after
+    display: none
 </style>

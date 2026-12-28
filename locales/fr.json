@@ -74,7 +74,7 @@
       "organizeHint": "Glisse les tuiles pour les ranger",
       "hideTileHint": "Elle se réaffiche depuis la page Sondes",
       "merge": "Fusionner des graphiques",
-      "resetOrder": "Réinitialiser l'ordre",
+      "resetLayout": "Réinitialiser la disposition",
       "done": "Terminer",
       "hideTile": "Masquer",
       "empty": "Toutes les tuiles sont masquées. Choisis-en dans la page Sondes.",
@@ -87,6 +87,11 @@
         "min": "min.",
         "average": "moy.",
         "max": "max."
+      },
+      "size": {
+        "title": "Taille de la tuile",
+        "width": "Largeur",
+        "height": "Hauteur"
       }
     },
     "stats": {
@@ -423,9 +428,14 @@
           "label": "Nombre de colonnes",
           "description": "Définit le nombre de colonnes pour l'affichage des graphiques"
         },
+        "chartDashboard": {
+          "label": "Mode dashboard",
+          "description": "Tous les graphiques se partagent la fenêtre, sans défilement",
+          "info": "La taille de chaque graphique se choisit sur l'accueil, en mode édition. Si la fenêtre est trop petite, des colonnes s'ajoutent, puis les graphiques n'affichent plus que l'essentiel"
+        },
         "chartHeight": {
           "label": "Hauteur des graphiques",
-          "description": "Définit la hauteur des graphiques affichés"
+          "description": "Définit la hauteur des graphiques affichés, hors mode dashboard"
         },
         "chartBufferSize": {
           "label": "Taille du buffer",

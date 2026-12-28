@@ -213,4 +213,14 @@ function onSerieColorRemove(serie) {
 
     small
       font-size: 12px
+
+// Tuiles basses du mode dashboard (voir ChartLine.vue)
+@container tile (max-height: 120px)
+  .number
+    font-size: 24px
+
+@container tile (max-height: 63px)
+  .number,
+  .is-merged .number
+    font-size: 18px
 </style>

@@ -28,6 +28,8 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 ### Nouveautés
 
+- Mode dashboard (Paramètres, onglet Graphiques) : toutes les tuiles se partagent la hauteur de la fenêtre et l'accueil ne défile plus. Quand la place manque, des colonnes s'ajoutent, puis les tuiles ne gardent que l'essentiel : la courbe et la valeur, puis la valeur seule
+- Mode édition : chaque tuile a sa taille, en largeur et en hauteur, avec ou sans le mode dashboard. Les tuiles voisines remplissent la place restante
 - Les sondes d'une autre machine équipée de Metrx peuvent s'afficher sur l'accueil, à côté de celles de cette machine. Active le partage sur l'autre machine (Paramètres, onglet Réseau), puis ajoute-la depuis la page Sondes avec le code qu'elle affiche. Données montre toutes ses valeurs, et la bulle de la puce dit comment elle va. La connexion reste sur le réseau local et elle est chiffrée, et le partage est désactivé par défaut
 - Dans la page Sondes, une coche décide si chaque sonde affichée est partagée avec les autres machines. Elle ne se voit que quand le partage est actif, et elle est cochée par défaut. Une sonde décochée ou masquée n'est jamais envoyée
 - Graphiques fusionnés : chaque valeur actuelle a son étiquette, avec une icône selon le type de mesure

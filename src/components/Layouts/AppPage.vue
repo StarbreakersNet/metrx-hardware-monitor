@@ -1,5 +1,6 @@
 <script setup>
 import SFlex from "@/components/c/sFlex.vue";
+import { computed } from "vue";
 
 const props = defineProps({
   /**
@@ -10,14 +11,21 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  /** Rien ne défile dans la page : tout tient dans la hauteur visible, avec une marge en bas */
+  fixed: {
+    type: Boolean,
+    default: false,
+  },
 });
+
+const isFilled = computed(() => props.filled || props.fixed);
 </script>
 
 <template>
   <s-flex
-    :class="{ 'is-filled': props.filled }"
-    :size="props.filled ? 0 : 'large'"
-    :wrap="!props.filled"
+    :class="{ 'is-filled': isFilled, 'is-fixed': props.fixed }"
+    :size="isFilled ? 0 : 'large'"
+    :wrap="!isFilled"
     class="app-page"
     vertical>
     <slot />
@@ -36,4 +44,8 @@ const props = defineProps({
 
     .scroll-layout-content
       padding-right: 1em
+
+.is-fixed
+  box-sizing: border-box
+  padding-bottom: 1em
 </style>

@@ -114,6 +114,7 @@ function translateOptions(options) {
                 </s-thing>
                 <template #suffix>
                   <input-settings
+                    :disabled="setting.disabled?.(user)"
                     :max="setting.max"
                     :min="setting.min"
                     :options="translateOptions(setting.options)"
@@ -228,7 +229,7 @@ function translateOptions(options) {
   padding: 1em var(--scrollbar-room) 0 0
 
   // L'aperçu ne dépasse pas 40 % de la fenêtre
-  :deep(canvas)
+  :deep(.chart-wrapper)
     max-height: calc(40cqh - 110px)
 
 .settings-scroll
@@ -242,7 +243,7 @@ function translateOptions(options) {
   .preview-label
     display: none
 
-  .live-preview :deep(canvas)
+  .live-preview :deep(.chart-wrapper)
     max-height: calc(40cqh - 120px)
 
 // Très basse : l'aperçu garde sa courbe et sa valeur, sans minimum, moyenne ni maximum
