@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - A tile keeps its line when it is merged, unmerged, or hidden then shown again
 - Metrx uses less processor time: the numbers settle faster after each reading, and the charts are no longer redrawn while the window is hidden. They keep every reading taken in the meantime
 - On Mac, the name of the GPU is read once instead of at every reading. Its temperature stays live
+- Hovering the update button shows the current version and its channel, and those of the new version once it is ready to install
 
 ### Added
 
@@ -47,6 +48,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - A theme chosen in the settings no longer changes when the system switches between light and dark
 - On Mac, the window of the disk image shows large icons, with Metrx on the left and the Applications folder to drag it to on the right
 - On Windows, uninstalling Metrx no longer leaves its start on login behind, even when it was run as administrator
+- The icon of the update button is centered when the window is narrow
 
 ## [2.1.0] - 2026-12-24
 

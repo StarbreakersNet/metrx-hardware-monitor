@@ -25,6 +25,7 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 - Une tuile garde sa courbe quand elle est fusionnée, défusionnée, ou masquée puis réaffichée
 - Metrx utilise moins le processeur : les chiffres se posent plus vite après chaque mesure, et les graphiques ne se redessinent plus quand la fenêtre est cachée. Ils gardent toutes les mesures faites entre-temps
 - Sur Mac, le nom du GPU est lu une seule fois au lieu de l'être à chaque mesure. Sa température reste en direct
+- Au survol du bouton de mise à jour, une bulle donne la version actuelle et son canal, et ceux de la nouvelle version quand elle est prête à être installée
 
 ### Nouveautés
 
@@ -47,6 +48,7 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 - Un thème choisi dans les paramètres ne change plus quand le système passe du clair au sombre
 - Sur Mac, la fenêtre de l'image disque affiche de grandes icônes, avec Metrx à gauche et le dossier Applications où le glisser à droite
 - Sous Windows, la désinstallation de Metrx ne laisse plus de trace de son lancement au démarrage, même s'il a été lancé en administrateur
+- L'icône du bouton de mise à jour est centrée quand la fenêtre est étroite
 
 ## [2.1.0] - 2026-12-24
 

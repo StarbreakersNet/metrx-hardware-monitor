@@ -8,8 +8,9 @@ import AppUtils, { delay, formatBytes } from "@/appUtils";
 import SButton from "@/components/c/sButton.vue";
 import SFlex from "@/components/c/sFlex.vue";
 import SPopover from "@/components/c/sPopover.vue";
-import SText from "@/components/c/sText.vue";
+import UpdateVersions from "@/components/UpdateVersions.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
+import { getReleaseChannel } from "@/models/releaseChannels";
 import { useSystemStore } from "@/stores/system";
 import { useUserStore } from "@/stores/user";
 import { useMessage } from "naive-ui";
@@ -29,7 +30,13 @@ const downloadProgress = reactive({
   bytesPerSecond: "",
   percent: 0,
 });
-const isUpdateAvailable = ref(false);
+// Version téléchargée, prête à être installée
+const pendingVersion = ref(null);
+// Le bouton change sous la souris qui vient de cliquer : sa bulle attend la fin de l'animation
+// « insert » (0,5 s), sinon elle se place d'après un bouton encore en mouvement
+const SWITCH_DURATION = 500;
+const isSwitching = ref(false);
+const popoverDelay = computed(() => (isSwitching.value ? SWITCH_DURATION : 100));
 const loaders = reactive({
   main: new AppUtils.Loader(),
 });
@@ -70,7 +77,7 @@ function stopPeriodicCheck() {
 
 /** Vérification automatique, sauf si une autre est en cours ou qu'une mise à jour attend déjà */
 function checkSilentlyIfIdle() {
-  if (isUpdateAvailable.value || loaders.main.loading) {
+  if (pendingVersion.value || loaders.main.loading) {
     return;
   }
 
@@ -230,7 +237,7 @@ function onUpdaterEvent({ event, data }) {
       break;
 
     case "downloaded":
-      onUpdateDownloaded();
+      onUpdateDownloaded(data.version);
       break;
 
     case "error":
@@ -287,7 +294,7 @@ function onDownloadProgress(progress) {
   }
 }
 
-async function onUpdateDownloaded() {
+async function onUpdateDownloaded(newVersion) {
   downloadProgress.transferred = downloadProgress.total;
   downloadProgress.percent = 100;
   await delay(250);
@@ -297,7 +304,7 @@ async function onUpdateDownloaded() {
     createMessage("success", t("updater.downloaded"));
   }
   loaders.main.stop();
-  isUpdateAvailable.value = true;
+  pendingVersion.value = newVersion;
 }
 
 async function checkForUpdates(isSilent = false) {
@@ -327,41 +334,6 @@ async function installUpdate() {
     onUpdaterEvent({ event: "error", data: { message: String(error) } });
   }
 }
-
-// Les versions Stable / Beta / Alpha viennent exclusivement des tags de release (voir
-// .github/workflows/release.yml) : tout le reste (ex : 0.0.0-dev) est une version de dev.
-const buildType = computed(() => {
-  if (system.app.version) {
-    const types = {
-      stable: {
-        label: "Stable",
-        icon: "boltFilled",
-        pattern: /^\d+\.\d+\.\d+$/,
-      },
-      beta: {
-        label: "Beta",
-        icon: "flaskFilled",
-        pattern: /^\d+\.\d+\.\d+-beta(\.\d+)?$/,
-      },
-      alpha: {
-        label: "Alpha",
-        icon: "radioactiveFilled",
-        pattern: /^\d+\.\d+\.\d+-alpha(\.\d+)?$/,
-      },
-      dev: {
-        label: "Dev",
-        icon: "code",
-      },
-    };
-
-    const typeKeys = Object.keys(types);
-    const foundKey = typeKeys.find(key => types[key].pattern?.test(system.app.version));
-
-    return foundKey ? types[foundKey] : types.dev;
-  } else {
-    return "loading";
-  }
-});
 
 onMounted(() => {
   if (user.settings.autoUpdate) {
@@ -397,69 +369,63 @@ watch(
 </script>
 
 <template>
-  <app-icon v-if="buildType === 'loading'" class="tw:animate-spin" name="compass-filled" />
-  <transition v-else mode="out-in" name="insert">
-    <div v-if="!isUpdateAvailable">
+  <app-icon v-if="!system.app.version" class="tw:animate-spin" name="compass-filled" />
+  <transition
+    v-else
+    mode="out-in"
+    name="insert"
+    @before-enter="isSwitching = true"
+    @after-enter="isSwitching = false">
+    <div v-if="!pendingVersion">
       <s-popover trigger="hover">
         <template #trigger>
           <s-button
             :aria-label="t('updater.check')"
             :focusable="false"
-            :loading="loaders.main.loading"
             quaternary
             size="small"
-            @click="checkForUpdates()">
-            <template #icon>
-              <app-icon name="refresh" />
-            </template>
-            <span class="version">
-              <app-icon :name="buildType.icon" size="1.1em" />
-              {{ system.app.version }}
-            </span>
+            @click="loaders.main.loading || checkForUpdates()">
+            <s-flex :size="6" :wrap="false" align="center">
+              <app-icon
+                :class="{ 'tw:animate-spin': loaders.main.loading }"
+                :name="loaders.main.loading ? 'loader-2' : 'refresh'"
+                size="18" />
+              <app-icon
+                :name="getReleaseChannel(system.app.version).icon"
+                class="wide-only"
+                size="1.1em" />
+              <span class="wide-only tw:tabular-nums">{{ system.app.version }}</span>
+            </s-flex>
           </s-button>
         </template>
-        <template #default>
-          <s-flex :size="0" vertical>
-            <span>{{ t("updater.buildVersion", { type: buildType.label, version }) }}</span>
-            <s-text depth="3">{{ t("updater.check") }}</s-text>
-          </s-flex>
-        </template>
+        <update-versions :current="system.app.version" />
       </s-popover>
     </div>
     <div v-else>
-      <s-popover trigger="hover">
+      <s-popover :delay="popoverDelay" trigger="hover">
         <template #trigger>
           <s-button
             :aria-label="t('updater.install')"
-            :loading="loaders.main.loading"
-            class="install-button"
             size="small"
             type="primary"
-            @click="installUpdate()">
-            <template #icon>
-              <app-icon class="tw:animate-pulse" name="download" />
-            </template>
-            <span class="install-label">{{ t("updater.newVersion") }}</span>
+            @click="loaders.main.loading || installUpdate()">
+            <s-flex :size="6" :wrap="false" align="center">
+              <app-icon
+                :class="loaders.main.loading ? 'tw:animate-spin' : 'tw:animate-pulse'"
+                :name="loaders.main.loading ? 'loader-2' : 'download'"
+                size="18" />
+              <span class="wide-only">{{ t("updater.newVersion") }}</span>
+            </s-flex>
           </s-button>
         </template>
-        <template #default>{{ t("updater.install") }}</template>
+        <update-versions :current="system.app.version" :pending="pendingVersion" />
       </s-popover>
     </div>
   </transition>
 </template>
 
 <style lang="sass" scoped>
-.version
-  display: inline-flex
-  align-items: center
-  gap: 5px
-  font-variant-numeric: tabular-nums
-
 @container window (max-width: 1060px)
-  .version,
-  .install-label
+  .wide-only
     display: none
-
-  .install-button :deep(.n-button__icon)
-    margin: 0
 </style>
