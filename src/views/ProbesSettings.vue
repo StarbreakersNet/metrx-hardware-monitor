@@ -116,7 +116,7 @@ function getGroupTitle(entry) {
 }
 
 function getValue(entry) {
-  if (isOffline.value) {
+  if (entry.value === null) {
     return "—";
   }
   return formatValue({

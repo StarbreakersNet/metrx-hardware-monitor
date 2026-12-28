@@ -709,7 +709,13 @@ onUnmounted(() => {
     </template>
     <template #default>
       <s-empty v-if="!props.available" :show-icon="false" class="chart-unavailable">
-        <s-text strong>{{ t("charts.unavailable.title") }}</s-text>
+        <s-text strong>
+          {{
+            props.machine
+              ? t("charts.unavailable.remoteTitle", { name: props.machine.name })
+              : t("charts.unavailable.title")
+          }}
+        </s-text>
         <br />
         {{ t("charts.unavailable.description") }}
         <template #extra>

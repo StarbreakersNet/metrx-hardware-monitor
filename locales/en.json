@@ -69,6 +69,7 @@
       "unavailable": {
         "tag": "Unavailable",
         "title": "Your machine does not report this value",
+        "remoteTitle": "{name} does not report this value",
         "description": "systeminformation does not provide it for this hardware. You can hide this tile here or from the Probes page.",
         "hide": "Hide this tile"
       },
