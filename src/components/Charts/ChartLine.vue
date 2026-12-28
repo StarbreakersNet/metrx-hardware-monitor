@@ -1026,15 +1026,6 @@ onUnmounted(() => {
   .chart-card :deep(> .n-card-header .n-card-header__main)
     flex: 1 1 0
 
-// La machine reste dans la bulle de l'étiquette
-@container tile (max-height: 160px) and (max-width: 240px)
-  .chart-title :deep(.machine-tag)
-    flex: none
-    min-width: 0
-
-    .n-tag__content
-      display: none
-
 @container tile (max-height: 63px) and (max-width: 240px)
   .chart-card:not(.edit-mode) .chart-title :deep(.n-ellipsis),
   .is-merged:not(.edit-mode) .chart-title
@@ -1050,10 +1041,6 @@ onUnmounted(() => {
 
   .chart-title
     gap: 4px
-
-  .chart-title :deep(.machine-tag)
-    padding: 0
-    background: none
 
 @container tile (max-height: 91px) and (max-width: 170px)
   .edit-mode :deep(> .n-card-header)

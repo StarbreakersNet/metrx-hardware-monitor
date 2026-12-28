@@ -5,6 +5,7 @@ import SColorPicker from "@/components/c/sColorPicker.vue";
 import SNumberAnimation from "@/components/c/sNumberAnimation.vue";
 import STag from "@/components/c/sTag.vue";
 import STooltip from "@/components/c/sTooltip.vue";
+import MachineBadge from "@/components/Remote/MachineBadge.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { UNITS } from "@/models/units";
 import { useUserStore } from "@/stores/user";
@@ -128,11 +129,11 @@ function onSerieColorRemove(serie) {
               </button>
             </template>
           </s-color-picker>
-          <app-icon
+          <machine-badge
             v-if="isMerged && lastValue.machine"
-            :name="lastValue.machine.online ? 'access-point' : 'access-point-off'"
-            class="remote-mark"
-            size="14" />
+            :machine-id="lastValue.machine.id"
+            :online="lastValue.machine.online"
+            class="remote-mark" />
           <app-skeleton-input :show="props.editMode">
             <span v-if="!hasValue(lastValue)" class="mx-figure number">—</span>
             <span v-else class="mx-figure number">
@@ -184,10 +185,6 @@ function onSerieColorRemove(serie) {
   &:hover svg
     transform: scale(1.15)
 
-.remote-mark
-  flex-shrink: 0
-  color: var(--mx-muted)
-
 .number
   display: inline-flex
   align-items: baseline
@@ -223,6 +220,12 @@ function onSerieColorRemove(serie) {
   .last-value
     height: 26px
 
+    :deep(.n-tag__content)
+      gap: 3px
+
+    .remote-mark
+      padding: 0 2px
+
   .number
     font-size: 17px
 
@@ -233,9 +236,6 @@ function onSerieColorRemove(serie) {
 
   .last-value
     padding: 0 5px
-
-    :deep(.n-tag__content)
-      gap: 3px
 
   .number
     gap: 2px

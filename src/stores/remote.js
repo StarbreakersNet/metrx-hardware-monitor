@@ -2,6 +2,7 @@ import remoteApi from "@/api/remote";
 import { SOURCE_PARAMS } from "@/models/metricSources";
 import { getMachineId, getRemoteEntries, isShownByDefault } from "@/models/remoteEntries";
 import { useUserStore } from "@/stores/user";
+import { useMachineColorsStore } from "@/stores/machineColors";
 import { defineStore } from "pinia";
 import { computed, reactive, ref, shallowReactive, watch } from "vue";
 
@@ -9,6 +10,7 @@ export const useRemoteStore = defineStore(
   "remote",
   () => {
     const user = useUserStore();
+    const colors = useMachineColorsStore();
     const state = ref({
       sharing: { enabled: false, name: "", port: null, addresses: [], error: null },
       pairing: null,
@@ -32,6 +34,9 @@ export const useRemoteStore = defineStore(
     const openedMachines = reactive({});
 
     const machines = computed(() => state.value.machines);
+
+    // Avant le rendu : une machine n'est jamais dessinée sans sa couleur
+    watch(machines, list => colors.assign(list.map(({ id }) => id)), { flush: "sync" });
 
     const entriesByMachine = computed(() =>
       Object.fromEntries(
@@ -155,6 +160,7 @@ export const useRemoteStore = defineStore(
       delete knownTiles.value[id];
       delete peakClocks[id];
       forgetTiles(id);
+      colors.release(id);
     }
 
     function forgetTiles(machineId) {

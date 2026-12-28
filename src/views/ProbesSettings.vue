@@ -20,6 +20,7 @@ import STooltip from "@/components/c/sTooltip.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
 import AppScrollLayout from "@/components/Layouts/AppScrollLayout.vue";
 import AddMachineModal from "@/components/Remote/AddMachineModal.vue";
+import MachineBadge from "@/components/Remote/MachineBadge.vue";
 import AppHelp from "@/components/Utils/AppHelp.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useMinWidth } from "@/composables/useMinWidth";
@@ -232,7 +233,7 @@ function showAll() {
         </s-tab>
         <s-tab v-for="item in remote.machines" :key="item.id" :name="item.id">
           <s-flex :size="8" :wrap="false" align="center">
-            <app-icon :name="item.status === 'online' ? 'access-point' : 'access-point-off'" />
+            <machine-badge :machine-id="item.id" :online="item.status === 'online'" />
             {{ item.name }}
           </s-flex>
         </s-tab>

@@ -34,6 +34,7 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 - Outils d'un graphique : « Afficher la valeur » masque la valeur actuelle, pour ne garder que la courbe. Dans un graphique fusionné, les icônes restent, avec leur couleur
 - Les sondes d'une autre machine équipée de Metrx peuvent s'afficher sur l'accueil, à côté de celles de cette machine. Active le partage sur l'autre machine (Paramètres, onglet Réseau), puis ajoute-la depuis la page Sondes avec le code qu'elle affiche. Données montre toutes ses valeurs, et la bulle de la puce dit comment elle va. La connexion reste sur le réseau local et elle est chiffrée, et le partage est désactivé par défaut
 - Dans la page Sondes, une coche décide si chaque sonde affichée est partagée avec les autres machines. Elle ne se voit que quand le partage est actif, et elle est cochée par défaut. Une sonde décochée ou masquée n'est jamais envoyée
+- Chaque autre machine a sa couleur, la même partout. Ses tuiles portent une icône à cette couleur, vide et barrée quand la machine est hors ligne, et son nom s'affiche au survol
 - Graphiques : chaque valeur actuelle a une icône selon le type de mesure, et chaque mesure d'un graphique fusionné a son étiquette
 - Graphiques fusionnés : au survol du minimum, de la moyenne et du maximum, une bulle donne ceux de chaque mesure
 - Paramètres : « Noms dans le menu » affiche le nom des pages dans la barre du haut

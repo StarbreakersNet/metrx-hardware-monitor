@@ -23,8 +23,8 @@ const BUSY_USAGE = 35;
 /**
  * État de cette machine et des autres Metrx, pour la puce et sa bulle.
  *
- * - `machines` : une entrée par machine, celle-ci en premier : { id, name, online, level, sentence,
- *   others (autres seuils dépassés : { id, label }), hardware (liste de composants) } ;
+ * - `machines` : une entrée par machine, celle-ci en premier : { id, name, isRemote, online, level,
+ *   sentence, others (autres seuils dépassés : { id, label }), hardware (liste de composants) } ;
  * - `level` : le plus grave de tous ;
  * - `focus` : id de la tuile que l'œil de la puce regarde, ou `null`.
  */
@@ -131,6 +131,7 @@ function createMachineState() {
       return {
         id: machine.id,
         name: machine.name,
+        isRemote: machine.id !== LOCAL,
         online: machine.online,
         alertId: alert?.id ?? null,
         // Repassée sous le seuil il y a un instant : la phrase est encore là, sa couleur aussi
