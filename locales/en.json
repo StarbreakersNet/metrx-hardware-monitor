@@ -4,7 +4,9 @@
       "help": "Help",
       "reset": "Reset",
       "validate": "Confirm",
-      "devEnvironment": "Development environment"
+      "devEnvironment": "Development environment",
+      "back": "Back",
+      "cancel": "Cancel"
     },
     "loading": {
       "starting": "Starting monitoring",
@@ -304,7 +306,71 @@
       "groupSummary": "{shown} of {total} tiles shown",
       "switchLabel": "Show “{name}” ({group}) on the home page",
       "hiddenTag": "Hidden",
-      "groupSwitchLabel": "Show every tile of “{group}” on the home page"
+      "groupSwitchLabel": "Show every tile of “{group}” on the home page",
+      "thisMachine": "This machine",
+      "machines": "Machines"
+    },
+    "remote": {
+      "tag": {
+        "online": "Live reading from {name}",
+        "offline": "{name} is offline"
+      },
+      "status": {
+        "online": "Online",
+        "connecting": "Connecting…",
+        "offline": "Offline",
+        "refused": "Access removed",
+        "incompatible": "Incompatible version"
+      },
+      "added": "Machine added. Its usage and temperatures are on the home page.",
+      "forget": "Remove",
+      "forgetConfirm": "Remove {name} and its tiles?",
+      "add": {
+        "button": "Add a Metrx",
+        "title": "Add a Metrx",
+        "intro": "Sharing must be turned on on the other machine: Settings, Network tab.",
+        "searching": "Searching your network…",
+        "choose": "Choose",
+        "address": "Address of the other Metrx",
+        "addressPlaceholder": "Or its address (e.g. 192.168.1.20)",
+        "byAddress": "Continue",
+        "codeTitle": "Connect to {name}",
+        "codeHint": "On {name}, open Settings, Network tab, then “Show a code”. Type it here.",
+        "code": "Code shown by the other machine",
+        "connect": "Connect"
+      },
+      "sharing": {
+        "label": "Share the probes of this machine",
+        "description": "The Metrx you allow read its metrics over your local network. They cannot change anything.",
+        "hint": "To show the probes of another machine here, open the Probes page and choose “Add a Metrx”."
+      },
+      "name": {
+        "label": "Name of this machine",
+        "description": "Shown on the other Metrx"
+      },
+      "pairing": {
+        "label": "Allow a Metrx",
+        "description": "Shows a code to type on the other machine",
+        "active": "Type this code on the other machine. It only works once.",
+        "button": "Show a code",
+        "address": "Address: {address}"
+      },
+      "clients": {
+        "title": "Allowed Metrx",
+        "connected": "Connected",
+        "revoke": "Remove access",
+        "revokeConfirm": "{name} will no longer be able to read the probes of this machine. Continue?"
+      },
+      "errors": {
+        "wrongCode": "This code is not the right one.",
+        "noCode": "{name} is not showing a code, or it has expired. Show a new one.",
+        "unreachable": "Cannot reach {name}. Check that sharing is on and that the firewall lets Metrx through.",
+        "incompatible": "The two Metrx versions are not compatible. Update them.",
+        "self": "This is the address of this machine.",
+        "port": "Sharing could not start: no network port is free.",
+        "discovery": "Searching does not work on this network. You can enter the address of the other machine.",
+        "storage": "This setting could not be saved."
+      }
     },
     "settings": {
       "categories": {
@@ -313,6 +379,7 @@
         "charts": "Charts",
         "metrics": "Metrics",
         "update": "Updates",
+        "network": "Network",
         "danger": "Reset"
       },
       "items": {

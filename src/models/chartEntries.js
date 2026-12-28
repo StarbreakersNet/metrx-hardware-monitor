@@ -19,7 +19,7 @@ export function getGpuDescription(index, count) {
 
 /** Icône d'une série dans sa tuile : le composant mesuré, ou le ventilateur du GPU */
 export function getSerieIcon(id) {
-  const [metric, component = ""] = id.split("#");
+  const [metric, component = ""] = id.split("@")[0].split("#");
 
   if (metric === "fanspeed") {
     return "windmill-filled";

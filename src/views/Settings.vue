@@ -13,6 +13,7 @@ import ChartLine from "@/components/Charts/ChartLine.vue";
 import InputSettings from "@/components/InputSettings.vue";
 import AppPage from "@/components/Layouts/AppPage.vue";
 import AppScrollLayout from "@/components/Layouts/AppScrollLayout.vue";
+import SharingSettings from "@/components/Remote/SharingSettings.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useMinWidth } from "@/composables/useMinWidth";
 import { getChartEntries, getVisibleEntries } from "@/models/chartEntries";
@@ -36,7 +37,7 @@ const isWide = useMinWidth(tabsBox, SIDE_TABS_MIN_WIDTH);
 
 // Naive UI n'anime le contenu des onglets que s'ils sont au-dessus ou en dessous
 const slideDirection = ref(null);
-const tabNames = [...categories.map(({ key }) => key), "danger"];
+const tabNames = [...categories.map(({ key }) => key), "network", "danger"];
 
 watch(tab, (name, previous) => {
   slideDirection.value = tabNames.indexOf(name) > tabNames.indexOf(previous) ? "next" : "prev";
@@ -122,6 +123,17 @@ function translateOptions(options) {
                 </template>
               </s-list-item>
             </s-list>
+          </app-scroll-layout>
+        </s-tab-pane>
+        <s-tab-pane name="network">
+          <template #tab>
+            <s-flex :wrap="false" align="center">
+              <app-icon name="access-point" />
+              {{ t("settings.categories.network") }}
+            </s-flex>
+          </template>
+          <app-scroll-layout class="settings-scroll">
+            <sharing-settings />
           </app-scroll-layout>
         </s-tab-pane>
         <s-tab-pane name="danger">

@@ -4,7 +4,9 @@
       "help": "Aide",
       "reset": "Réinitialiser",
       "validate": "Valider",
-      "devEnvironment": "Environnement de développement"
+      "devEnvironment": "Environnement de développement",
+      "back": "Retour",
+      "cancel": "Annuler"
     },
     "loading": {
       "starting": "Démarrage du monitoring",
@@ -304,7 +306,71 @@
       "groupSummary": "{shown} sur {total} tuiles affichées",
       "switchLabel": "Afficher « {name} » ({group}) sur l'accueil",
       "hiddenTag": "Masquée",
-      "groupSwitchLabel": "Afficher toutes les tuiles de « {group} » sur l'accueil"
+      "groupSwitchLabel": "Afficher toutes les tuiles de « {group} » sur l'accueil",
+      "thisMachine": "Cette machine",
+      "machines": "Machines"
+    },
+    "remote": {
+      "tag": {
+        "online": "Mesure lue en direct sur {name}",
+        "offline": "{name} est hors ligne"
+      },
+      "status": {
+        "online": "En ligne",
+        "connecting": "Connexion…",
+        "offline": "Hors ligne",
+        "refused": "Accès retiré",
+        "incompatible": "Version incompatible"
+      },
+      "added": "Machine ajoutée. Son utilisation et ses températures sont sur l'accueil.",
+      "forget": "Retirer",
+      "forgetConfirm": "Retirer {name} et ses tuiles ?",
+      "add": {
+        "button": "Ajouter un Metrx",
+        "title": "Ajouter un Metrx",
+        "intro": "Le partage doit être activé sur l'autre machine : Paramètres, onglet Réseau.",
+        "searching": "Recherche sur ton réseau…",
+        "choose": "Choisir",
+        "address": "Adresse de l'autre Metrx",
+        "addressPlaceholder": "Ou son adresse (ex. 192.168.1.20)",
+        "byAddress": "Continuer",
+        "codeTitle": "Connexion à {name}",
+        "codeHint": "Sur {name}, ouvre Paramètres, onglet Réseau, puis « Afficher un code ». Recopie-le ici.",
+        "code": "Code affiché par l'autre machine",
+        "connect": "Connecter"
+      },
+      "sharing": {
+        "label": "Partager les sondes de cette machine",
+        "description": "Les Metrx que tu autorises lisent ses mesures sur ton réseau local. Ils ne peuvent rien modifier.",
+        "hint": "Pour afficher ici les sondes d'une autre machine, ouvre la page Sondes et choisis « Ajouter un Metrx »."
+      },
+      "name": {
+        "label": "Nom de cette machine",
+        "description": "Affiché sur les autres Metrx"
+      },
+      "pairing": {
+        "label": "Autoriser un Metrx",
+        "description": "Affiche un code à recopier sur l'autre machine",
+        "active": "Recopie ce code sur l'autre machine. Il ne sert qu'une fois.",
+        "button": "Afficher un code",
+        "address": "Adresse : {address}"
+      },
+      "clients": {
+        "title": "Metrx autorisés",
+        "connected": "Connecté",
+        "revoke": "Retirer l'accès",
+        "revokeConfirm": "{name} ne pourra plus lire les sondes de cette machine. Continuer ?"
+      },
+      "errors": {
+        "wrongCode": "Ce code n'est pas le bon.",
+        "noCode": "Aucun code n'est affiché sur {name}, ou il a expiré. Affiches-en un nouveau.",
+        "unreachable": "Impossible de joindre {name}. Vérifie que le partage est activé et que le pare-feu laisse passer Metrx.",
+        "incompatible": "Les deux Metrx n'ont pas des versions compatibles. Mets-les à jour.",
+        "self": "C'est l'adresse de cette machine.",
+        "port": "Le partage n'a pas pu démarrer : aucun port réseau n'est libre.",
+        "discovery": "La recherche ne marche pas sur ce réseau. Tu peux entrer l'adresse de l'autre machine.",
+        "storage": "Impossible d'enregistrer ce réglage."
+      }
     },
     "settings": {
       "categories": {
@@ -313,6 +379,7 @@
         "charts": "Graphiques",
         "metrics": "Mesures",
         "update": "Mises à jour",
+        "network": "Réseau",
         "danger": "Réinitialisation"
       },
       "items": {

@@ -16,6 +16,7 @@ import { PIN_COLUMN_GAP, PIN_GAP, PIN_WIDTH, pinsPlugin } from "@/components/Cha
 import ChartLineLastValue from "@/components/Charts/ChartLineLastValue.vue";
 import ChartLineStats from "@/components/Charts/ChartLineStats.vue";
 import ChartLineTools from "@/components/Charts/ChartLineTools.vue";
+import MachineTag from "@/components/Remote/MachineTag.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { getChartHistory, setChartHistory } from "@/composables/chartHistory";
 import { useChartTheme } from "@/composables/chartJsThemeBuilder";
@@ -89,6 +90,11 @@ const props = defineProps({
     type: [String, Array],
     default: null,
   },
+  // Machine d'où vient la mesure, si ce n'est pas celle-ci : { id, name, online }
+  machine: {
+    type: Object,
+    default: null,
+  },
   min: {
     type: [Number, Array],
     default: null,
@@ -143,12 +149,17 @@ const isChartVisible = computed(() => {
 /** Tuiles réunies dans celle-ci : la sienne, puis celles fusionnées avec elle */
 const series = computed(() => {
   const list = [
-    { id: chartId.value, title: props.title, description: props.description },
+    {
+      id: chartId.value,
+      title: props.title,
+      description: props.description,
+      machine: props.machine,
+    },
     ...(props.mergedGraphs ?? []),
   ];
   const names = list.map(getSerieName);
 
-  return list.map(({ id, title, description }, index) => {
+  return list.map(({ id, title, description, machine }, index) => {
     const isAmbiguous = names.indexOf(names[index]) !== names.lastIndexOf(names[index]);
 
     return {
@@ -156,7 +167,8 @@ const series = computed(() => {
       // Utilisation et ventilateur du même GPU : le nom du GPU ne suffit pas
       name: isAmbiguous ? `${names[index]} · ${title}` : names[index],
       icon: getSerieIcon(id),
-      colorKey: isAmbiguous && index > 0 ? id : description,
+      machine,
+      colorKey: getColorKey({ id, description, machine }, isAmbiguous && index > 0),
     };
   });
 });
@@ -195,8 +207,17 @@ const lastValuesCollection = computed(() => {
 });
 
 /** À côté de la RAM, « GPU » ne dit pas que c'est sa mémoire */
-function getSerieName({ id, description }) {
-  return id.startsWith("vramusage#") ? description.replace("GPU", "VRAM") : description;
+function getSerieName({ id, description, machine }) {
+  const name = id.startsWith("vramusage#") ? description.replace("GPU", "VRAM") : description;
+
+  return machine ? `${name} · ${machine.name}` : name;
+}
+
+function getColorKey({ id, description, machine }, isAmbiguous) {
+  if (isAmbiguous) {
+    return id;
+  }
+  return machine ? `${description}@${machine.id}` : description;
 }
 
 function getSerieColor({ colorKey }, index) {
@@ -624,6 +645,7 @@ onUnmounted(() => {
           </template>
           <template #tooltip>{{ props.title }} {{ props.description }}</template>
         </s-ellipsis>
+        <machine-tag v-if="props.machine && series.length === 1" :machine="props.machine" />
       </div>
     </template>
     <template #header-extra>
