@@ -499,7 +499,10 @@
       "downloading": "Downloading... {transferred}/{total} ({percent}% - {speed})",
       "downloaded": "Update downloaded",
       "error": "Update failed. {message}",
-      "buildVersion": "{type} version {version}",
+      "currentVersion": "Current version",
+      "pendingVersion": "New version",
+      "checkHint": "Click to check for updates",
+      "installHint": "Click to install it and restart Metrx",
       "check": "Check for updates",
       "newVersion": "New version available",
       "install": "An update is available. Click to install it."

@@ -499,7 +499,10 @@
       "downloading": "Téléchargement en cours... {transferred}/{total} ({percent} % - {speed})",
       "downloaded": "Mise à jour téléchargée",
       "error": "Erreur lors de la mise à jour. {message}",
-      "buildVersion": "Version {type} {version}",
+      "currentVersion": "Version actuelle",
+      "pendingVersion": "Nouvelle version",
+      "checkHint": "Clique pour vérifier les mises à jour",
+      "installHint": "Clique pour l'installer et relancer Metrx",
       "check": "Vérifier les mises à jour",
       "newVersion": "Nouvelle version disponible",
       "install": "Une mise à jour est disponible. Clique pour l'installer."
