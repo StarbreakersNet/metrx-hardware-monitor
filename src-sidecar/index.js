@@ -126,7 +126,13 @@ async function collect() {
 
 async function notify(observer, data) {
   const own = Object.fromEntries(Object.keys(observer.nodes).map(key => [key, data[key]]));
-  const payload = JSON.stringify(observer.format ? await observer.format(own) : own);
+  const formatted = observer.format ? await observer.format(own) : own;
+
+  if (!formatted) {
+    return;
+  }
+
+  const payload = JSON.stringify(formatted);
   // Arrêté ou remplacé pendant la collecte
   const isActive = Object.values(observers).includes(observer);
 

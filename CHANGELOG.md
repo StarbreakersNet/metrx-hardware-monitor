@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Added
 
+- The probes of another machine running Metrx can be shown on the home page, next to those of this one. Turn on sharing on the other machine (Settings, Network tab), then add it from the Probes page with the code it shows. The connection stays on the local network and is encrypted, and sharing is off by default
 - Merged charts: each current value has its own tag, with an icon for the type of metric
 - Merged charts: hovering the minimum, average and maximum shows those of each metric
 - Settings: "Names in the menu" shows the name of the pages in the top bar

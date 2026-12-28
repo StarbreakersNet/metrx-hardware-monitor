@@ -23,6 +23,8 @@ const REQUESTS = [
       version: "*",
     },
   },
+  // Mesures pour les autres Metrx : pas d'`id`, la réponse est l'évènement `share`
+  { method: "share", params: { sources: ["currentLoad", "mem"], interval: 1000 } },
 ];
 
 const sidecarPath = process.argv[2];
@@ -33,7 +35,7 @@ if (!sidecarPath) {
 }
 
 const startedAt = Date.now();
-const pending = new Set(REQUESTS.map(request => request.id));
+const pending = new Set(REQUESTS.map(request => request.id ?? request.method));
 const sidecar = spawn(sidecarPath, [], { stdio: ["pipe", "pipe", "inherit"] });
 
 const timer = setTimeout(() => {
@@ -54,7 +56,7 @@ createInterface({ input: sidecar.stdout }).on("line", line => {
   const message = JSON.parse(line);
   console.log(`[${Date.now() - startedAt} ms] ${line}`);
 
-  if (message.id === undefined) {
+  if (message.id === undefined && message.event !== "share") {
     return;
   }
 
@@ -63,7 +65,7 @@ createInterface({ input: sidecar.stdout }).on("line", line => {
     process.exit(1);
   }
 
-  pending.delete(message.id);
+  pending.delete(message.id ?? message.event);
 
   if (pending.size === 0) {
     clearTimeout(timer);

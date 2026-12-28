@@ -31,6 +31,7 @@ channel in Settings > Updates.
 
 - Real-time hardware monitoring
 - Customizable dashboard with various metrics
+- Probes of your other machines running Metrx, over the local network
 - Fully responsive design
 - Start on login option and system tray support
 - User settings persistence through `tauri-plugin-store` and `pinia-plugin-persistedstate`
@@ -56,6 +57,19 @@ Vue (webview) ──invoke──▶ Rust (Tauri) ──stdin──▶ sidecar (B
 
 The Rust side only relays messages: to expose a new systeminformation function, add it to
 `src-sidecar/index.js` and call it from `src/api/metrics.js`.
+
+### Sharing between machines
+
+Off by default. A machine that shares its probes (Settings > Network) is read by the other Metrx it
+allowed, and by nothing else:
+
+- The Rust backend (`src-tauri/src/remote/`) listens on TCP port 47610, or one of the next nine when
+  it is taken, and only accepts addresses of the local network. mDNS (`_metrx._tcp`) lets the other
+  machines find it
+- A 6-digit code, shown on one machine and typed on the other, links them. It works once, for two
+  minutes. From then on, each one recognizes the other by its key
+- Everything goes through an encrypted channel ([Noise](https://noiseprotocol.org)), one way: a
+  linked Metrx can only read what `src-sidecar/shared-metrics.js` lists
 
 ### Translations
 

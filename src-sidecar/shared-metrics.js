@@ -49,7 +49,16 @@ async function getCpuInfo() {
   return cpuInfo;
 }
 
+/**
+ * `null` si une autre lecture tombe au même moment : systeminformation ne donne alors pas
+ * `currentLoad`, et l'autre Metrx, qui choisit ses tuiles sur la première mesure, masquerait celle du
+ * processeur.
+ */
 export async function getSharedMetrics(data) {
+  if ("currentLoad" in data && data.currentLoad?.currentLoad === undefined) {
+    return null;
+  }
+
   const metrics = { cpu: await getCpuInfo() };
 
   Object.entries(SOURCES).forEach(([source, read]) => {

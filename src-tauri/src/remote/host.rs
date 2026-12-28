@@ -35,6 +35,8 @@ const ALIVE_INTERVAL: Duration = Duration::from_secs(5);
 const PENDING_METRICS: usize = 2;
 /// Un client ne peut pas faire lire les sondes plus souvent que ça
 const MIN_INTERVAL: u64 = 500;
+/// Au-delà de 2^31 ms, le minuteur du sidecar déborde et se déclenche sans arrêt
+const MAX_INTERVAL: u64 = 60_000;
 
 pub(super) struct Host {
     pub port: u16,
@@ -432,7 +434,9 @@ impl Remote {
                 interval: u64::MAX,
             });
 
-            wanted.interval = wanted.interval.min(watch.interval.max(MIN_INTERVAL));
+            wanted.interval = wanted
+                .interval
+                .min(watch.interval.clamp(MIN_INTERVAL, MAX_INTERVAL));
             wanted.sources.extend(watch.sources.iter().cloned());
         }
         if let Some(wanted) = &mut wanted {

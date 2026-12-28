@@ -100,6 +100,8 @@ pub struct Remote {
     /// Id de chaque Metrx que la recherche vient de (re)trouver
     pub(super) found_events: broadcast::Sender<String>,
     path: PathBuf,
+    /// Un seul enregistrement à la fois : ils passent par le même fichier temporaire
+    saving: Mutex<()>,
     platform: String,
     inner: Mutex<Inner>,
 }
@@ -133,6 +135,7 @@ impl Remote {
             connections: Arc::new(Semaphore::new(MAX_CONNECTIONS)),
             found_events: broadcast::channel(16).0,
             path,
+            saving: Mutex::new(()),
             platform: platform.to_string(),
             inner: Mutex::new(Inner {
                 config,
@@ -196,6 +199,7 @@ impl Remote {
     }
 
     pub(super) fn save(&self) -> Result<(), Error> {
+        let _saving = self.saving.lock().unwrap();
         let config = self.lock().config.clone();
 
         config.save(&self.path).map_err(|error| {
