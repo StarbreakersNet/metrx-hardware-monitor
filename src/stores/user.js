@@ -40,9 +40,12 @@ function getDefaultUserSettings() {
     chartsSizes: {},
     chartsMerged: {},
     chartsColors: {},
-    // Choix de l'utilisateur (page Sondes) : id → true si masquée, false si affichée. Sans choix,
-    // une tuile est visible, sauf si la machine n'a jamais remonté sa valeur
+    // Tuiles masquées (page Sondes) : id → true. Toutes sont visibles par défaut, sauf celles dont
+    // la machine ne remonte pas la valeur
     chartsHidden: {},
+    // Tuiles de cette machine qui ont eu une valeur, ou un choix : id → true. Metrx ne les masque
+    // plus de lui-même
+    chartsSettled: {},
     // Tuiles de cette machine que les autres Metrx ne reçoivent pas : id → true. Une tuile masquée
     // n'est pas partagée non plus
     chartsUnshared: {},

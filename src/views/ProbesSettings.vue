@@ -23,7 +23,7 @@ import AddMachineModal from "@/components/Remote/AddMachineModal.vue";
 import AppHelp from "@/components/Utils/AppHelp.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useMinWidth } from "@/composables/useMinWidth";
-import { isEntryHidden } from "@/models/chartEntries";
+import { getChartEntries, isEntryHidden } from "@/models/chartEntries";
 import { getPlatformIcon, getPlatformName } from "@/models/platforms";
 import { getMachineId, isRemoteIntelMac } from "@/models/remoteEntries";
 import { UNITS } from "@/models/units";
@@ -70,7 +70,7 @@ watch([isActive, machine], () => {
 });
 
 const entries = computed(() =>
-  machine.value ? remote.entriesByMachine[machine.value.id] : system.entries
+  machine.value ? remote.entriesByMachine[machine.value.id] : getChartEntries(system.metrics)
 );
 
 function onMachineAdded(id) {
@@ -84,11 +84,18 @@ async function forgetMachine({ id }) {
 }
 
 function isHidden(entry) {
-  return isEntryHidden(entry, user.settings.chartsHidden);
+  return isEntryHidden(entry, user.settings);
 }
 
 function setVisible(entry, visible) {
-  user.settings.chartsHidden[entry.id] = !visible;
+  if (!entry.machine) {
+    user.settings.chartsSettled[entry.id] = true;
+  }
+  if (visible) {
+    delete user.settings.chartsHidden[entry.id];
+  } else {
+    user.settings.chartsHidden[entry.id] = true;
+  }
 }
 
 function isShared(entry) {

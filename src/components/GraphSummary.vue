@@ -14,7 +14,12 @@ import { useElementSize } from "@/composables/useElementSize";
 import { useMinWidth } from "@/composables/useMinWidth";
 import { useRemoteStore } from "@/stores/remote";
 import { useSystemStore } from "@/stores/system";
-import { getActiveMerges, getMergeableEntries, getVisibleEntries } from "@/models/chartEntries";
+import {
+  getActiveMerges,
+  getChartEntries,
+  getMergeableEntries,
+  getVisibleEntries,
+} from "@/models/chartEntries";
 import { getChartLayout, getTileSize, TILE_GAP } from "@/models/chartLayout";
 import { REMOTE_ORDER } from "@/models/remoteEntries";
 import { UNITS } from "@/models/units";
@@ -78,8 +83,14 @@ const gridStyle = computed(() => ({
 
 function setSummary() {
   let list = getVisibleEntries(
-    [...system.entries, ...remote.entries],
-    user.settings.chartsHidden
+    [
+      ...getChartEntries(system.metrics, {
+        cpuInfo: system.info.cpu,
+        cpuPeakClock: system.cpuPeakClock,
+      }),
+      ...remote.entries,
+    ],
+    user.settings
   ).map(entry => ({
     ...entry,
     title: t(`charts.titles.${entry.titleKey}`),
@@ -97,7 +108,7 @@ function processMergedCharts(list) {
   // Seules les tuiles dont la valeur est remontée se fusionnent
   const merges = getActiveMerges(
     user.settings.chartsMerged,
-    getMergeableEntries(list, user.settings.chartsHidden)
+    getMergeableEntries(list, user.settings)
   );
   const mergedIds = Object.values(merges).flat();
   const filteredList = list.filter(item => !mergedIds.includes(item.id));
@@ -202,7 +213,7 @@ onMounted(() => {
   loadingBar.start();
   watch(
     [
-      () => system.entries,
+      () => system.metrics,
       () => remote.entries,
       locale,
       () => JSON.stringify(user.settings.chartsHidden),

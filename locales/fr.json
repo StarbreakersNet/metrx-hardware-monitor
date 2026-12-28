@@ -297,7 +297,7 @@
       "keys": "Clés"
     },
     "probes": {
-      "description": "Choisis les tuiles affichées sur l'accueil. Une métrique que ta machine ne remonte pas est masquée tant que tu ne choisis pas de l'afficher.",
+      "description": "Choisis les tuiles affichées sur l'accueil. Une métrique que ta machine ne remonte pas est masquée au départ, active-la pour l'afficher quand même.",
       "hideUnavailable": "Masquer les non disponibles",
       "showAll": "Tout afficher",
       "counters": {
@@ -306,7 +306,7 @@
         "hidden": "masquée | masquée | masquées",
         "unavailable": "non disponible | non disponible | non disponibles"
       },
-      "collectionInfo": "La collecte suit l'affichage : Metrx n'interroge que les sources dont une tuile est affichée ou n'a encore jamais eu de valeur, et toutes quand la page Données ou Sondes est ouverte.",
+      "collectionInfo": "La collecte suit l'affichage : Metrx n'interroge que les sources dont une tuile est affichée, et toutes quand la page Données ou Sondes est ouverte.",
       "sharingInfo": "La coche partage une sonde avec les Metrx que tu as autorisés. Décochée ou masquée, elle ne quitte pas cette machine.",
       "shareLabel": "Partager « {name} » ({group}) avec les autres Metrx",
       "shared": "Partagée avec les Metrx que tu as autorisés",

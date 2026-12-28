@@ -297,7 +297,7 @@
       "keys": "Keys"
     },
     "probes": {
-      "description": "Choose the tiles shown on the home page. A metric your machine does not report is hidden until you choose to show it.",
+      "description": "Choose the tiles shown on the home page. A metric your machine does not report is hidden at first, turn it on to show it anyway.",
       "hideUnavailable": "Hide unavailable",
       "showAll": "Show all",
       "counters": {
@@ -306,7 +306,7 @@
         "hidden": "hidden",
         "unavailable": "unavailable"
       },
-      "collectionInfo": "Collection follows what is displayed: Metrx only queries the sources with a tile that is visible or never had a value yet, and all of them while the Data or Probes page is open.",
+      "collectionInfo": "Collection follows what is displayed: Metrx only queries the sources with a visible tile, and all of them while the Data or Probes page is open.",
       "sharingInfo": "The checkbox shares a probe with the Metrx you allowed. Unchecked or hidden, it never leaves this machine.",
       "shareLabel": "Share “{name}” ({group}) with the other Metrx",
       "shared": "Shared with the Metrx you allowed",

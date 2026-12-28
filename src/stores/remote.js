@@ -72,9 +72,7 @@ export const useRemoteStore = defineStore(
     const unshared = computed(() => {
       const { chartsHidden, chartsUnshared } = user.settings;
 
-      return Object.keys({ ...chartsHidden, ...chartsUnshared }).filter(
-        id => !getMachineId(id) && (chartsHidden[id] || chartsUnshared[id])
-      );
+      return Object.keys({ ...chartsHidden, ...chartsUnshared }).filter(id => !getMachineId(id));
     });
 
     const watches = computed(() =>
