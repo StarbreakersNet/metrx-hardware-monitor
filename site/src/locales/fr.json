@@ -8,7 +8,7 @@
     "dashboard": "Tableau de bord",
     "thresholds": "Seuils",
     "data": "Données",
-    "story": "Histoire",
+    "story": "Pourquoi",
     "download": "Télécharger",
     "language": "English"
   },
@@ -162,8 +162,28 @@
     }
   },
   "story": {
-    "title": "Metrx, depuis 2022",
-    "paragraphs": [],
+    "title": "Pourquoi Metrx",
+    "lead": "J'utilisais beaucoup MSI Afterburner. Ça marchait super bien, mais on va se le dire : c'était moche.",
+    "need": "Les autres logiciels que je trouvais servaient à regarder son PC de temps en temps, pas à rester affichés en permanence. Metrx est fait pour ça.",
+    "chapters": [
+      {
+        "title": "Deux essais",
+        "text": "En 2022, je me suis lancé en .NET avec un pote d'enfance. Trop compliqué, et sans Vue : on a laissé tomber. Deux ans plus tard, j'ai découvert Electron. Pile poil ce qu'il me fallait, alors j'ai repris tout seul."
+      },
+      {
+        "title": "Le nom",
+        "text": "« Métriques » au pluriel, avec le S, ça sonne un peu comme Matrix. J'adore ce genre de jeux de mots. Miroar et Baskul ont suivi, mais Metrx était le premier."
+      },
+      {
+        "title": "Le passage à Tauri",
+        "text": "Une étape cruciale. Electron a toujours eu cette mauvaise réputation de consommer beaucoup, et je vois de plus en plus de logiciels le quitter pour Rust. Metrx l'a fait aussi."
+      },
+      {
+        "title": "Du PC au Mac",
+        "text": "Je joue sur mon PC, mais je regarde surtout le Metrx de mon Mac. En ultra-large, un jeu masquait celui du PC. D'où l'idée qu'un Metrx affiche les mesures d'un autre."
+      }
+    ],
+    "closing": "J'espère juste que les gens apprécieront le soft.",
     "author": "TheRedfoox, à l'origine de Metrx",
     "steps": [
       {

@@ -3,19 +3,27 @@ import MilestoneDrawing from "@/components/MilestoneDrawing.vue";
 import { useSite } from "@/composables/useSite";
 
 const { text } = useSite();
-const { title, paragraphs, author, steps } = text.story;
+const { title, lead, need, chapters, closing, author, steps } = text.story;
 </script>
 
 <template>
   <section id="story" class="project-story">
     <div class="project-story-page">
       <h2>{{ title }}</h2>
-      <div v-if="paragraphs.length" class="project-story-text">
-        <p v-for="paragraph in paragraphs" :key="paragraph" class="project-story-paragraph">
-          {{ paragraph }}
-        </p>
-        <p class="project-story-author">{{ author }}</p>
+      <div class="project-story-opening">
+        <p class="project-story-lead">{{ lead }}</p>
+        <p class="project-story-need">{{ need }}</p>
       </div>
+      <div class="project-story-chapters">
+        <div v-for="chapter in chapters" :key="chapter.title" class="project-story-chapter">
+          <h3>{{ chapter.title }}</h3>
+          <p>{{ chapter.text }}</p>
+        </div>
+      </div>
+      <p class="project-story-closing">
+        {{ closing }}
+        <span class="project-story-author">{{ author }}</span>
+      </p>
       <ol class="project-story-steps">
         <li v-for="(step, index) in steps" :key="step.date" class="project-story-step">
           <milestone-drawing class="project-story-drawing" :step="index" />
@@ -44,18 +52,45 @@ $small-drawing: 84px;
   @include mixins.page;
 }
 
-.project-story-text {
+.project-story-opening {
+  display: grid;
+  gap: 20px;
   margin-top: 40px;
-  columns: 2;
-  column-gap: clamp(30px, 6vw, 96px);
 }
 
-.project-story-paragraph {
-  margin-bottom: 16px;
-  break-inside: avoid;
+.project-story .project-story-lead {
+  max-width: 26em;
+  color: variables.$brand;
+  font: 700 clamp(24px, 2.7vw, 38px) / 1.2 variables.$title-font;
+  letter-spacing: -0.02em;
+}
+
+.project-story .project-story-need {
+  max-width: 40em;
+}
+
+.project-story-chapters {
+  margin-top: clamp(40px, 7vh, 64px);
+  border-bottom: 1px solid variables.$line;
+}
+
+.project-story-chapter {
+  @include mixins.columns(4fr, 8fr);
+
+  gap: 10px clamp(28px, 6vw, 96px);
+  align-items: baseline;
+  padding-block: 26px;
+  border-top: 1px solid variables.$line;
+}
+
+.project-story-closing {
+  margin-top: 32px;
 }
 
 .project-story-author {
+  display: block;
+  margin-top: 4px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -100,10 +135,6 @@ $small-drawing: 84px;
 }
 
 @media (max-width: variables.$narrow) {
-  .project-story-text {
-    columns: 1;
-  }
-
   .project-story-steps {
     grid-template-columns: minmax(0, 1fr);
     margin-top: 40px;

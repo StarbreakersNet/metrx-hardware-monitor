@@ -8,7 +8,7 @@
     "dashboard": "Dashboard",
     "thresholds": "Thresholds",
     "data": "Data",
-    "story": "Story",
+    "story": "Why",
     "download": "Download",
     "language": "Français"
   },
@@ -162,8 +162,28 @@
     }
   },
   "story": {
-    "title": "Metrx, since 2022",
-    "paragraphs": [],
+    "title": "Why Metrx",
+    "lead": "I used MSI Afterburner a lot. It worked really well, but let's be honest: it was ugly.",
+    "need": "The other software I found was made for checking on your PC now and then, not for staying on screen all the time. Metrx is made for that.",
+    "chapters": [
+      {
+        "title": "Two attempts",
+        "text": "In 2022, I started out in .NET with a childhood friend. Too complicated, and no Vue: we gave up on it. Two years later, I discovered Electron. Exactly what I needed, so I picked it up again on my own."
+      },
+      {
+        "title": "The name",
+        "text": "“Métriques”, French for metrics: in the plural, with the S, it sounds a bit like Matrix. I love that kind of wordplay. Miroar and Baskul followed, but Metrx was the first."
+      },
+      {
+        "title": "The move to Tauri",
+        "text": "A crucial step. Electron has always had a bad reputation for using a lot of resources, and I see more and more software leaving it for Rust. Metrx did too."
+      },
+      {
+        "title": "From PC to Mac",
+        "text": "I play on my PC, but I mostly look at the Metrx on my Mac. An ultrawide game used to hide the one on the PC. Hence the idea of letting one Metrx show the readings of another."
+      }
+    ],
+    "closing": "I just hope people enjoy using it.",
     "author": "TheRedfoox, who started Metrx",
     "steps": [
       {

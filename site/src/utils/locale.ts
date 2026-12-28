@@ -2,10 +2,7 @@ import en from "@/locales/en.json";
 import fr from "@/locales/fr.json";
 import { typeset } from "@/utils/typography";
 
-type Texts = typeof en;
-export type Messages = Omit<Texts, "story"> & {
-  story: Omit<Texts["story"], "paragraphs"> & { paragraphs: string[] };
-};
+export type Messages = typeof en;
 export type Locale = "en" | "fr";
 
 /** La première est servie à la racine du site, les autres dans leur dossier. */
