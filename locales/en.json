@@ -58,6 +58,7 @@
       "mergeTitle": "Merge charts",
       "tools": {
         "title": "Chart tools",
+        "showValue": "Show value",
         "showGraph": "Show chart",
         "showAverage": "Show average",
         "showMinMax": "Show min/max",

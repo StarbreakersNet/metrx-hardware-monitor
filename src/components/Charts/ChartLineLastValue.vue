@@ -21,6 +21,11 @@ const props = defineProps({
     type: String,
     default: undefined,
   },
+  // Sans leur valeur, les séries d'un graphique fusionné gardent leur icône : c'est sa légende
+  showValue: {
+    type: Boolean,
+    default: true,
+  },
   editMode: {
     type: Boolean,
     default: false,
@@ -92,7 +97,13 @@ function onSerieColorRemove(serie) {
 </script>
 
 <template>
-  <div :class="{ 'is-merged': isMerged }" class="last-values">
+  <div
+    :class="{
+      'is-merged': isMerged,
+      'icons-only': isMerged && !props.showValue,
+      'is-hidden': !isMerged && !props.showValue,
+    }"
+    class="last-values">
     <s-tooltip v-for="lastValue in lastValueCollection" :key="lastValue.id">
       <template #trigger>
         <component
@@ -214,13 +225,45 @@ function onSerieColorRemove(serie) {
     small
       font-size: 12px
 
+.is-hidden,
+.icons-only .app-skeleton
+  display: none
+
 // Tuiles basses du mode dashboard (voir ChartLine.vue)
 @container tile (max-height: 120px)
   .number
     font-size: 24px
 
 @container tile (max-height: 63px)
+  .is-hidden
+    display: flex
+
+  .icons-only .app-skeleton
+    display: block
+
   .number,
   .is-merged .number
     font-size: 18px
+
+@container tile (max-height: 63px) and (max-width: 240px)
+  .is-merged
+    flex-wrap: nowrap
+    gap: 3px
+
+    .last-value
+      height: 26px
+      padding: 0 4px
+
+      :deep(.n-tag__content)
+        gap: 3px
+
+    .number
+      gap: 2px
+      font-size: 14px
+
+      small
+        font-size: 10px
+
+    .remote-mark
+      display: none
 </style>

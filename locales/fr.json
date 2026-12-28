@@ -58,6 +58,7 @@
       "mergeTitle": "Fusion des graphiques",
       "tools": {
         "title": "Outils du graphique",
+        "showValue": "Afficher la valeur",
         "showGraph": "Afficher le graphique",
         "showAverage": "Afficher la moyenne",
         "showMinMax": "Afficher min/max",

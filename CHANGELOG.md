@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Dashboard mode (Settings, Charts tab): all the tiles share the height of the window and the home page no longer scrolls. When room runs short, columns are added, then the tiles only keep the essentials: the line and the value, then the value alone
 - Edit mode: each tile has its own size, in width and in height, with or without the dashboard mode. The tiles next to it fill the remaining room
+- Chart tools: "Show value" hides the current value, to keep only the line. In a merged chart, the icons stay, with their color
 - The probes of another machine running Metrx can be shown on the home page, next to those of this one. Turn on sharing on the other machine (Settings, Network tab), then add it from the Probes page with the code it shows. Data shows all its values, and the bubble of the chip tells how it is doing. The connection stays on the local network and is encrypted, and sharing is off by default
 - On the Probes page, a checkbox decides whether each displayed probe is shared with the other machines. It only shows while sharing is on, and it is checked by default. An unchecked or hidden probe is never sent
 - Merged charts: each current value has its own tag, with an icon for the type of metric

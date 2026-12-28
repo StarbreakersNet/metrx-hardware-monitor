@@ -28,6 +28,7 @@ function getDefaultUserSettings() {
     chartsDefault: {
       warningThreshold: 75,
       dangerThreshold: 90,
+      showValue: true,
       showGraph: true,
       showAverage: true,
       showMinMax: true,

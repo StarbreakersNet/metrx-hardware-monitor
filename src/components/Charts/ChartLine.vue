@@ -161,6 +161,18 @@ const isChartVisible = computed(() => {
   return chartConfig.value?.showGraph ?? user.settings.chartsDefault.showGraph;
 });
 
+const isValueVisible = computed(() => {
+  return chartConfig.value?.showValue ?? user.settings.chartsDefault.showValue;
+});
+
+/** Ce qui reste d'une tuile trop basse pour tout montrer : sa valeur, sauf si elle est masquée */
+const compactClass = computed(() => {
+  if (props.editMode || !props.available || isValueVisible.value) {
+    return null;
+  }
+  return isChartVisible.value ? "is-curve-only" : "is-stats-only";
+});
+
 const chartHeight = computed(() => `${user.settings.chartHeight * props.size.rows}em`);
 
 /** Tuiles réunies dans celle-ci : la sienne, puis celles fusionnées avec elle */
@@ -640,12 +652,15 @@ onUnmounted(() => {
 <template>
   <s-card
     :key="'#' + chartId"
-    :class="{
-      'edit-mode': editMode,
-      'is-fill': props.fill,
-      'is-merged': series.length > 1,
-      'is-unavailable': !props.available,
-    }"
+    :class="[
+      compactClass,
+      {
+        'edit-mode': editMode,
+        'is-fill': props.fill,
+        'is-merged': series.length > 1,
+        'is-unavailable': !props.available,
+      },
+    ]"
     :data-tiles="series.map(serie => serie.id).join(' ')"
     class="chart-card"
     size="small"
@@ -676,6 +691,7 @@ onUnmounted(() => {
         :edit-mode="editMode"
         :last-value-collection="lastValuesCollection"
         :precision="labelPrecision"
+        :show-value="isValueVisible"
         :unit="props.unit" />
     </template>
     <template #default>
@@ -879,9 +895,11 @@ onUnmounted(() => {
     overflow: hidden
 
 // Une tuile basse du mode dashboard perd d'abord ses statistiques, puis sa courbe, puis les noms.
+// Quand la valeur est masquée, la courbe reste à sa place, ou les statistiques sans courbe. Les
+// tuiles les plus basses n'ont la place de rien d'autre : la valeur y revient.
 // Mêmes hauteurs dans ChartLineLastValue.vue et models/chartLayout.js
 @container tile (max-height: 160px)
-  .stats,
+  .chart-card:not(.is-stats-only) .stats,
   .chart-unavailable :deep(.n-empty__description)
     display: none
 
@@ -897,7 +915,7 @@ onUnmounted(() => {
     padding-bottom: 6px
 
 @container tile (max-height: 91px)
-  .chart-wrapper,
+  .chart-card:not(.is-curve-only) .chart-wrapper,
   .chart-unavailable
     display: none
 
@@ -938,7 +956,44 @@ onUnmounted(() => {
   .chart-card :deep(> .n-card__footer)
     padding: 0
 
+@container tile (min-height: 63.01px) and (max-height: 91px)
+  .is-curve-only :deep(> .n-card-header)
+    flex: none
+    flex-flow: row
+    align-items: center
+    justify-content: space-between
+    min-height: 0
+    padding-top: 6px
+
+  .is-curve-only :deep(> .n-card-header .n-card-header__main)
+    flex: 1 1 0
+
+  .is-curve-only :deep(.last-values)
+    flex-wrap: nowrap
+
+  .is-curve-only :deep(.last-value)
+    height: 22px
+
+  .is-curve-only :deep(> .n-card-content)
+    position: relative
+    flex: 1
+
+  .is-stats-only :deep(> .n-card__footer)
+    padding: 0 10px 8px
+
+  .is-stats-only .stats
+    flex-wrap: nowrap
+    gap: 3px
+    overflow: hidden
+
+    :deep(.n-tag)
+      padding: 0 5px
+
 @container tile (max-height: 63px)
+  .chart-card.is-fill .chart-wrapper,
+  .chart-card.is-fill .stats
+    display: none
+
   .chart-card :deep(> .n-card-header)
     flex-flow: row
     align-items: center
@@ -957,6 +1012,9 @@ onUnmounted(() => {
   .chart-card:not(.edit-mode) .chart-title :deep(.n-ellipsis),
   .is-merged:not(.edit-mode) .chart-title
     display: none
+
+  .is-merged:not(.edit-mode) :deep(> .n-card-header)
+    padding-inline: 10px
 
   .chart-title :deep(.machine-tag)
     padding: 0

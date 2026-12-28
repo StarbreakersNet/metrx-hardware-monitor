@@ -105,10 +105,7 @@ function translateOptions(options) {
                 <s-thing
                   :description="t(`settings.items.${setting.key}.description`)"
                   :title="t(`settings.items.${setting.key}.label`)">
-                  <s-alert v-if="setting.info" type="info">
-                    <template #icon>
-                      <app-icon name="info-square-rounded" />
-                    </template>
+                  <s-alert v-if="setting.info" :show-icon="false" type="info">
                     {{ t(`settings.items.${setting.key}.info`) }}
                   </s-alert>
                 </s-thing>
