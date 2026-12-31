@@ -17,13 +17,26 @@ export function getGpuDescription(index, count) {
   return count > 1 ? "GPU " + index : "GPU";
 }
 
+/** Icône d'une série dans sa tuile : le composant mesuré, ou le ventilateur du GPU */
+export function getSerieIcon(id) {
+  const [metric, component = ""] = id.split("@")[0].split("#");
+
+  if (metric === "fanspeed") {
+    return "windmill-filled";
+  }
+  if (component.startsWith("gpu")) {
+    return "gpu";
+  }
+  return component === "ram" ? "memory" : "cpu";
+}
+
 /**
  * Tuiles de l'accueil construites à partir des métriques. L'accueil, la fenêtre de fusion et la
  * page Sondes partagent cette liste.
  *
  * Chaque tuile d'une source collectée est listée, même quand la machine ne remonte pas sa valeur :
- * elle est alors `available: false` et s'affiche « Non disponible ». C'est l'utilisateur qui
- * choisit de la masquer (page Sondes), Metrx ne réinterprète pas ce que remonte systeminformation.
+ * elle est alors `available: false` et s'affiche « Non disponible ». Celle de cette machine est
+ * masquée une fois pour toutes si aucune valeur n'arrive (voir `settleTiles`, stores/system.js).
  *
  * L'id (ordre, fusions, masquage) repose sur la clé du titre (`charts.titles.*`) et la
  * description, et non sur le texte traduit : changer de langue ne fait pas perdre la
@@ -100,27 +113,31 @@ export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
       };
       const vram = controller.memoryTotal ?? controller.vram;
 
-      add({
-        ...gpu,
+      // Un autre Metrx dit ainsi ce qu'il ne partage pas (voir `src-sidecar/shared-metrics.js`)
+      function addGpu(field, entry) {
+        if (!controller.unshared?.includes(field)) {
+          add({ ...gpu, ...entry });
+        }
+      }
+
+      addGpu("utilizationGpu", {
         max: 100,
         min: 0,
         titleKey: "usage",
-        icon: "cpu2",
+        icon: "gpu",
         unit: UNITS.PERCENT,
         value: controller.utilizationGpu,
       });
       // La taille de la VRAM est souvent connue sans son utilisation (GPU AMD, Intel)
-      add({
-        ...gpu,
+      addGpu("memoryUsed", {
         max: vram ? mebibytesToBytes(vram) : undefined,
         min: 0,
         titleKey: "vramUsage",
-        icon: "section-filled",
+        icon: "memory",
         unit: UNITS.BYTES,
         value: mebibytesToBytes(controller.memoryUsed),
       });
-      add({
-        ...gpu,
+      addGpu("temperatureGpu", {
         max: 100,
         min: 0,
         titleKey: "temperature",
@@ -129,8 +146,7 @@ export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
         value: controller.temperatureGpu,
       });
       // Sans limite de puissance connue, l'échelle est automatique
-      add({
-        ...gpu,
+      addGpu("powerDraw", {
         max: controller.powerLimit || undefined,
         min: 0,
         titleKey: "power",
@@ -138,8 +154,7 @@ export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
         unit: UNITS.WATT,
         value: controller.powerDraw,
       });
-      add({
-        ...gpu,
+      addGpu("clockCore", {
         max: megahertzToHertz(5000),
         min: 0,
         titleKey: "clock",
@@ -147,8 +162,7 @@ export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
         unit: UNITS.HERTZ,
         value: megahertzToHertz(controller.clockCore),
       });
-      add({
-        ...gpu,
+      addGpu("fanSpeed", {
         max: 100,
         min: 0,
         titleKey: "fanSpeed",
@@ -164,7 +178,7 @@ export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
       min: 0,
       titleKey: "usage",
       description: "RAM",
-      icon: "section-filled",
+      icon: "memory",
       unit: UNITS.BYTES,
       source: "mem",
       group: "ram",
@@ -177,14 +191,24 @@ export function getChartEntries(metrics, { cpuInfo, cpuPeakClock = 0 } = {}) {
   return list;
 }
 
-/** Tuiles affichées sur l'accueil : toutes, sauf celles que l'utilisateur a masquées */
-export function getVisibleEntries(entries, chartsHidden) {
-  return entries.filter(entry => !chartsHidden?.[entry.id]);
+/**
+ * Masquée (`chartsHidden`), ou sans valeur et pas encore décidée (`chartsSettled`) : la montrer
+ * pour la masquer quelques secondes plus tard ferait bouger l'accueil au premier lancement.
+ */
+export function isEntryHidden(entry, { chartsHidden, chartsSettled }) {
+  const isPending = !entry.machine && !entry.available && !chartsSettled[entry.id];
+
+  return Boolean(chartsHidden[entry.id]) || isPending;
+}
+
+/** Tuiles affichées sur l'accueil */
+export function getVisibleEntries(entries, settings) {
+  return entries.filter(entry => !isEntryHidden(entry, settings));
 }
 
 /** Tuiles qu'on peut fusionner : affichées et dont la machine remonte la valeur */
-export function getMergeableEntries(entries, chartsHidden) {
-  return getVisibleEntries(entries, chartsHidden).filter(entry => entry.available);
+export function getMergeableEntries(entries, settings) {
+  return getVisibleEntries(entries, settings).filter(entry => entry.available);
 }
 
 /**

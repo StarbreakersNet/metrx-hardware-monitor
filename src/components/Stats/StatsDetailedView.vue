@@ -1,6 +1,16 @@
 <script setup>
 import AppMasonry from "@/components/AppMasonry.vue";
-import StatsValue from "@/components/Stats/StatsValue.vue";
+import SA from "@/components/c/sA.vue";
+import SAvatar from "@/components/c/sAvatar.vue";
+import SCard from "@/components/c/sCard.vue";
+import SFlex from "@/components/c/sFlex.vue";
+import SGrid from "@/components/c/sGrid.vue";
+import SGridItem from "@/components/c/sGridItem.vue";
+import SProgress from "@/components/c/sProgress.vue";
+import STag from "@/components/c/sTag.vue";
+import SText from "@/components/c/sText.vue";
+import STooltip from "@/components/c/sTooltip.vue";
+import StatsRow from "@/components/Stats/StatsRow.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useThemeVars } from "naive-ui";
 import { useI18n } from "vue-i18n";
@@ -36,91 +46,75 @@ function getBarStyle(bars, bar) {
 </script>
 
 <template>
-  <app-masonry :items="props.sections">
+  <app-masonry :items="props.sections" :max-columns="4" :min-column-width="360">
     <template #default="{ item: section }">
-      <n-card class="section-card" size="small">
+      <s-card class="section-card" size="small">
         <template #header>
-          <n-flex :wrap="false" align="center" class="section-header">
-            <n-avatar :size="36" class="section-icon">
+          <s-flex :wrap="false" align="center" class="section-header">
+            <s-avatar :size="36" class="section-icon">
               <app-icon :name="section.icon" />
-            </n-avatar>
-            <n-flex :size="0" align="start" vertical>
-              <n-text strong>{{ section.title }}</n-text>
-              <n-text class="section-meta" depth="3">
+            </s-avatar>
+            <s-flex :size="0" align="start" vertical>
+              <s-text strong>{{ section.title }}</s-text>
+              <s-text class="section-meta" depth="3">
                 <template v-if="props.showKeys">
-                  <n-text code depth="3">{{ section.fn }}</n-text>
+                  <s-text code depth="3">{{ section.fn }}</s-text>
                   ·
                 </template>
                 {{ t("stats.valueCount", { count: section.rows.length }, section.rows.length) }}
-              </n-text>
-            </n-flex>
-          </n-flex>
+              </s-text>
+            </s-flex>
+          </s-flex>
         </template>
         <template #header-extra>
-          <n-a :href="section.doc" target="_blank">{{ t("stats.documentation") }}</n-a>
+          <s-a :href="section.doc" target="_blank">{{ t("stats.documentation") }}</s-a>
         </template>
 
-        <n-flex size="large" vertical>
-          <n-card v-if="!props.searching" :bordered="false" embedded size="small">
-            <n-flex :size="6" vertical>
-              <n-flex align="baseline" justify="space-between">
-                <n-text v-if="section.figure.value" class="figure-value" strong>
+        <s-flex size="large" vertical>
+          <s-card v-if="section.figure && !props.searching" :bordered="false" embedded size="small">
+            <s-flex :size="6" vertical>
+              <s-flex align="baseline" justify="space-between">
+                <s-text v-if="section.figure.value" class="mx-figure figure-value">
                   {{ section.figure.value }}
-                </n-text>
-                <n-tag v-else :bordered="false" round>{{ t("stats.notReported") }}</n-tag>
-                <n-tag
-                  v-if="section.figure.note"
-                  :bordered="false"
-                  round
-                  size="small"
-                  type="warning">
+                </s-text>
+                <s-tag v-else>{{ t("stats.notReported") }}</s-tag>
+                <s-tag v-if="section.figure.note" size="small" type="warning">
                   {{ section.figure.note }}
-                </n-tag>
-              </n-flex>
-              <n-text v-if="section.figure.details" depth="3">{{ section.figure.details }}</n-text>
-              <n-progress
+                </s-tag>
+              </s-flex>
+              <s-text v-if="section.figure.details" depth="3">{{ section.figure.details }}</s-text>
+              <s-progress
                 v-if="section.figure.percent !== undefined"
-                :height="6"
                 :percentage="section.figure.percent"
-                :show-indicator="false"
-                :status="section.figure.percent >= 90 ? 'error' : 'success'"
-                type="line" />
-            </n-flex>
-          </n-card>
+                :status="section.figure.percent >= 90 ? 'error' : 'default'" />
+            </s-flex>
+          </s-card>
 
-          <n-flex v-if="section.bars && !props.searching" :size="6" vertical>
-            <n-text class="bars-title" depth="3">{{ section.bars.title }}</n-text>
+          <s-flex v-if="section.bars && !props.searching" :size="6" vertical>
+            <s-text class="bars-title" depth="3">{{ section.bars.title }}</s-text>
             <div class="bars" role="img" :aria-label="section.bars.title">
-              <n-tooltip v-for="bar in section.bars.values" :key="bar.index">
+              <s-tooltip v-for="bar in section.bars.values" :key="bar.index">
                 <template #trigger>
                   <div :style="getBarStyle(section.bars, bar)" class="bar" />
                 </template>
                 {{ t("stats.barTooltip", { index: bar.index, value: bar.label }) }}
-              </n-tooltip>
+              </s-tooltip>
             </div>
-            <n-flex class="bars-legend" justify="space-between">
-              <n-text depth="3">{{ t("stats.barIndex", { index: 0 }) }}</n-text>
-              <n-text depth="3">
+            <s-flex class="bars-legend" justify="space-between">
+              <s-text depth="3">{{ t("stats.barIndex", { index: 0 }) }}</s-text>
+              <s-text depth="3">
                 {{ t("stats.barIndex", { index: section.bars.values.length - 1 }) }}
-              </n-text>
-            </n-flex>
-          </n-flex>
+              </s-text>
+            </s-flex>
+          </s-flex>
 
-          <n-grid :x-gap="24" cols="1 440:2" responsive="self">
-            <n-gi v-for="row in section.rows" :key="row.id">
-              <n-flex :wrap="false" class="row" justify="space-between">
-                <n-flex :size="0" align="start" class="row-label" vertical>
-                  <span>{{ row.label }}</span>
-                  <n-text v-if="props.showKeys" class="row-key" code depth="3">
-                    {{ row.key }}
-                  </n-text>
-                </n-flex>
-                <stats-value :row="row" class="row-value" />
-              </n-flex>
-            </n-gi>
-          </n-grid>
-        </n-flex>
-      </n-card>
+          <s-grid :x-gap="24" cols="1 640:2" responsive="self">
+            <s-grid-item v-for="row in section.rows" :key="row.id">
+              <stats-row :row="row" :show-key="props.showKeys" />
+            </s-grid-item>
+          </s-grid>
+        </s-flex>
+      </s-card>
     </template>
   </app-masonry>
 </template>
@@ -143,8 +137,7 @@ function getBarStyle(bars, bar) {
 .section-icon
   flex-shrink: 0
 
-.section-meta,
-.row-key
+.section-meta
   font-size: .8em
   overflow-wrap: anywhere
 
@@ -172,15 +165,4 @@ function getBarStyle(bars, bar) {
 
 .bars-legend
   font-size: .75em
-
-.row
-  padding: .55em 0
-  border-top: 1px solid rgba(128, 128, 128, .18)
-
-.row-label
-  min-width: 0
-
-.row-value
-  flex-shrink: 0
-  max-width: 60%
 </style>

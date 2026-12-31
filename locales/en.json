@@ -1,9 +1,12 @@
 {
   "app": {
     "common": {
+      "help": "Help",
       "reset": "Reset",
       "validate": "Confirm",
-      "devEnvironment": "Development environment"
+      "devEnvironment": "Development environment",
+      "back": "Back",
+      "cancel": "Cancel"
     },
     "loading": {
       "starting": "Starting monitoring",
@@ -14,11 +17,13 @@
       "nodes": "Data",
       "probes": "Probes",
       "settings": "Settings",
-      "other": "More",
-      "about": "About",
-      "unknownVersion": "Version ?"
+      "about": "About"
     },
-    "footer": {
+    "header": {
+      "darkTheme": "Dark theme",
+      "minimize": "Minimize",
+      "maximize": "Maximize",
+      "close": "Close",
       "reportIssue": "Report an issue on GitHub"
     },
     "units": {
@@ -46,12 +51,14 @@
         "temperature": "Temperature",
         "vramUsage": "VRAM usage",
         "power": "Power",
-        "fanSpeed": "Fan speed"
+        "fanSpeed": "Fan speed",
+        "memory": "Memory"
       },
       "organize": "Arrange charts",
       "mergeTitle": "Merge charts",
       "tools": {
         "title": "Chart tools",
+        "showValue": "Show value",
         "showGraph": "Show chart",
         "showAverage": "Show average",
         "showMinMax": "Show min/max",
@@ -62,16 +69,36 @@
       "unavailable": {
         "tag": "Unavailable",
         "title": "Your machine does not report this value",
+        "remoteTitle": "{name} does not report this value",
         "description": "systeminformation does not provide it for this hardware. You can hide this tile here or from the Probes page.",
         "hide": "Hide this tile"
+      },
+      "organizeHint": "Drag the tiles to sort them",
+      "hideTileHint": "It can be shown again from the Probes page",
+      "merge": "Merge charts",
+      "resetLayout": "Reset the layout",
+      "done": "Done",
+      "hideTile": "Hide",
+      "empty": "Every tile is hidden. Pick some on the Probes page.",
+      "serieColor": "Color of {name}",
+      "level": {
+        "warning": "Above the warning threshold",
+        "error": "Above the danger threshold"
+      },
+      "stats": {
+        "min": "min",
+        "average": "avg",
+        "max": "max"
+      },
+      "size": {
+        "title": "Tile size",
+        "width": "Width",
+        "height": "Height"
       }
     },
     "stats": {
-      "title": "Data",
       "description": "Everything systeminformation reports on this machine. The summary shows the essentials, the table and the detailed view every value.",
       "searchPlaceholder": "Search (e.g. swap, temperature…)",
-      "hideKeys": "Hide keys",
-      "showKeys": "Show keys",
       "copyJson": "Copy as JSON",
       "copied": "Data copied as JSON",
       "copyFailed": "Could not copy the data",
@@ -266,19 +293,24 @@
           "timezone": "Time zone",
           "timezoneName": "Time zone name"
         }
-      }
+      },
+      "keys": "Keys"
     },
     "probes": {
-      "title": "Probes",
-      "description": "Choose the tiles shown on the home page. A metric your machine does not report stays visible as “Unavailable”, unless you hide it.",
+      "description": "Choose the tiles shown on the home page. A metric your machine does not report is hidden at first, turn it on to show it anyway.",
       "hideUnavailable": "Hide unavailable",
       "showAll": "Show all",
       "counters": {
-        "shown": "Tiles shown",
-        "hidden": "Hidden tiles",
-        "unavailable": "Unavailable on this machine"
+        "shown": "tiles shown | tile shown | tiles shown",
+        "shared": "shared",
+        "hidden": "hidden",
+        "unavailable": "unavailable"
       },
       "collectionInfo": "Collection follows what is displayed: Metrx only queries the sources with a visible tile, and all of them while the Data or Probes page is open.",
+      "sharingInfo": "The checkbox shares a probe with the Metrx you allowed. Unchecked or hidden, it never leaves this machine.",
+      "shareLabel": "Share “{name}” ({group}) with the other Metrx",
+      "shared": "Shared with the Metrx you allowed",
+      "notShared": "Not shared",
       "groups": {
         "cpu": "Processor",
         "ram": "Memory"
@@ -286,15 +318,85 @@
       "groupSummary": "{shown} of {total} tiles shown",
       "switchLabel": "Show “{name}” ({group}) on the home page",
       "hiddenTag": "Hidden",
-      "groupSwitchLabel": "Show every tile of “{group}” on the home page"
+      "groupSwitchLabel": "Show every tile of “{group}” on the home page",
+      "thisMachine": "This machine",
+      "machines": "Machines"
+    },
+    "remote": {
+      "tag": {
+        "online": "Live reading from {name}",
+        "offline": "{name} is offline"
+      },
+      "status": {
+        "online": "Online",
+        "connecting": "Connecting…",
+        "offline": "Offline",
+        "refused": "Access removed",
+        "incompatible": "Incompatible version"
+      },
+      "sharesNothing": "Shares no probe",
+      "color": "Color",
+      "defaultColor": "Default color",
+      "added": "Machine added. Its usage and temperatures are on the home page.",
+      "forget": "Remove",
+      "forgetConfirm": "Remove {name} and its tiles?",
+      "add": {
+        "button": "Add a Metrx",
+        "title": "Add a Metrx",
+        "intro": "Sharing must be turned on on the other machine: Settings, Network tab.",
+        "searching": "Searching your network…",
+        "choose": "Choose",
+        "address": "Address of the other Metrx",
+        "addressPlaceholder": "Or its address (e.g. 192.168.1.20)",
+        "byAddress": "Continue",
+        "codeTitle": "Connect to {name}",
+        "codeHint": "On {name}, open Settings, Network tab, then “Show a code”. Type it here.",
+        "code": "Code shown by the other machine",
+        "connect": "Connect"
+      },
+      "sharing": {
+        "label": "Share the probes of this machine",
+        "description": "The Metrx you allow read its metrics over your local network. They cannot change anything.",
+        "windowsFirewall": "When you turn it on, Windows asks you to allow Metrx on the network. If you refuse, the other machines cannot read this one.",
+        "hint": "In the Probes page, choose what this machine shares, or add another machine to see its probes here."
+      },
+      "name": {
+        "label": "Name of this machine",
+        "description": "Shown on the other Metrx"
+      },
+      "pairing": {
+        "label": "Allow a Metrx",
+        "description": "Shows a code to type on the other machine",
+        "active": "Type this code on the other machine. It only works once.",
+        "button": "Show a code",
+        "address": "Address: {address}"
+      },
+      "clients": {
+        "title": "Allowed Metrx",
+        "connected": "Connected",
+        "revoke": "Remove access",
+        "revokeConfirm": "{name} will no longer be able to read the probes of this machine. Continue?"
+      },
+      "errors": {
+        "wrongCode": "This code is not the right one.",
+        "noCode": "{name} is not showing a code, or it has expired. Show a new one.",
+        "unreachable": "Cannot reach {name}. Check that sharing is on and that the firewall lets Metrx through.",
+        "incompatible": "The two Metrx versions are not compatible. Update them.",
+        "self": "This is the address of this machine.",
+        "port": "Sharing could not start: no network port is free.",
+        "discovery": "Searching does not work on this network. You can enter the address of the other machine.",
+        "storage": "This setting could not be saved."
+      }
     },
     "settings": {
       "categories": {
-        "interface": "Interface",
+        "general": "General",
+        "appearance": "Appearance",
         "charts": "Charts",
-        "system": "System",
+        "metrics": "Metrics",
         "update": "Updates",
-        "danger": "Danger zone"
+        "network": "Network",
+        "danger": "Reset"
       },
       "items": {
         "language": {
@@ -317,6 +419,10 @@
           "label": "Side menu",
           "description": "Shows the application menu on the left side"
         },
+        "showMenuLabels": {
+          "label": "Names in the menu",
+          "description": "Shows the name of the pages next to their icon in the top bar"
+        },
         "chartFrequency": {
           "label": "Chart line rate",
           "description": "Sets how often a point is added to the chart lines",
@@ -326,9 +432,14 @@
           "label": "Number of columns",
           "description": "Sets the number of columns used to display the charts"
         },
+        "chartDashboard": {
+          "label": "Dashboard mode",
+          "description": "All the charts share the window, without scrolling",
+          "info": "The size of each chart is chosen on the home page, in edit mode. If the window is too small, columns are added, then the charts only show the essentials"
+        },
         "chartHeight": {
           "label": "Chart height",
-          "description": "Sets the height of the displayed charts"
+          "description": "Sets the height of the displayed charts, outside dashboard mode"
         },
         "chartBufferSize": {
           "label": "Buffer size",
@@ -375,7 +486,8 @@
         "charts": "chart configurations",
         "button": "Reset all settings",
         "confirm": "Are you sure you want to reset all your settings?"
-      }
+      },
+      "preview": "Live preview"
     },
     "about": {
       "devToolsHint": "Press {shortcut} to open the developer tools.",
@@ -389,7 +501,9 @@
         "license": "Metrx is free software: you can redistribute it and/or modify it under the terms of the {license}. It comes with absolutely no warranty.",
         "licenseName": "GNU GPL v3 or later license",
         "sourceCode": "Source code on GitHub"
-      }
+      },
+      "tagline": "An eye on everything, touching nothing.",
+      "reportBug": "Report a bug"
     },
     "updater": {
       "checking": "Checking for updates... (current: {version})",
@@ -399,10 +513,24 @@
       "downloading": "Downloading... {transferred}/{total} ({percent}% - {speed})",
       "downloaded": "Update downloaded",
       "error": "Update failed. {message}",
-      "buildVersion": "{type} version {version}",
+      "currentVersion": "Current version",
+      "pendingVersion": "New version",
+      "checkHint": "Click to check for updates",
+      "installHint": "Click to install it and restart Metrx",
       "check": "Check for updates",
       "newVersion": "New version available",
       "install": "An update is available. Click to install it."
+    },
+    "state": {
+      "calm": "Nothing to report",
+      "temperature_cpu": "The processor is running hot: {value}",
+      "temperature_gpu": "The graphics card is running hot: {value}",
+      "vramUsage_gpu": "Video memory is almost full: {value}",
+      "usage_ram": "Memory is almost full: {value}",
+      "usage_cpu": "The processor is working hard: {value}",
+      "usage_gpu": "The graphics card is flat out: {value}",
+      "power_gpu": "The graphics card is drawing {value}",
+      "also": "Also above their threshold"
     }
   },
   "native": {

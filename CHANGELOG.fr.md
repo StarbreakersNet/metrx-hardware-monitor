@@ -7,10 +7,50 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changements
+
+- Nouvelle apparence pour toute l'app, en turquoise, autour d'une puce avec un œil. Les thèmes clair et sombre la suivent tous les deux
+- Nouvelle icône : une puce turquoise avec un œil, pour l'app, la zone de notification, la barre des menus sur Mac et l'installeur Windows
+- Sur Mac, la fenêtre de l'image disque a un fond aux mêmes couleurs, avec une flèche de Metrx vers le dossier Applications
+- Sous Windows, la première et la dernière page de l'installeur montrent la puce de Metrx au lieu de l'image par défaut
+- Le menu passe dans la barre du haut, en icônes avec leur nom au survol, et la barre du bas disparaît. Le réglage du menu latéral reste, et À propos s'ouvre maintenant en un clic
+- Au survol de la puce, en haut de l'app, une bulle dit comment va chaque machine, d'après les seuils choisis pour chaque graphique
+- Graphiques : la valeur actuelle est dans une étiquette et la courbe arrive sur une colonne de broches, qui situe la valeur sur l'échelle
+- Mode édition : chaque tuile peut être masquée, et une barre en bas de la fenêtre remplace le menu rond, avec chaque action écrite en toutes lettres quand la fenêtre est assez large
+- Données : les composants sont en onglets, les lignes sont plus compactes et la barre d'outils reste en place quand la page défile
+- Sondes : les compteurs et les actions tiennent sur une ligne, et toutes les tuiles se voient sans défiler à la taille de fenêtre par défaut
+- Une sonde que la machine ne remonte pas est masquée par défaut sur l'accueil, comme avec « Masquer cette tuile ». Active-la dans la page Sondes pour l'afficher
+- Données et Sondes : les clés de systeminformation sont masquées par défaut, et chaque page a son interrupteur pour les afficher. Sondes n'en avait pas. Si tu les gardais affichées dans Données, réactive l'interrupteur
+- À propos est centré dans la fenêtre
+- Paramètres : ils sont rangés en Général, Apparence, Graphiques, Mesures, Mises à jour et Réinitialisation, avec les onglets sur le côté quand la fenêtre est assez large. Seules les options défilent, les onglets restent en place
+- Une tuile garde sa courbe quand elle est fusionnée, défusionnée, ou masquée puis réaffichée
+- Metrx utilise moins le processeur : les chiffres se posent plus vite après chaque mesure, et les graphiques ne se redessinent plus quand la fenêtre est cachée. Ils gardent toutes les mesures faites entre-temps
+- Sur Mac, le nom du GPU est lu une seule fois au lieu de l'être à chaque mesure. Sa température reste en direct
+- Au survol du bouton de mise à jour, une bulle donne la version actuelle et son canal, et ceux de la nouvelle version quand elle est prête à être installée
+
+### Nouveautés
+
+- Mode dashboard (Paramètres, onglet Graphiques) : toutes les tuiles se partagent la hauteur de la fenêtre et l'accueil ne défile plus. Quand la place manque, des colonnes s'ajoutent, puis les tuiles ne gardent que l'essentiel : la courbe et la valeur, puis la valeur seule
+- Mode édition : chaque tuile a sa taille, en largeur et en hauteur, avec ou sans le mode dashboard. Les tuiles voisines remplissent la place restante
+- Outils d'un graphique : « Afficher la valeur » masque la valeur actuelle, pour ne garder que la courbe. Dans un graphique fusionné, les icônes restent, avec leur couleur
+- Les sondes d'une autre machine équipée de Metrx peuvent s'afficher sur l'accueil, à côté de celles de cette machine. Active le partage sur l'autre machine (Paramètres, onglet Réseau), puis ajoute-la depuis la page Sondes avec le code qu'elle affiche. Données montre toutes ses valeurs, et la bulle de la puce dit comment elle va. Quand elle s'éteint, ses tuiles restent en place avec leur courbe, marquées hors ligne. La connexion reste sur le réseau local et elle est chiffrée, et le partage est désactivé par défaut
+- Dans la page Sondes, une coche décide si chaque sonde affichée est partagée avec les autres machines. Elle ne se voit que quand le partage est actif, et elle est cochée par défaut. Une sonde décochée ou masquée n'est jamais envoyée
+- Chaque autre machine a sa couleur, la même partout, tirée de son nom. Tu peux en choisir une autre dans son onglet, page Sondes. Ses tuiles portent une icône à cette couleur, barrée quand la machine est hors ligne, et son nom s'affiche au survol
+- Graphiques : chaque valeur actuelle a une icône selon le type de mesure, et chaque mesure d'un graphique fusionné a son étiquette
+- Graphiques fusionnés : au survol du minimum, de la moyenne et du maximum, une bulle donne ceux de chaque mesure
+- Paramètres : « Noms dans le menu » affiche le nom des pages dans la barre du haut
+- Paramètres : un graphique en direct montre l'effet des réglages des graphiques et des mesures sans quitter la page
+
 ### Corrections
 
+- Les tuiles ne sursautent plus à l'ouverture du mode édition : chaque valeur garde sa place exacte
+- Mises à jour : le pourcentage du téléchargement avance, au lieu de rester à sa première valeur
+- La valeur affichée ne passe plus par un nombre faux quand son unité change, par exemple de 680 MHz à 1,4 GHz
+- Fusionner deux mesures du même GPU affiche leurs deux courbes, au lieu de les mélanger en une seule
+- Un thème choisi dans les paramètres ne change plus quand le système passe du clair au sombre
 - Sur Mac, la fenêtre de l'image disque affiche de grandes icônes, avec Metrx à gauche et le dossier Applications où le glisser à droite
 - Sous Windows, la désinstallation de Metrx ne laisse plus de trace de son lancement au démarrage, même s'il a été lancé en administrateur
+- L'icône du bouton de mise à jour est centrée quand la fenêtre est étroite
 
 ## [2.1.0] - 2026-12-24
 

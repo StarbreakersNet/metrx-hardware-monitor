@@ -1,4 +1,5 @@
 <script setup>
+import SFlex from "@/components/c/sFlex.vue";
 /**
  * Cartes en colonnes équilibrées, sans espace vide sous les cartes plus courtes que leurs voisines
  * (une grille aligne les rangées sur la carte la plus haute).
@@ -110,8 +111,8 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="container">
-    <n-flex :size="props.gap" :wrap="false" align="start">
-      <n-flex
+    <s-flex :size="props.gap" :wrap="false" align="start">
+      <s-flex
         v-for="(column, index) in columns"
         :key="index"
         :size="props.gap"
@@ -124,8 +125,8 @@ onBeforeUnmount(() => {
           :data-masonry-key="item[props.itemKey]">
           <slot :item="item" />
         </div>
-      </n-flex>
-    </n-flex>
+      </s-flex>
+    </s-flex>
   </div>
 </template>
 

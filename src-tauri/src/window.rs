@@ -3,12 +3,15 @@ use std::time::Duration;
 
 use tauri::utils::config::BackgroundThrottlingPolicy;
 use tauri::{
-    AppHandle, Manager, Runtime, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
+    AppHandle, Emitter, Manager, Runtime, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
+    WindowEvent,
 };
 
 use crate::settings::{self, START_MINIMIZED};
 
 pub const MAIN_WINDOW: &str = "main";
+/// `false` quand la fenêtre est cachée dans le tray : l'interface arrête alors de se redessiner
+const VISIBLE_EVENT: &str = "window:visible";
 
 /// Délai de secours si la webview ne signale jamais qu'elle est prête
 const READY_FALLBACK: Duration = Duration::from_secs(10);
@@ -24,7 +27,7 @@ pub fn create_main_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
         // Affichée quand la webview est prête (équivalent de « ready-to-show »)
         .visible(false)
         .disable_drag_drop_handler()
-        // Les métriques continuent d'être tracées quand la fenêtre est cachée
+        // Les métriques continuent d'être reçues quand la fenêtre est cachée
         .background_throttling(BackgroundThrottlingPolicy::Disabled);
 
     // macOS : on garde les boutons natifs (feux tricolores) au-dessus de notre barre de titre.
@@ -32,7 +35,9 @@ pub fn create_main_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     #[cfg(target_os = "macos")]
     let builder = builder
         .title_bar_style(tauri::TitleBarStyle::Overlay)
-        .hidden_title(true);
+        .hidden_title(true)
+        // Centrés dans la barre de 48 px dessinée par l'interface (AppHeaderMenu.vue)
+        .traffic_light_position(tauri::LogicalPosition::new(18.0, 24.0));
     #[cfg(not(target_os = "macos"))]
     let builder = builder.decorations(false);
 
@@ -68,12 +73,14 @@ pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
+        let _ = window.emit_to(MAIN_WINDOW, VISIBLE_EVENT, true);
     }
 }
 
 pub fn hide_main_window<R: Runtime>(app: &AppHandle<R>) {
     if let Some(window) = main_window(app) {
         let _ = window.hide();
+        let _ = window.emit_to(MAIN_WINDOW, VISIBLE_EVENT, false);
     }
 
     #[cfg(target_os = "macos")]

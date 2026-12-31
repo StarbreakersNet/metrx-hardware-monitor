@@ -11,11 +11,7 @@ export function useChartTheme() {
     dark: chartJsDark,
   };
 
-  const currentTheme = computed(() => {
-    return userStore.settings.theme === "system"
-      ? userStore.settings.osTheme
-      : userStore.settings.theme;
-  });
+  const currentTheme = computed(() => userStore.currentTheme);
 
   const themeComputed = computed(() => {
     return colorPalettes[currentTheme.value] || colorPalettes.light;

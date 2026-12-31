@@ -1,10 +1,20 @@
 <script setup>
 import { getUnitLabel } from "@/appUtils";
+import SButton from "@/components/c/sButton.vue";
+import SCard from "@/components/c/sCard.vue";
+import SFlex from "@/components/c/sFlex.vue";
+import SGrid from "@/components/c/sGrid.vue";
+import SGridItem from "@/components/c/sGridItem.vue";
+import SModal from "@/components/c/sModal.vue";
+import SSelect from "@/components/c/sSelect.vue";
+import SText from "@/components/c/sText.vue";
 import _ from "lodash";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { REMOTE_ORDER } from "@/models/remoteEntries";
 import { getActiveMerges, getChartEntries, getMergeableEntries } from "@/models/chartEntries";
 import { useUserStore } from "@/stores/user";
+import { useRemoteStore } from "@/stores/remote";
 import { useSystemStore } from "@/stores/system";
 import AppScrollLayout from "@/components/Layouts/AppScrollLayout.vue";
 
@@ -18,22 +28,23 @@ defineEmits({
 
 const user = useUserStore();
 const system = useSystemStore();
+const remote = useRemoteStore();
 const { t } = useI18n();
 
 // Mêmes graphiques que l'accueil (GraphSummary.vue) : on ne propose que les tuiles affichées
 // dont la valeur est remontée
 const entries = computed(() =>
-  getMergeableEntries(getChartEntries(system.metrics), user.settings.chartsHidden)
+  getMergeableEntries([...getChartEntries(system.metrics), ...remote.entries], user.settings)
 );
 const activeMerges = computed(() => getActiveMerges(user.settings.chartsMerged, entries.value));
 
 const listSummary = computed(() => {
-  const list = entries.value.map(({ id, titleKey, description, unit }) => ({
+  const list = entries.value.map(({ id, titleKey, description, unit, machine }) => ({
     id,
     title: t(`charts.titles.${titleKey}`),
-    description,
+    description: machine ? `${description} · ${machine.name}` : description,
     unit,
-    order: user.settings.chartsOrder[id] ?? 0,
+    order: user.settings.chartsOrder[id] ?? (machine ? REMOTE_ORDER : 0),
     disabled: isEntryDisabled(id),
   }));
 
@@ -80,7 +91,7 @@ function getSelectValues(id) {
 </script>
 
 <template>
-  <n-modal
+  <s-modal
     v-model:show="showModel"
     :content-style="{ overflow: 'auto', padding: '0' }"
     :style="{ width: '75vw' }"
@@ -89,37 +100,37 @@ function getSelectValues(id) {
     :title="t('charts.mergeTitle')">
     <template #default>
       <app-scroll-layout :style="{ height: '75vh' }" color="var(--n-color-modal)">
-        <n-flex class="sb-scrollbar-overlaping">
-          <n-grid :cols="user.settings.chartColumns" x-gap="12" y-gap="12">
-            <n-gi v-for="item in listSummary" :key="item.id">
-              <n-card :class="{ disabled: item.disabled }" size="small">
+        <s-flex class="sb-scrollbar-overlaping">
+          <s-grid :cols="user.settings.chartColumns" x-gap="12" y-gap="12">
+            <s-grid-item v-for="item in listSummary" :key="item.id">
+              <s-card :class="{ disabled: item.disabled }" size="small">
                 <template #header>
-                  <n-text :delete="item.disabled">{{ item.title }} {{ item.description }}</n-text>
+                  <s-text :delete="item.disabled">{{ item.title }} {{ item.description }}</s-text>
                 </template>
                 <template #header-extra>
                   {{ getUnitLabel(item.unit) }}
                 </template>
                 <template #default>
-                  <n-select
+                  <s-select
                     :disabled="item.disabled"
                     :options="getSameUnitEntry(item.unit, item.id)"
                     :value="getSelectValues(item.id)"
                     multiple
                     @update:value="onEntrySelected(item.id, $event)" />
                 </template>
-              </n-card>
-            </n-gi>
-          </n-grid>
-        </n-flex>
+              </s-card>
+            </s-grid-item>
+          </s-grid>
+        </s-flex>
       </app-scroll-layout>
     </template>
     <template #action>
-      <n-flex justify="end">
-        <n-button @click="user.settings.chartsMerged = {}">{{ t("common.reset") }}</n-button>
-        <n-button type="primary" @click="onModalConfirm()">{{ t("common.validate") }}</n-button>
-      </n-flex>
+      <s-flex justify="end">
+        <s-button @click="user.settings.chartsMerged = {}">{{ t("common.reset") }}</s-button>
+        <s-button type="primary" @click="onModalConfirm()">{{ t("common.validate") }}</s-button>
+      </s-flex>
     </template>
-  </n-modal>
+  </s-modal>
 </template>
 
 <style lang="sass" scoped>

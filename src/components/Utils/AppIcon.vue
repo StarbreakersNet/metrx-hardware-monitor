@@ -13,7 +13,7 @@ const props = defineProps({
   },
   stroke: {
     type: [String, Number],
-    default: 2.5,
+    default: 2,
   },
   color: {
     type: String,

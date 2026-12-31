@@ -10,7 +10,7 @@ authors = ["TheRedfoox"]
 license = "GPL-3.0-or-later"
 repository = "https://github.com/StarbreakersNet/metrx-hardware-monitor"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.87"
 
 [lib]
 # Le suffixe `_lib` évite un conflit de nom avec le binaire sous Windows
@@ -28,6 +28,19 @@ tauri-plugin-opener = "2.7"
 tauri-plugin-os = "2.4"
 tauri-plugin-shell = "2.6"
 tauri-plugin-store = "2.5"
+# Partage des sondes entre deux Metrx (src/remote/) : découverte sur le réseau local, canal chiffré
+# (Noise) et code d'appairage (SPAKE2, qui fixe la version de hmac et sha2)
+getrandom = "0.4"
+gethostname = "1"
+hex = { version = "0.4", features = ["serde"] }
+hmac = "0.12"
+if-addrs = "0.15"
+mdns-sd = { version = "0.23", default-features = false, features = ["async"] }
+snow = { version = "0.10.3", default-features = false, features = ["use-chacha20poly1305", "use-blake2", "use-curve25519", "use-getrandom", "std"] }
+sha2 = "0.10"
+simple-dns = "0.13"
+socket2 = "0.6"
+spake2 = "0.4"
 # Mêmes options TLS que tauri-plugin-updater pour ne compiler qu'une seule pile (rustls + ring)
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider", "system-proxy"] }
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
@@ -35,7 +48,7 @@ semver = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value"] }
 sys-locale = "0.3"
-tokio = { version = "1", features = ["net", "time"] }
+tokio = { version = "1", features = ["io-util", "macros", "net", "sync", "time"] }
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-autostart = "2.7"

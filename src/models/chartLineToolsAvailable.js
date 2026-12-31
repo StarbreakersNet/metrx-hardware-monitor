@@ -2,6 +2,11 @@
 export default [
   {
     type: "checkbox",
+    labelKey: "charts.tools.showValue",
+    storeKey: "showValue",
+  },
+  {
+    type: "checkbox",
     labelKey: "charts.tools.showGraph",
     storeKey: "showGraph",
   },

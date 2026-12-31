@@ -1,4 +1,5 @@
 <script setup>
+import SLayoutContent from "@/components/c/sLayoutContent.vue";
 const props = defineProps({
   color: {
     type: String,
@@ -12,17 +13,18 @@ const props = defineProps({
 </script>
 
 <template>
-  <n-layout-content :native-scrollbar="false" class="scroll-layout-container">
+  <s-layout-content class="scroll-layout-container">
     <div class="scroll-layout-content">
       <slot name="default" />
     </div>
-  </n-layout-content>
+  </s-layout-content>
 </template>
 
 <style lang="sass" scoped>
 .scroll-layout-container
   --gradient-color: v-bind(props.color)
   --gradient-size: v-bind(props.size)
+  --bottom-bar-room: 80px
 
   background: var(--gradient-color)
   overflow: auto
@@ -50,4 +52,21 @@ const props = defineProps({
   .scroll-layout-content
     padding: var(--gradient-size) 0 calc(var(--gradient-size) * 2) 0
     overflow: auto
+
+  // Une page « filled » fait défiler elle-même son contenu : ici, rien ne dépasse
+  &:has(.app-page.is-filled) > :deep(* > * > .n-scrollbar-content)
+    &,
+    > .scroll-layout-content
+      height: 100%
+      box-sizing: border-box
+
+    > .scroll-layout-content
+      padding-bottom: 0
+
+  // Rien ne passe sous le bas de la page : le fondu flouterait son contenu
+  &:has(.app-page.is-fixed:not(.has-bottom-bar)):after
+    display: none
+
+  &:has(.app-page.is-fixed.has-bottom-bar) > :deep(* > * > .n-scrollbar-content)
+    height: calc(100% + var(--bottom-bar-room))
 </style>

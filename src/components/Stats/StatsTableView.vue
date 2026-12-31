@@ -1,5 +1,10 @@
 <script setup>
-import { NA, NFlex, NTag, NText } from "naive-ui";
+import SA from "@/components/c/sA.vue";
+import SButton from "@/components/c/sButton.vue";
+import SDataTable from "@/components/c/sDataTable.vue";
+import SFlex from "@/components/c/sFlex.vue";
+import STag from "@/components/c/sTag.vue";
+import SText from "@/components/c/sText.vue";
 import { computed, h, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -16,9 +21,15 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  // Fenêtre étroite : la clé passe sous le libellé, sans colonne à elle
+  compact: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const { t } = useI18n();
+const keyColumn = computed(() => props.showKeys && !props.compact);
 const collapsed = ref(new Set());
 
 const data = computed(() => {
@@ -85,26 +96,32 @@ function collapseAll() {
   collapsed.value = new Set(data.value.map(component => component.key));
 }
 
+function renderKey(row) {
+  return h(SText, { code: true, depth: 3 }, () => row.fieldKey);
+}
+
 function renderName(row) {
   switch (row.kind) {
     case "component":
-      return h(NFlex, { align: "center", size: "small", inline: true }, () => [
-        h(NText, { strong: true }, () => t(`stats.components.${row.name}`)),
-        h(NText, { depth: 3 }, () => t("stats.valueCount", { count: row.count }, row.count)),
+      return h(SFlex, { align: "center", size: "small", inline: true }, () => [
+        h(SText, { strong: true }, () => t(`stats.components.${row.name}`)),
+        h(SText, { depth: 3 }, () => t("stats.valueCount", { count: row.count }, row.count)),
         row.missing
-          ? h(NTag, { size: "small", round: true, bordered: false }, () =>
+          ? h(STag, { size: "small" }, () =>
               t("stats.missingCount", { count: row.missing }, row.missing)
             )
           : null,
       ]);
     case "source":
-      return h(NFlex, { align: "center", size: "small", inline: true }, () => [
-        props.showKeys ? h(NText, { code: true, type: "primary" }, () => row.fn) : null,
-        h(NText, { depth: 3 }, () => row.title),
-        h(NA, { href: row.doc, target: "_blank" }, () => t("stats.documentation")),
+      return h(SFlex, { align: "center", size: "small", inline: true }, () => [
+        props.showKeys ? h(SText, { code: true, type: "primary" }, () => row.fn) : null,
+        h(SText, { depth: 3 }, () => row.title),
+        h(SA, { href: row.doc, target: "_blank" }, () => t("stats.documentation")),
       ]);
     default:
-      return row.label;
+      return props.showKeys && props.compact
+        ? h("span", { class: "compact-name" }, [row.label, " ", renderKey(row)])
+        : row.label;
   }
 }
 
@@ -113,20 +130,19 @@ const columns = computed(() => {
     {
       title: t("stats.columns.name"),
       key: "label",
-      minWidth: 220,
+      minWidth: props.compact ? 200 : 220,
       render: renderName,
       // Les lignes de composant et de source occupent toute la largeur
-      colSpan: row => (row.kind === "field" ? 1 : props.showKeys ? 4 : 3),
+      colSpan: row => (row.kind === "field" ? 1 : keyColumn.value ? 4 : 3),
     },
   ];
 
-  if (props.showKeys) {
+  if (keyColumn.value) {
     list.push({
       title: t("stats.columns.key"),
       key: "key",
       minWidth: 140,
-      render: row =>
-        row.kind === "field" ? h(NText, { code: true, depth: 3 }, () => row.fieldKey) : null,
+      render: row => (row.kind === "field" ? renderKey(row) : null),
     });
   }
 
@@ -135,26 +151,24 @@ const columns = computed(() => {
       title: t("stats.columns.value"),
       key: "value",
       align: "right",
-      minWidth: 140,
+      minWidth: props.compact ? 120 : 140,
       render: row => {
         if (row.kind !== "field") {
           return null;
         }
         if (row.missing) {
-          return h(NTag, { size: "small", round: true, bordered: false }, () =>
-            t("stats.notReported")
-          );
+          return h(STag, { size: "small" }, () => t("stats.notReported"));
         }
-        return h(NFlex, { vertical: true, align: "end", size: 2 }, () => [
-          h(NText, { strong: true, class: "table-number" }, () => row.number),
-          row.note ? h(NText, { type: "info", class: "table-note" }, () => row.note) : null,
+        return h(SFlex, { vertical: true, align: "end", size: 2 }, () => [
+          h(SText, { strong: true, class: "table-number" }, () => row.number),
+          row.note ? h(SText, { type: "info", class: "table-note" }, () => row.note) : null,
         ]);
       },
     },
     {
       title: t("stats.columns.unit"),
       key: "unit",
-      width: 80,
+      width: props.compact ? 60 : 80,
       render: row => (row.kind !== "field" ? null : row.missing ? "—" : row.unit),
     }
   );
@@ -168,33 +182,45 @@ function rowClassName(row) {
 </script>
 
 <template>
-  <n-flex vertical>
-    <n-flex align="center" justify="space-between">
-      <n-text depth="3">
+  <s-flex :size="12" vertical>
+    <s-flex :size="[12, 4]" align="center" justify="space-between">
+      <s-text depth="3">
         {{ t("stats.tableSummary", { count: totals.count, missing: totals.missing }) }}
-      </n-text>
-      <n-flex>
-        <n-button size="small" @click="expandAll()">{{ t("stats.expandAll") }}</n-button>
-        <n-button size="small" @click="collapseAll()">{{ t("stats.collapseAll") }}</n-button>
-      </n-flex>
-    </n-flex>
-    <n-data-table
+      </s-text>
+      <s-flex :wrap="false">
+        <s-button size="small" @click="expandAll()">{{ t("stats.expandAll") }}</s-button>
+        <s-button size="small" @click="collapseAll()">{{ t("stats.collapseAll") }}</s-button>
+      </s-flex>
+    </s-flex>
+    <s-data-table
       :columns="columns"
       :data="data"
       :expanded-row-keys="expandedRowKeys"
-      :indent="20"
+      :indent="props.compact ? 8 : 20"
       :row-class-name="rowClassName"
       :row-key="row => row.key"
-      :scroll-x="640"
+      :scroll-x="props.compact ? 420 : 640"
       children-key="children"
+      class="table-body"
+      flex-height
       size="small"
       @update:expanded-row-keys="onExpandedChange" />
-  </n-flex>
+  </s-flex>
 </template>
 
 <style lang="sass" scoped>
+.table-body
+  flex: 1
+  min-height: 0
+
 :deep(.row-component td)
   background-color: var(--n-th-color)
+
+// À côté du retrait de l'arborescence, sans repasser dessous
+:deep(.compact-name)
+  display: inline-block
+  max-width: calc(100% - 40px)
+  vertical-align: middle
 
 :deep(.table-number)
   font-variant-numeric: tabular-nums

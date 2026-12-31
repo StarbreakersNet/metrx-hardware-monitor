@@ -2,6 +2,9 @@ import { loadAppInfo } from "@/api/app";
 import { getDesktopSettings, loadDesktopSettings } from "@/api/desktop";
 import { installShortcuts } from "@/api/shortcuts";
 import "@/assets/css/tailwind.css";
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/oxanium/wght.css";
+import "@/assets/css/identity.css";
 import { i18n, setLocale } from "@/i18n";
 import "@/assets/css/styles.sass";
 import About from "@/views/About.vue";
@@ -9,7 +12,6 @@ import Home from "@/views/Home.vue";
 import NodesList from "@/views/NodesList.vue";
 import ProbesSettings from "@/views/ProbesSettings.vue";
 import Settings from "@/views/Settings.vue";
-import naive from "naive-ui";
 import { createPinia } from "pinia";
 import { createPersistedState } from "pinia-plugin-persistedstate";
 import { createApp } from "vue";
@@ -46,7 +48,6 @@ async function bootstrap() {
 
   app.use(pinia);
   app.use(i18n);
-  app.use(naive);
   app.use(router);
   app.mount("#app");
 }

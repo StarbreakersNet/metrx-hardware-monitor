@@ -1,9 +1,12 @@
 {
   "app": {
     "common": {
+      "help": "Aide",
       "reset": "Réinitialiser",
       "validate": "Valider",
-      "devEnvironment": "Environnement de développement"
+      "devEnvironment": "Environnement de développement",
+      "back": "Retour",
+      "cancel": "Annuler"
     },
     "loading": {
       "starting": "Démarrage du monitoring",
@@ -14,11 +17,13 @@
       "nodes": "Données",
       "probes": "Sondes",
       "settings": "Paramètres",
-      "other": "Autres",
-      "about": "À propos",
-      "unknownVersion": "Version ?"
+      "about": "À propos"
     },
-    "footer": {
+    "header": {
+      "darkTheme": "Thème sombre",
+      "minimize": "Réduire",
+      "maximize": "Agrandir",
+      "close": "Fermer",
       "reportIssue": "Signaler un problème sur GitHub"
     },
     "units": {
@@ -46,12 +51,14 @@
         "temperature": "Température",
         "vramUsage": "Utilisation VRAM",
         "power": "Puissance",
-        "fanSpeed": "Vitesse des ventilateurs"
+        "fanSpeed": "Vitesse des ventilateurs",
+        "memory": "Mémoire"
       },
       "organize": "Organiser les graphiques",
       "mergeTitle": "Fusion des graphiques",
       "tools": {
         "title": "Outils du graphique",
+        "showValue": "Afficher la valeur",
         "showGraph": "Afficher le graphique",
         "showAverage": "Afficher la moyenne",
         "showMinMax": "Afficher min/max",
@@ -62,16 +69,36 @@
       "unavailable": {
         "tag": "Non disponible",
         "title": "Ta machine ne remonte pas cette valeur",
+        "remoteTitle": "{name} ne remonte pas cette valeur",
         "description": "systeminformation ne la fournit pas pour ce matériel. Tu peux masquer cette tuile depuis ici ou depuis la page Sondes.",
         "hide": "Masquer cette tuile"
+      },
+      "organizeHint": "Glisse les tuiles pour les ranger",
+      "hideTileHint": "Elle se réaffiche depuis la page Sondes",
+      "merge": "Fusionner des graphiques",
+      "resetLayout": "Réinitialiser la disposition",
+      "done": "Terminer",
+      "hideTile": "Masquer",
+      "empty": "Toutes les tuiles sont masquées. Choisis-en dans la page Sondes.",
+      "serieColor": "Couleur de {name}",
+      "level": {
+        "warning": "Au-dessus du seuil d'avertissement",
+        "error": "Au-dessus du seuil de danger"
+      },
+      "stats": {
+        "min": "min.",
+        "average": "moy.",
+        "max": "max."
+      },
+      "size": {
+        "title": "Taille de la tuile",
+        "width": "Largeur",
+        "height": "Hauteur"
       }
     },
     "stats": {
-      "title": "Données",
       "description": "Tout ce que remonte systeminformation sur cette machine. La synthèse montre l'essentiel, le tableau et la vue détaillée chaque valeur.",
       "searchPlaceholder": "Rechercher (ex. swap, température…)",
-      "hideKeys": "Masquer les clés",
-      "showKeys": "Afficher les clés",
       "copyJson": "Copier en JSON",
       "copied": "Données copiées en JSON",
       "copyFailed": "Impossible de copier les données",
@@ -266,19 +293,24 @@
           "timezone": "Fuseau horaire",
           "timezoneName": "Nom du fuseau"
         }
-      }
+      },
+      "keys": "Clés"
     },
     "probes": {
-      "title": "Sondes",
-      "description": "Choisis les tuiles affichées sur l'accueil. Une métrique que ta machine ne remonte pas reste visible avec la mention « Non disponible », sauf si tu la masques.",
+      "description": "Choisis les tuiles affichées sur l'accueil. Une métrique que ta machine ne remonte pas est masquée au départ, active-la pour l'afficher quand même.",
       "hideUnavailable": "Masquer les non disponibles",
       "showAll": "Tout afficher",
       "counters": {
-        "shown": "Tuiles affichées",
-        "hidden": "Tuiles masquées",
-        "unavailable": "Non disponibles sur cette machine"
+        "shown": "tuile affichée | tuile affichée | tuiles affichées",
+        "shared": "partagée | partagée | partagées",
+        "hidden": "masquée | masquée | masquées",
+        "unavailable": "non disponible | non disponible | non disponibles"
       },
       "collectionInfo": "La collecte suit l'affichage : Metrx n'interroge que les sources dont une tuile est affichée, et toutes quand la page Données ou Sondes est ouverte.",
+      "sharingInfo": "La coche partage une sonde avec les Metrx que tu as autorisés. Décochée ou masquée, elle ne quitte pas cette machine.",
+      "shareLabel": "Partager « {name} » ({group}) avec les autres Metrx",
+      "shared": "Partagée avec les Metrx que tu as autorisés",
+      "notShared": "Non partagée",
       "groups": {
         "cpu": "Processeur",
         "ram": "Mémoire"
@@ -286,15 +318,85 @@
       "groupSummary": "{shown} sur {total} tuiles affichées",
       "switchLabel": "Afficher « {name} » ({group}) sur l'accueil",
       "hiddenTag": "Masquée",
-      "groupSwitchLabel": "Afficher toutes les tuiles de « {group} » sur l'accueil"
+      "groupSwitchLabel": "Afficher toutes les tuiles de « {group} » sur l'accueil",
+      "thisMachine": "Cette machine",
+      "machines": "Machines"
+    },
+    "remote": {
+      "tag": {
+        "online": "Mesure lue en direct sur {name}",
+        "offline": "{name} est hors ligne"
+      },
+      "status": {
+        "online": "En ligne",
+        "connecting": "Connexion…",
+        "offline": "Hors ligne",
+        "refused": "Accès retiré",
+        "incompatible": "Version incompatible"
+      },
+      "sharesNothing": "Ne partage aucune sonde",
+      "color": "Couleur",
+      "defaultColor": "Couleur par défaut",
+      "added": "Machine ajoutée. Son utilisation et ses températures sont sur l'accueil.",
+      "forget": "Retirer",
+      "forgetConfirm": "Retirer {name} et ses tuiles ?",
+      "add": {
+        "button": "Ajouter un Metrx",
+        "title": "Ajouter un Metrx",
+        "intro": "Le partage doit être activé sur l'autre machine : Paramètres, onglet Réseau.",
+        "searching": "Recherche sur ton réseau…",
+        "choose": "Choisir",
+        "address": "Adresse de l'autre Metrx",
+        "addressPlaceholder": "Ou son adresse (ex. 192.168.1.20)",
+        "byAddress": "Continuer",
+        "codeTitle": "Connexion à {name}",
+        "codeHint": "Sur {name}, ouvre Paramètres, onglet Réseau, puis « Afficher un code ». Recopie-le ici.",
+        "code": "Code affiché par l'autre machine",
+        "connect": "Connecter"
+      },
+      "sharing": {
+        "label": "Partager les sondes de cette machine",
+        "description": "Les Metrx que tu autorises lisent ses mesures sur ton réseau local. Ils ne peuvent rien modifier.",
+        "windowsFirewall": "Quand tu l'actives, Windows te demande d'autoriser Metrx sur le réseau. Si tu refuses, les autres machines ne pourront pas lire celle-ci.",
+        "hint": "Dans la page Sondes, choisis ce que cette machine partage, ou ajoute une autre machine pour voir ses sondes ici."
+      },
+      "name": {
+        "label": "Nom de cette machine",
+        "description": "Affiché sur les autres Metrx"
+      },
+      "pairing": {
+        "label": "Autoriser un Metrx",
+        "description": "Affiche un code à recopier sur l'autre machine",
+        "active": "Recopie ce code sur l'autre machine. Il ne sert qu'une fois.",
+        "button": "Afficher un code",
+        "address": "Adresse : {address}"
+      },
+      "clients": {
+        "title": "Metrx autorisés",
+        "connected": "Connecté",
+        "revoke": "Retirer l'accès",
+        "revokeConfirm": "{name} ne pourra plus lire les sondes de cette machine. Continuer ?"
+      },
+      "errors": {
+        "wrongCode": "Ce code n'est pas le bon.",
+        "noCode": "Aucun code n'est affiché sur {name}, ou il a expiré. Affiches-en un nouveau.",
+        "unreachable": "Impossible de joindre {name}. Vérifie que le partage est activé et que le pare-feu laisse passer Metrx.",
+        "incompatible": "Les deux Metrx n'ont pas des versions compatibles. Mets-les à jour.",
+        "self": "C'est l'adresse de cette machine.",
+        "port": "Le partage n'a pas pu démarrer : aucun port réseau n'est libre.",
+        "discovery": "La recherche ne marche pas sur ce réseau. Tu peux entrer l'adresse de l'autre machine.",
+        "storage": "Impossible d'enregistrer ce réglage."
+      }
     },
     "settings": {
       "categories": {
-        "interface": "Interface",
+        "general": "Général",
+        "appearance": "Apparence",
         "charts": "Graphiques",
-        "system": "Système",
-        "update": "Mise à jour",
-        "danger": "Zone de danger"
+        "metrics": "Mesures",
+        "update": "Mises à jour",
+        "network": "Réseau",
+        "danger": "Réinitialisation"
       },
       "items": {
         "language": {
@@ -317,6 +419,10 @@
           "label": "Menu latéral",
           "description": "Affiche le menu de l'application sur le côté gauche"
         },
+        "showMenuLabels": {
+          "label": "Noms dans le menu",
+          "description": "Affiche le nom des pages à côté de leur icône dans la barre du haut"
+        },
         "chartFrequency": {
           "label": "Fréquence des courbes",
           "description": "Définit la fréquence d'ajout d'un point sur les courbes des graphiques",
@@ -326,9 +432,14 @@
           "label": "Nombre de colonnes",
           "description": "Définit le nombre de colonnes pour l'affichage des graphiques"
         },
+        "chartDashboard": {
+          "label": "Mode dashboard",
+          "description": "Tous les graphiques se partagent la fenêtre, sans défilement",
+          "info": "La taille de chaque graphique se choisit sur l'accueil, en mode édition. Si la fenêtre est trop petite, des colonnes s'ajoutent, puis les graphiques n'affichent plus que l'essentiel"
+        },
         "chartHeight": {
           "label": "Hauteur des graphiques",
-          "description": "Définit la hauteur des graphiques affichés"
+          "description": "Définit la hauteur des graphiques affichés, hors mode dashboard"
         },
         "chartBufferSize": {
           "label": "Taille du buffer",
@@ -369,27 +480,30 @@
         }
       },
       "reset": {
-        "info": "Permet de restaurer {allSettings} à leurs valeurs {defaults}, y compris les {charts}. Cette réinitialisation peut être utile lorsque vous rencontrez des problèmes d'affichage ou des comportements inattendus dans l'interface après une mise à jour. Si c'est le cas, cette option vous permet de repartir sur une base saine.",
+        "info": "Permet de restaurer {allSettings} à leurs valeurs {defaults}, y compris les {charts}. Cette réinitialisation peut être utile si tu rencontres des problèmes d'affichage ou des comportements inattendus dans l'interface après une mise à jour. Si c'est le cas, cette option te permet de repartir sur une base saine.",
         "allSettings": "tous les paramètres de l'application",
         "defaults": "par défaut",
         "charts": "configurations des graphiques",
         "button": "Réinitialiser tous les paramètres",
-        "confirm": "Êtes-vous sûr de vouloir réinitialiser tous vos paramètres ?"
-      }
+        "confirm": "Es-tu sûr de vouloir réinitialiser tous tes paramètres ?"
+      },
+      "preview": "Aperçu en direct"
     },
     "about": {
-      "devToolsHint": "Appuyez sur {shortcut} pour ouvrir les outils de développement.",
+      "devToolsHint": "Appuie sur {shortcut} pour ouvrir les outils de développement.",
       "refreshTitle": "Des problèmes d'actualisation ?",
-      "refreshHint": "Vous pouvez appuyer sur {shortcut} pour forcer un rafraîchissement de l'application",
-      "osTheme": "Le thème actuel de votre système est {theme}",
+      "refreshHint": "Tu peux appuyer sur {shortcut} pour forcer un rafraîchissement de l'application",
+      "osTheme": "Le thème actuel de ton système est {theme}",
       "themeDark": "sombre 🌙",
       "themeLight": "clair ☀️",
       "legal": {
         "copyright": "Copyright © 2022-{year} StarbreakersNet",
-        "license": "Metrx est un logiciel libre : vous pouvez le redistribuer et le modifier selon les termes de la {license}. Il est fourni sans aucune garantie.",
+        "license": "Metrx est un logiciel libre : tu peux le redistribuer et le modifier selon les termes de la {license}. Il est fourni sans aucune garantie.",
         "licenseName": "licence GNU GPL v3 ou ultérieure",
         "sourceCode": "Code source sur GitHub"
-      }
+      },
+      "tagline": "Un œil sur tout, sans rien toucher.",
+      "reportBug": "Signaler un bug"
     },
     "updater": {
       "checking": "Vérification des mises à jour... (actuelle : {version})",
@@ -399,10 +513,24 @@
       "downloading": "Téléchargement en cours... {transferred}/{total} ({percent} % - {speed})",
       "downloaded": "Mise à jour téléchargée",
       "error": "Erreur lors de la mise à jour. {message}",
-      "buildVersion": "Version {type} {version}",
+      "currentVersion": "Version actuelle",
+      "pendingVersion": "Nouvelle version",
+      "checkHint": "Clique pour vérifier les mises à jour",
+      "installHint": "Clique pour l'installer et relancer Metrx",
       "check": "Vérifier les mises à jour",
       "newVersion": "Nouvelle version disponible",
-      "install": "Une mise à jour est disponible. Cliquez pour l'installer."
+      "install": "Une mise à jour est disponible. Clique pour l'installer."
+    },
+    "state": {
+      "calm": "Rien à signaler",
+      "temperature_cpu": "Le processeur chauffe : {value}",
+      "temperature_gpu": "La carte graphique chauffe : {value}",
+      "vramUsage_gpu": "La mémoire vidéo est presque pleine : {value}",
+      "usage_ram": "La mémoire est presque pleine : {value}",
+      "usage_cpu": "Le processeur travaille dur : {value}",
+      "usage_gpu": "La carte graphique tourne à fond : {value}",
+      "power_gpu": "La carte graphique consomme {value}",
+      "also": "Aussi au-dessus du seuil"
     }
   },
   "native": {

@@ -8,8 +8,9 @@
  * - Réponses envoyées (stdout) : { "id": 1, "result": ... } ou { "id": 1, "error": "..." }
  * - Évènements (stdout)        : { "event": "data", "payload": { ... } }
  *
- * Le Rust ne fait que relayer ces lignes vers la webview : toute la logique reste ici
- * et dans `src/api/metrics.js`. Pour ajouter une méthode, il suffit de l'ajouter
+ * Rust relaie ces lignes vers la webview, sauf les évènements `share`, qu'il envoie aux autres Metrx
+ * (voir `src-tauri/src/remote/`), et demande lui-même `share`, sans `id` donc sans réponse. Le reste
+ * de la logique est ici et dans `src/api/metrics.js`. Pour ajouter une méthode, il suffit de l'ajouter
  * dans `methods` ci-dessous.
  *
  * stderr est réservé aux logs (affichés dans la console de `tauri dev`).
@@ -18,15 +19,19 @@
 import "./bun-compat.js";
 import { createInterface } from "node:readline";
 import * as si from "systeminformation";
+import { getMacGpu, isAppleSilicon } from "./mac-gpu.js";
+import { getSharedMetrics, getSharedNodes } from "./shared-metrics.js";
 import siPackage from "systeminformation/package.json" with { type: "json" };
 
 const MIN_INTERVAL = 500;
 
-const observer = {
-  generation: 0,
-  timer: null,
-  lastPayload: null,
-};
+/**
+ * Qui reçoit les mesures : la fenêtre de Metrx (`window`) et les autres Metrx du réseau (`share`).
+ * `{ nodes, header, delay, dueAt, lastPayload, format }`, absent quand personne n'écoute.
+ */
+const observers = {};
+let timer = null;
+let collecting = false;
 
 function send(message) {
   process.stdout.write(JSON.stringify(message) + "\n");
@@ -42,7 +47,17 @@ function log(...args) {
  */
 async function get(valueObject = {}) {
   const { version, ...rest } = valueObject;
-  const data = await si.get(rest);
+  const readsMacGpu = isAppleSilicon && rest.gpu === "*";
+
+  if (readsMacGpu) {
+    delete rest.gpu;
+  }
+
+  const [data, macGpu] = await Promise.all([si.get(rest), readsMacGpu ? getMacGpu() : null]);
+
+  if (macGpu) {
+    data.gpu = macGpu;
+  }
 
   if (version !== undefined) {
     data.version = siPackage.version;
@@ -52,54 +67,106 @@ async function get(valueObject = {}) {
 }
 
 /**
- * Remplace `si.observe()` : même comportement (n'envoie que si les données ont changé),
- * mais attend la fin d'une collecte avant de planifier la suivante pour éviter
- * que les appels se chevauchent quand la machine est chargée.
+ * Remplace `si.observe()` : même comportement (n'envoie que si les données ont changé), mais attend
+ * la fin d'une collecte avant de planifier la suivante pour éviter que les appels se chevauchent
+ * quand la machine est chargée.
+ *
+ * Une seule collecte sert tout le monde : partager les sondes ne les fait pas lire deux fois.
  */
-function startObserver(nodes, interval) {
-  stopObserver();
-
-  const generation = observer.generation;
-  const delay = Math.max(Number(interval) || 0, MIN_INTERVAL);
-
-  const tick = async () => {
-    const startedAt = Date.now();
-
-    try {
-      const data = await get(nodes);
-      const payload = JSON.stringify(data);
-
-      if (generation !== observer.generation) {
-        return;
-      }
-
-      if (payload !== observer.lastPayload) {
-        observer.lastPayload = payload;
-        process.stdout.write('{"event":"data","payload":' + payload + "}\n");
-      }
-    } catch (error) {
-      log("Erreur lors de la collecte des métriques :", error);
-    }
-
-    if (generation === observer.generation) {
-      observer.timer = setTimeout(tick, Math.max(0, delay - (Date.now() - startedAt)));
-    }
+function startObserver(name, { nodes, interval, header, format }) {
+  observers[name] = {
+    nodes,
+    header,
+    format,
+    delay: Math.max(Number(interval) || 0, MIN_INTERVAL),
+    dueAt: 0,
+    lastPayload: null,
   };
-
-  observer.timer = setTimeout(tick, 0);
+  schedule();
 }
 
-function stopObserver() {
-  observer.generation++;
-  observer.lastPayload = null;
-  clearTimeout(observer.timer);
-  observer.timer = null;
+function stopObserver(name) {
+  delete observers[name];
+  schedule();
+}
+
+function schedule() {
+  clearTimeout(timer);
+
+  const list = Object.values(observers);
+
+  if (!collecting && list.length) {
+    const nextAt = Math.min(...list.map(({ dueAt }) => dueAt));
+
+    timer = setTimeout(collect, Math.max(0, nextAt - Date.now()));
+  }
+}
+
+async function collect() {
+  const startedAt = Date.now();
+  const list = Object.values(observers);
+  // Servis ensemble même s'ils n'ont pas démarré en même temps : leurs collectes se rejoignent
+  const slack = Math.min(...list.map(({ delay }) => delay)) / 2;
+  const due = list.filter(({ dueAt }) => dueAt <= startedAt + slack);
+
+  collecting = true;
+
+  try {
+    const data = await get(Object.assign({}, ...due.map(({ nodes }) => nodes)));
+
+    await Promise.all(due.map(observer => notify(observer, data)));
+  } catch (error) {
+    log("Erreur lors de la collecte des métriques :", error);
+  }
+
+  due.forEach(observer => (observer.dueAt = startedAt + observer.delay));
+  collecting = false;
+  schedule();
+}
+
+async function notify(observer, data) {
+  const own = Object.fromEntries(Object.keys(observer.nodes).map(key => [key, data[key]]));
+  const formatted = observer.format ? await observer.format(own) : own;
+
+  if (!formatted) {
+    return;
+  }
+
+  const payload = JSON.stringify(formatted);
+  // Arrêté ou remplacé pendant la collecte
+  const isActive = Object.values(observers).includes(observer);
+
+  if (isActive && payload !== observer.lastPayload) {
+    observer.lastPayload = payload;
+    process.stdout.write(`${JSON.stringify(observer.header).slice(0, -1)},"payload":${payload}}\n`);
+  }
+}
+
+/**
+ * Demande de Rust, `collection` à `null` quand plus aucun Metrx n'est connecté. `revision` revient
+ * avec chaque mesure : Rust écarte celles d'une demande qui n'est plus la dernière.
+ */
+function share({ revision, collection }) {
+  const nodes = collection ? getSharedNodes(collection) : {};
+
+  if (Object.keys(nodes).length) {
+    startObserver("share", {
+      nodes,
+      interval: collection.interval,
+      header: { event: "share", revision },
+      format: data => getSharedMetrics(data, collection),
+    });
+  } else {
+    stopObserver("share");
+  }
 }
 
 const methods = {
   get: params => get(params),
-  start: ({ nodes, interval }) => startObserver(nodes, interval),
-  stop: () => stopObserver(),
+  start: ({ nodes, interval }) =>
+    startObserver("window", { nodes, interval, header: { event: "data" } }),
+  stop: () => stopObserver("window"),
+  share,
   versions: () => ({
     bun: process.versions.bun,
     systeminformation: siPackage.version,
@@ -130,7 +197,10 @@ async function handleLine(line) {
 
   try {
     const result = await handler(params ?? {});
-    send({ id, result: result ?? null });
+
+    if (id !== undefined) {
+      send({ id, result: result ?? null });
+    }
   } catch (error) {
     send({ id, error: error?.message ?? String(error) });
   }
@@ -167,7 +237,7 @@ input.on("line", async line => {
 // laisser de processus orphelin, après avoir répondu aux requêtes en cours.
 input.on("close", () => {
   stdinClosed = true;
-  stopObserver();
+  Object.keys(observers).forEach(stopObserver);
   exitWhenIdle();
   setTimeout(() => process.exit(0), EXIT_TIMEOUT).unref();
 });

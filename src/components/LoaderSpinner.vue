@@ -1,4 +1,5 @@
 <script setup>
+import SFlex from "@/components/c/sFlex.vue";
 import { computed, ref } from "vue";
 import { useThemeVars } from "naive-ui";
 
@@ -70,9 +71,9 @@ const cssVariables = computed(() => ({
 
 <template>
   <div :style="cssVariables" class="spinner" :class="{ absolute: props.absolute }">
-    <div class="spinner__title">
+    <s-flex v-if="$slots.default" align="center" class="spinner__title" justify="center">
       <slot name="default" />
-    </div>
+    </s-flex>
     <template v-for="(style, index) in particleStyles" :key="index">
       <i :style="{ transform: style.transform }">
         <b :style="{ animationDelay: style.b.animationDelay }"></b>
@@ -86,9 +87,6 @@ const cssVariables = computed(() => ({
   position: absolute
   height: 100%
   width: 100%
-  display: flex
-  justify-content: center
-  align-items: center
   color: var(--particle-color)
   font-size: 1.5em
   font-weight: bold

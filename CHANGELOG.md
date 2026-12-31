@@ -7,10 +7,50 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- New look for the whole app, in turquoise, around a chip with an eye. The light and dark themes both follow it
+- New icon: a turquoise chip with an eye, for the app, the notification area, the menu bar on Mac and the Windows installer
+- On Mac, the window of the disk image has a background in the same colors, with an arrow from Metrx to the Applications folder
+- On Windows, the first and last pages of the installer show the Metrx chip instead of the default picture
+- The menu moves to the top bar, as icons with their name on hover, and the bottom bar disappears. The side menu setting stays, and About is now one click away
+- Hovering the chip, at the top of the app, tells how each machine is doing, from the thresholds you chose for each chart
+- Charts: the current value is in a tag and the line ends on a column of pins, which shows where the value stands on the scale
+- Edit mode: each tile can be hidden, and a bar at the bottom of the window replaces the round menu, with each action spelled out when the window is wide enough
+- Data: the components are tabs, the rows are more compact and the toolbar stays in place when the page scrolls
+- Probes: the counters and actions fit on one line, and every tile is visible without scrolling at the default window size
+- A probe the machine does not report is hidden from the home page by default, as with "Hide this tile". Turn it on in the Probes page to show it
+- Data and Probes: the systeminformation keys are hidden by default, and each page has its switch to show them. Probes did not have one. If you had left them on in Data, turn the switch back on
+- About is centered in the window
+- Settings: they are sorted into General, Appearance, Charts, Metrics, Updates and Reset, with the tabs on the side when the window is wide enough. Only the options scroll, the tabs stay in place
+- A tile keeps its line when it is merged, unmerged, or hidden then shown again
+- Metrx uses less processor time: the numbers settle faster after each reading, and the charts are no longer redrawn while the window is hidden. They keep every reading taken in the meantime
+- On Mac, the name of the GPU is read once instead of at every reading. Its temperature stays live
+- Hovering the update button shows the current version and its channel, and those of the new version once it is ready to install
+
+### Added
+
+- Dashboard mode (Settings, Charts tab): all the tiles share the height of the window and the home page no longer scrolls. When room runs short, columns are added, then the tiles only keep the essentials: the line and the value, then the value alone
+- Edit mode: each tile has its own size, in width and in height, with or without the dashboard mode. The tiles next to it fill the remaining room
+- Chart tools: "Show value" hides the current value, to keep only the line. In a merged chart, the icons stay, with their color
+- The probes of another machine running Metrx can be shown on the home page, next to those of this one. Turn on sharing on the other machine (Settings, Network tab), then add it from the Probes page with the code it shows. Data shows all its values, and the bubble of the chip tells how it is doing. When it turns off, its tiles stay in place with their curve, marked offline. The connection stays on the local network and is encrypted, and sharing is off by default
+- On the Probes page, a checkbox decides whether each displayed probe is shared with the other machines. It only shows while sharing is on, and it is checked by default. An unchecked or hidden probe is never sent
+- Each other machine has its own color, the same everywhere, drawn from its name. You can choose another one in its tab, on the Probes page. Its tiles carry an icon in that color, crossed out when the machine is offline, and its name shows on hover
+- Charts: each current value has an icon for the type of metric, and each metric of a merged chart has its own tag
+- Merged charts: hovering the minimum, average and maximum shows those of each metric
+- Settings: "Names in the menu" shows the name of the pages in the top bar
+- Settings: a live chart shows the effect of the chart and metric settings without leaving the page
+
 ### Fixed
 
+- The tiles no longer jump when edit mode opens: each value keeps its exact place
+- Updates: the download percentage moves forward instead of staying at its first value
+- The displayed value no longer jumps to a false number when its unit changes, for example from 680 MHz to 1.4 GHz
+- Merging two metrics of the same GPU shows both lines, instead of mixing them into one
+- A theme chosen in the settings no longer changes when the system switches between light and dark
 - On Mac, the window of the disk image shows large icons, with Metrx on the left and the Applications folder to drag it to on the right
 - On Windows, uninstalling Metrx no longer leaves its start on login behind, even when it was run as administrator
+- The icon of the update button is centered when the window is narrow
 
 ## [2.1.0] - 2026-12-24
 

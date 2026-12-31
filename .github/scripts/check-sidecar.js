@@ -23,6 +23,20 @@ const REQUESTS = [
       version: "*",
     },
   },
+  // Mesures pour les autres Metrx : pas d'`id`, la réponse est l'évènement `share`
+  {
+    method: "share",
+    params: {
+      revision: 1,
+      collection: {
+        sources: [],
+        interval: 1000,
+        detailed: false,
+        complete: true,
+        unshared: ["usage#ram"],
+      },
+    },
+  },
 ];
 
 const sidecarPath = process.argv[2];
@@ -33,7 +47,7 @@ if (!sidecarPath) {
 }
 
 const startedAt = Date.now();
-const pending = new Set(REQUESTS.map(request => request.id));
+const pending = new Set(REQUESTS.map(request => request.id ?? request.method));
 const sidecar = spawn(sidecarPath, [], { stdio: ["pipe", "pipe", "inherit"] });
 
 const timer = setTimeout(() => {
@@ -54,7 +68,7 @@ createInterface({ input: sidecar.stdout }).on("line", line => {
   const message = JSON.parse(line);
   console.log(`[${Date.now() - startedAt} ms] ${line}`);
 
-  if (message.id === undefined) {
+  if (message.id === undefined && message.event !== "share") {
     return;
   }
 
@@ -63,7 +77,12 @@ createInterface({ input: sidecar.stdout }).on("line", line => {
     process.exit(1);
   }
 
-  pending.delete(message.id);
+  if (message.event === "share" && (!message.payload.currentLoad || message.payload.mem)) {
+    console.error("❌ Les mesures partagées ne suivent pas ce qui a été demandé");
+    process.exit(1);
+  }
+
+  pending.delete(message.id ?? message.event);
 
   if (pending.size === 0) {
     clearTimeout(timer);

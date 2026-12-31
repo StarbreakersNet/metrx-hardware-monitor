@@ -5,17 +5,21 @@ import {
   waitForNetwork,
 } from "@/api/updater";
 import AppUtils, { delay, formatBytes } from "@/appUtils";
+import SButton from "@/components/c/sButton.vue";
+import SFlex from "@/components/c/sFlex.vue";
+import SPopover from "@/components/c/sPopover.vue";
+import UpdateVersions from "@/components/UpdateVersions.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
+import { getReleaseChannel } from "@/models/releaseChannels";
 import { useSystemStore } from "@/stores/system";
 import { useUserStore } from "@/stores/user";
-import { useMessage, useThemeVars } from "naive-ui";
+import { useMessage } from "naive-ui";
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 const user = useUserStore();
 const system = useSystemStore();
-const theme = useThemeVars();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const version = computed(() => "v" + system.app.version);
 const nMessage = useMessage();
@@ -26,7 +30,13 @@ const downloadProgress = reactive({
   bytesPerSecond: "",
   percent: 0,
 });
-const isUpdateAvailable = ref(false);
+// Version téléchargée, prête à être installée
+const pendingVersion = ref(null);
+// Le bouton change sous la souris qui vient de cliquer : sa bulle attend la fin de l'animation
+// « insert » (0,5 s), sinon elle se place d'après un bouton encore en mouvement
+const SWITCH_DURATION = 500;
+const isSwitching = ref(false);
+const popoverDelay = computed(() => (isSwitching.value ? SWITCH_DURATION : 100));
 const loaders = reactive({
   main: new AppUtils.Loader(),
 });
@@ -67,7 +77,7 @@ function stopPeriodicCheck() {
 
 /** Vérification automatique, sauf si une autre est en cours ou qu'une mise à jour attend déjà */
 function checkSilentlyIfIdle() {
-  if (isUpdateAvailable.value || loaders.main.loading) {
+  if (pendingVersion.value || loaders.main.loading) {
     return;
   }
 
@@ -227,7 +237,7 @@ function onUpdaterEvent({ event, data }) {
       break;
 
     case "downloaded":
-      onUpdateDownloaded();
+      onUpdateDownloaded(data.version);
       break;
 
     case "error":
@@ -252,29 +262,39 @@ function onDownloadProgress(progress) {
   let formatedBytesPerSecond = formatBytes(progress.bytesPerSecond);
   let roundedPercent = Math.round(progress.percent);
 
-  downloadProgress.transferred = formatedTransferred.value + " " + formatedTransferred.unit;
-  downloadProgress.total = formatedTotal.value + " " + formatedTotal.unit;
+  downloadProgress.transferred =
+    formatedTransferred.value.toLocaleString(locale.value) + " " + formatedTransferred.unit;
+  downloadProgress.total =
+    formatedTotal.value.toLocaleString(locale.value) + " " + formatedTotal.unit;
   downloadProgress.bytesPerSecond =
-    formatedBytesPerSecond.value + " " + formatedBytesPerSecond.unit + "/s";
+    formatedBytesPerSecond.value.toLocaleString(locale.value) +
+    " " +
+    formatedBytesPerSecond.unit +
+    "/s";
   downloadProgress.percent = roundedPercent;
 
-  if (!downloadProgress.active) {
-    downloadProgress.active = true;
-    if (!silentUpdate.value) {
-      createMessage(
-        "loading",
-        t("updater.downloading", {
-          transferred: downloadProgress.transferred,
-          total: downloadProgress.total,
-          percent: downloadProgress.percent,
-          speed: downloadProgress.bytesPerSecond,
-        })
-      );
-    }
+  const isFirstEvent = !downloadProgress.active;
+  downloadProgress.active = true;
+
+  if (silentUpdate.value) {
+    return;
+  }
+
+  const content = t("updater.downloading", {
+    transferred: downloadProgress.transferred,
+    total: downloadProgress.total,
+    percent: downloadProgress.percent,
+    speed: downloadProgress.bytesPerSecond,
+  });
+
+  if (isFirstEvent) {
+    createMessage("loading", content);
+  } else if (message) {
+    message.content = content;
   }
 }
 
-async function onUpdateDownloaded() {
+async function onUpdateDownloaded(newVersion) {
   downloadProgress.transferred = downloadProgress.total;
   downloadProgress.percent = 100;
   await delay(250);
@@ -284,7 +304,7 @@ async function onUpdateDownloaded() {
     createMessage("success", t("updater.downloaded"));
   }
   loaders.main.stop();
-  isUpdateAvailable.value = true;
+  pendingVersion.value = newVersion;
 }
 
 async function checkForUpdates(isSilent = false) {
@@ -314,41 +334,6 @@ async function installUpdate() {
     onUpdaterEvent({ event: "error", data: { message: String(error) } });
   }
 }
-
-// Les versions Stable / Beta / Alpha viennent exclusivement des tags de release (voir
-// .github/workflows/release.yml) : tout le reste (ex : 0.0.0-dev) est une version de dev.
-const buildType = computed(() => {
-  if (system.app.version) {
-    const types = {
-      stable: {
-        label: "Stable",
-        icon: "boltFilled",
-        pattern: /^\d+\.\d+\.\d+$/,
-      },
-      beta: {
-        label: "Beta",
-        icon: "flaskFilled",
-        pattern: /^\d+\.\d+\.\d+-beta(\.\d+)?$/,
-      },
-      alpha: {
-        label: "Alpha",
-        icon: "radioactiveFilled",
-        pattern: /^\d+\.\d+\.\d+-alpha(\.\d+)?$/,
-      },
-      dev: {
-        label: "Dev",
-        icon: "code",
-      },
-    };
-
-    const typeKeys = Object.keys(types);
-    const foundKey = typeKeys.find(key => types[key].pattern?.test(system.app.version));
-
-    return foundKey ? types[foundKey] : types.dev;
-  } else {
-    return "loading";
-  }
-});
 
 onMounted(() => {
   if (user.settings.autoUpdate) {
@@ -384,67 +369,63 @@ watch(
 </script>
 
 <template>
-  <n-tag :bordered="false" round type="primary">
-    <n-flex align="center" size="small">
-      <n-popover v-if="buildType !== 'loading'" :show-arrow="false" trigger="hover">
+  <app-icon v-if="!system.app.version" class="tw:animate-spin" name="compass-filled" />
+  <transition
+    v-else
+    mode="out-in"
+    name="insert"
+    @before-enter="isSwitching = true"
+    @after-enter="isSwitching = false">
+    <div v-if="!pendingVersion">
+      <s-popover trigger="hover">
         <template #trigger>
-          <app-icon :name="buildType.icon" />
+          <s-button
+            :aria-label="t('updater.check')"
+            :focusable="false"
+            quaternary
+            size="small"
+            @click="loaders.main.loading || checkForUpdates()">
+            <s-flex :size="6" :wrap="false" align="center">
+              <app-icon
+                :class="{ 'tw:animate-spin': loaders.main.loading }"
+                :name="loaders.main.loading ? 'loader-2' : 'refresh'"
+                size="18" />
+              <app-icon
+                :name="getReleaseChannel(system.app.version).icon"
+                class="wide-only"
+                size="1.1em" />
+              <span class="wide-only tw:tabular-nums">{{ system.app.version }}</span>
+            </s-flex>
+          </s-button>
         </template>
-        <template #default>
-          {{ t("updater.buildVersion", { type: buildType.label, version }) }}
+        <update-versions :current="system.app.version" />
+      </s-popover>
+    </div>
+    <div v-else>
+      <s-popover :delay="popoverDelay" trigger="hover">
+        <template #trigger>
+          <s-button
+            :aria-label="t('updater.install')"
+            size="small"
+            type="primary"
+            @click="loaders.main.loading || installUpdate()">
+            <s-flex :size="6" :wrap="false" align="center">
+              <app-icon
+                :class="loaders.main.loading ? 'tw:animate-spin' : 'tw:animate-pulse'"
+                :name="loaders.main.loading ? 'loader-2' : 'download'"
+                size="18" />
+              <span class="wide-only">{{ t("updater.newVersion") }}</span>
+            </s-flex>
+          </s-button>
         </template>
-      </n-popover>
-      <app-icon
-        v-if="buildType === 'loading'"
-        class="tw:animate-spin"
-        name="compassFilled"
-        size="1.25em" />
-      <transition v-else mode="out-in" name="insert">
-        <div v-if="!isUpdateAvailable">
-          <n-popover :show-arrow="false" trigger="hover">
-            <template #trigger>
-              <n-button
-                :bordered="false"
-                :loading="loaders.main.loading"
-                size="tiny"
-                @click="checkForUpdates()">
-                <template #icon>
-                  <app-icon name="refresh" />
-                </template>
-              </n-button>
-            </template>
-            <template #default>{{ t("updater.check") }}</template>
-          </n-popover>
-        </div>
-        <n-flex v-else :size="0" align="center">
-          <n-text class="update-subtitle">{{ t("updater.newVersion") }}</n-text>
-          <n-popover :show-arrow="false" trigger="hover">
-            <template #trigger>
-              <n-button
-                :bordered="false"
-                :loading="loaders.main.loading"
-                size="tiny"
-                @click="installUpdate()">
-                <template #icon>
-                  <app-icon
-                    :color="theme.warningColor"
-                    class="tw:animate-pulse"
-                    name="download"
-                    size="1.5em" />
-                </template>
-              </n-button>
-            </template>
-            <template #default>{{ t("updater.install") }}</template>
-          </n-popover>
-        </n-flex>
-      </transition>
-    </n-flex>
-  </n-tag>
+        <update-versions :current="system.app.version" :pending="pendingVersion" />
+      </s-popover>
+    </div>
+  </transition>
 </template>
 
-<style lang="sass">
-.update-subtitle
-  font-size: 0.8em
-  font-weight: 400
-  color: var(--n-color-text)
+<style lang="sass" scoped>
+@container window (max-width: 1060px)
+  .wide-only
+    display: none
 </style>

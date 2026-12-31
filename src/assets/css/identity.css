@@ -1,0 +1,41 @@
+/* Couleurs et polices de Metrx. Mêmes couleurs que les thèmes de Naive UI (assets/themes/naive.*.js) */
+:root {
+  --mx-font: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mx-font-display: "Oxanium Variable", "Inter Variable", system-ui, sans-serif;
+  --mx-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+:root,
+[data-metrx-theme="dark"] {
+  --mx-bg: #0b1013;
+  --mx-card: #141c20;
+  --mx-raised: #1c262b;
+  --mx-line: #2a373d;
+  --mx-text: #e8f0f1;
+  --mx-muted: #9db0b5;
+  --mx-brand: #2bdddd;
+  --mx-on-brand: #04211f;
+  --mx-brand-soft: rgb(43 221 221 / 0.12);
+  --mx-warning: #fbbf24;
+  --mx-warning-soft: rgb(251 191 36 / 0.12);
+  --mx-danger: #f87171;
+  --mx-danger-soft: rgb(248 113 113 / 0.14);
+  --mx-glint: #ffffff;
+}
+
+[data-metrx-theme="light"] {
+  --mx-bg: #eff4f4;
+  --mx-card: #ffffff;
+  --mx-raised: #f5f8f8;
+  --mx-line: #d3dee0;
+  --mx-text: #0e1b1e;
+  --mx-muted: #50646a;
+  --mx-brand: #007a80;
+  --mx-on-brand: #ffffff;
+  --mx-brand-soft: rgb(0 122 128 / 0.1);
+  --mx-warning: #b45309;
+  --mx-warning-soft: rgb(180 83 9 / 0.1);
+  --mx-danger: #c81e1e;
+  --mx-danger-soft: rgb(200 30 30 / 0.09);
+  --mx-glint: #007a80;
+}

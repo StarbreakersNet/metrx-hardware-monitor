@@ -1,10 +1,15 @@
 <script setup>
 import AppMasonry from "@/components/AppMasonry.vue";
-import StatsValue from "@/components/Stats/StatsValue.vue";
+import SAvatar from "@/components/c/sAvatar.vue";
+import SButton from "@/components/c/sButton.vue";
+import SCard from "@/components/c/sCard.vue";
+import SFlex from "@/components/c/sFlex.vue";
+import SText from "@/components/c/sText.vue";
+import StatsRow from "@/components/Stats/StatsRow.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { useI18n } from "vue-i18n";
 
-/** Synthèse : l'essentiel de chaque composant dans un tableau compact */
+/** Synthèse : l'essentiel de chaque composant sur des lignes compactes */
 const props = defineProps({
   groups: {
     type: Array,
@@ -27,51 +32,39 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <app-masonry :items="props.groups">
+  <app-masonry :items="props.groups" :max-columns="4" :min-column-width="360">
     <template #default="{ item: group }">
-      <n-card class="summary-card" size="small">
+      <s-card class="summary-card" size="small">
         <template #header>
-          <n-flex :wrap="false" align="center" class="group-header">
-            <n-avatar :size="36" class="group-icon">
+          <s-flex :wrap="false" align="center" class="group-header">
+            <s-avatar :size="36" class="group-icon">
               <app-icon :name="group.icon" />
-            </n-avatar>
-            <n-flex :size="0" align="start" class="group-titles" vertical>
-              <n-text strong>{{ group.title }}</n-text>
-              <n-text v-if="props.showKeys" class="group-sources" code depth="3">
+            </s-avatar>
+            <s-flex :size="0" align="start" class="group-titles" vertical>
+              <s-text strong>{{ group.title }}</s-text>
+              <s-text
+                v-if="props.showKeys"
+                :title="group.sources"
+                class="group-sources"
+                code
+                depth="3">
                 {{ group.sources }}
-              </n-text>
-            </n-flex>
-          </n-flex>
+              </s-text>
+            </s-flex>
+          </s-flex>
         </template>
         <template #header-extra>
-          <n-button secondary size="small" type="primary" @click="emit('details', group.component)">
+          <s-button secondary size="small" type="primary" @click="emit('details', group.component)">
             {{ t("stats.details", { count: props.detailCounts[group.component] ?? 0 }) }}
-          </n-button>
+          </s-button>
         </template>
-        <n-table :bordered="false" size="small">
-          <thead>
-            <tr>
-              <th>{{ t("stats.columns.name") }}</th>
-              <th class="value-column">{{ t("stats.columns.value") }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in group.rows" :key="row.id">
-              <td>
-                <n-flex :size="0" align="start" vertical>
-                  <span>{{ row.label }}</span>
-                  <n-text v-if="props.showKeys" class="row-key" code depth="3">
-                    {{ row.key }}
-                  </n-text>
-                </n-flex>
-              </td>
-              <td class="value-column">
-                <stats-value :row="row" show-bar />
-              </td>
-            </tr>
-          </tbody>
-        </n-table>
-      </n-card>
+        <stats-row
+          v-for="row in group.rows"
+          :key="row.id"
+          :row="row"
+          :show-key="props.showKeys"
+          show-bar />
+      </s-card>
     </template>
   </app-masonry>
 </template>
@@ -94,13 +87,12 @@ const { t } = useI18n();
 
 .group-icon
   flex-shrink: 0
-  color: var(--n-color-target, currentColor)
 
-.group-sources,
-.row-key
+.group-sources
+  max-width: 100%
+  overflow: hidden
+  box-sizing: border-box
   font-size: .75em
-  overflow-wrap: anywhere
-
-.value-column
-  text-align: right
+  text-overflow: ellipsis
+  white-space: nowrap
 </style>
