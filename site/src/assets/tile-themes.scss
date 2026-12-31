@@ -1,0 +1,34 @@
+@use "@/assets/variables";
+
+@mixin light {
+  --tile: #fff;
+  --tile-line: #{variables.$line};
+  --tile-text: #{variables.$ink};
+  --tile-soft: #{variables.$soft};
+  --tile-accent: #{variables.$brand};
+  --tile-second: #8a6bf0;
+  --tile-warning: #b45309;
+  --tile-danger: #{variables.$red};
+  --window-line: var(--tile-line);
+  --brand-logo-chip: var(--tile-accent);
+
+  background: variables.$window;
+  color: variables.$ink;
+}
+
+@mixin dark {
+  --tile: #141c20;
+  --tile-line: #2a373d;
+  --tile-text: #e8f0f1;
+  --tile-soft: #9db0b5;
+  --tile-accent: #{variables.$bright};
+  --tile-second: #8e8cff;
+  --tile-warning: #fbbf24;
+  --tile-danger: #f87171;
+  --window-line: var(--tile-line);
+  --window-square: #36474e;
+  --brand-logo-chip: var(--tile-accent);
+
+  background: #0b1013;
+  color: #e8f0f1;
+}
