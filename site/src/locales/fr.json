@@ -229,8 +229,8 @@
         "text": "En 2022, je me suis lancé en .NET avec un pote d'enfance. Trop compliqué, et sans Vue : on a laissé tomber. Deux ans plus tard, j'ai découvert Electron. Pile poil ce qu'il me fallait, alors j'ai repris tout seul."
       },
       {
-        "title": "Le nom",
-        "text": "« Métriques » au pluriel, avec le S, ça sonne un peu comme Matrix. J'adore ce genre de jeux de mots. Miroar et Baskul ont suivi, mais Metrx était le premier."
+        "title": "Les premiers graphiques",
+        "text": "Il me manquait encore de quoi lire les mesures du PC. J'ai trouvé après pas mal de recherches. Il restait à les prendre à un rythme régulier, et à dessiner des graphiques dans l'esprit d'Afterburner."
       },
       {
         "title": "Le passage à Tauri",

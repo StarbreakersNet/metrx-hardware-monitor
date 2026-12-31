@@ -229,8 +229,8 @@
         "text": "In 2022, I started out in .NET with a childhood friend. Too complicated, and no Vue: we gave up on it. Two years later, I discovered Electron. Exactly what I needed, so I picked it up again on my own."
       },
       {
-        "title": "The name",
-        "text": "“Métriques”, French for metrics: in the plural, with the S, it sounds a bit like Matrix. I love that kind of wordplay. Miroar and Baskul followed, but Metrx was the first."
+        "title": "The first charts",
+        "text": "I still needed a way to get the PC's readings. I found one after quite a bit of searching. What was left was to take them at a steady pace, and to draw charts in the spirit of Afterburner."
       },
       {
         "title": "The move to Tauri",

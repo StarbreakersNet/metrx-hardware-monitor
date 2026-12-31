@@ -2,7 +2,7 @@
 import { chipPath, PINS, pupilRect, type Gaze } from "@/utils/chip";
 
 const { chapter } = defineProps<{
-  /** 0 les deux essais, 1 le nom, 2 le passage à Tauri, 3 du PC au Mac */
+  /** 0 les deux essais, 1 les premiers graphiques, 2 le passage à Tauri, 3 du PC au Mac */
   chapter: number;
 }>();
 
@@ -13,26 +13,15 @@ const PUPILS = (
     [0.8, -0.6],
   ] as Gaze[]
 ).map(gaze => pupilRect(gaze, 0));
-const RAIN = [
-  [28, 0, 3],
-  [84, 0, 2],
-  [140, 0, 3],
-  [196, 0, 1],
-  [252, 0, 2],
-  [308, 0, 4],
-  [364, 0, 2],
-  [420, 0, 7],
-  [84, 10, 1],
-  [196, 10, 1],
-  [252, 10, 1],
-  [364, 10, 1],
-].flatMap(([x, from, count]) =>
-  Array.from({ length: count }, (_, index) => ({
-    x,
-    y: (from + index) * 26 - 6,
-    opacity: 0.18 + (0.5 * (index + 1)) / count,
-  }))
-);
+const STEP = 34;
+const CHARTS = [
+  { name: "hot", bottom: 104, values: [18, 20, 19, 26, 38, 47, 52, 50, 55, 57, 54, 58] },
+  { name: "busy", bottom: 184, values: [10, 34, 22, 48, 40, 54, 30, 44, 56, 38, 50, 46] },
+  { name: "calm", bottom: 264, values: [22, 24, 24, 25, 33, 34, 34, 36, 36, 35, 37, 37] },
+].map(({ name, bottom, values }) => {
+  const points = values.map((value, index) => ({ cx: 53 + index * STEP, cy: bottom - value }));
+  return { name, bottom, points, line: `M${points.map(({ cx, cy }) => `${cx} ${cy}`).join("L")}` };
+});
 </script>
 
 <template>
@@ -54,16 +43,15 @@ const RAIN = [
       <text x="40" y="194" font-size="30">2024</text>
     </template>
     <template v-else-if="chapter === 1">
-      <rect
-        v-for="(drop, index) in RAIN"
-        :key="index"
-        class="chapter-drop"
-        v-bind="drop"
-        width="16"
-        height="16"
-        rx="4" />
-      <text class="chapter-word" x="36" y="142" font-size="66">métriques</text>
-      <text class="chapter-name" x="34" y="232" font-size="112">metrx</text>
+      <g
+        v-for="{ name, bottom, points, line } in CHARTS"
+        :key="name"
+        :class="`chapter-chart--${name}`">
+        <path class="chapter-axis" :d="`M36 ${bottom}H444`" />
+        <path class="chapter-area" :d="`${line}V${bottom}H53z`" />
+        <path class="chapter-line" :d="line" />
+        <circle v-for="point in points" :key="point.cx" v-bind="point" r="5.5" />
+      </g>
     </template>
     <template v-else-if="chapter === 2">
       <rect class="chapter-ghost" x="52" y="136" width="112" height="112" rx="22" />
@@ -174,18 +162,33 @@ const RAIN = [
   stroke-dasharray: 0.1 32;
 }
 
-.chapter-drop {
-  fill: variables.$brand;
+.chapter-chart--hot {
+  color: variables.$sun;
 }
 
-.chapter-word {
-  fill: #7fa3a8;
-  letter-spacing: -0.02em;
+.chapter-chart--busy {
+  color: variables.$bright;
 }
 
-.chapter-name {
-  fill: variables.$bright;
-  letter-spacing: -0.03em;
+.chapter-chart--calm {
+  color: variables.$aqua;
+}
+
+.chapter-axis {
+  stroke: variables.$night-field;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.chapter-area {
+  opacity: 0.2;
+}
+
+.chapter-line {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 5;
+  stroke-linejoin: round;
 }
 
 .chapter-socket {
