@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Updates: the download is shown with a progress bar
+
+### Fixed
+
+- Updates: the progress also shows after an earlier download was interrupted. Before, only the icon was spinning
+
 ## [3.0.0] - 2026-12-31
 
 ### Changed

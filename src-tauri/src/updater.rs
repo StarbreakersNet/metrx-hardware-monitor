@@ -27,6 +27,9 @@ const USER_AGENT: &str = "Metrx-Updater";
 const NETWORK_HOST: &str = "api.github.com:443";
 const NETWORK_POLL_INTERVAL: Duration = Duration::from_secs(5);
 const NETWORK_LOOKUP_TIMEOUT: Duration = Duration::from_secs(5);
+/// Chaque évènement est un script exécuté sur le thread principal : un par morceau reçu, soit des
+/// centaines par seconde, peut retarder l'affichage de la fenêtre
+const PROGRESS_INTERVAL: Duration = Duration::from_millis(100);
 
 #[derive(Default)]
 pub struct UpdaterState {
@@ -247,10 +250,20 @@ async fn check_and_download<R: Runtime>(
 
     let started_at = Instant::now();
     let mut transferred: u64 = 0;
+    let mut last_progress_at: Option<Instant> = None;
     let bytes = update
         .download(
             |chunk_length, content_length| {
                 transferred += chunk_length as u64;
+                let is_complete = content_length == Some(transferred);
+                let is_too_soon =
+                    last_progress_at.is_some_and(|at| at.elapsed() < PROGRESS_INTERVAL);
+
+                if is_too_soon && !is_complete {
+                    return;
+                }
+                last_progress_at = Some(Instant::now());
+
                 let total = content_length.unwrap_or(transferred);
                 let elapsed = started_at.elapsed().as_secs_f64().max(0.001);
 

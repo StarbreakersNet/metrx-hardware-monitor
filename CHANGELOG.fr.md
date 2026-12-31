@@ -7,6 +7,14 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changements
+
+- Mises à jour : le téléchargement s'affiche avec une barre de progression
+
+### Corrections
+
+- Mises à jour : la progression s'affiche aussi quand un téléchargement précédent a été interrompu. Avant, seule l'icône tournait
+
 ## [3.0.0] - 2026-12-31
 
 ### Changements
