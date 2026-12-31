@@ -7,7 +7,7 @@ const SITE_URL = (process.env.SITE_URL ?? "http://localhost:4173").replace(/\/$/
 
 const { renderPages } = await import(new URL("server/entry-server.js", DIST));
 const template = await readFile(new URL("index.html", DIST), "utf8");
-const { fontUrls, base, pages } = await renderPages();
+const { fontUrls, base, languageScript, pages } = await renderPages();
 
 function escapeHtml(text) {
   return text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
@@ -21,6 +21,7 @@ function headOf(page) {
   const title = escapeHtml(page.meta.title);
   const description = escapeHtml(page.meta.description);
   return [
+    ...(page === pages[0] ? [`<script>${languageScript}</script>`] : []),
     `<title>${title}</title>`,
     `<meta name="description" content="${description}" />`,
     `<link rel="canonical" href="${addressOf(page)}" />`,

@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import BrandLogo from "@/components/BrandLogo.vue";
+import LanguageLink from "@/components/LanguageLink.vue";
 import { useSite } from "@/composables/useSite";
-import { otherLocale, urlOf } from "@/utils/locale";
 
-const { locale, text } = useSite();
-const target = otherLocale(locale);
+const { text } = useSite();
 </script>
 
 <template>
@@ -17,9 +16,7 @@ const target = otherLocale(locale);
       <a class="site-nav-link site-nav-link--wide" href="#data">{{ text.nav.data }}</a>
       <a class="site-nav-link site-nav-link--wide" href="#story">{{ text.nav.story }}</a>
       <a class="site-nav-link" href="#download">{{ text.nav.download }}</a>
-      <a class="site-nav-link" :href="urlOf(target)" :hreflang="target" :lang="target">
-        {{ text.nav.language }}
-      </a>
+      <language-link class="site-nav-link" />
     </nav>
   </header>
 </template>
