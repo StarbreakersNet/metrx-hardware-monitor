@@ -230,7 +230,7 @@
       },
       {
         "title": "Les premiers graphiques",
-        "text": "Il me manquait encore de quoi lire les mesures du PC. J'ai trouvé après pas mal de recherches. Il restait à les prendre à un rythme régulier, et à dessiner des graphiques dans l'esprit d'Afterburner."
+        "text": "Il me manquait encore de quoi lire les mesures du PC. Après pas mal de recherches, je suis tombé sur {library}. Sans cette librairie, Metrx ne serait pas ce qu'il est aujourd'hui. J'ai pu faire mes premiers graphiques, dans l'esprit d'Afterburner."
       },
       {
         "title": "Le passage à Tauri",

@@ -2,7 +2,11 @@
 import ChapterDrawing from "@/components/ChapterDrawing.vue";
 import ChipEye from "@/components/ChipEye.vue";
 import MilestoneDrawing from "@/components/MilestoneDrawing.vue";
+import TextLink from "@/components/TextLink.vue";
 import { useSite } from "@/composables/useSite";
+import { SYSTEMINFORMATION_URL } from "@/utils/links";
+
+const LIBRARY = "systeminformation";
 
 const { text } = useSite();
 const { title, lead, need, chapters, closing, author, steps } = text.story;
@@ -27,7 +31,14 @@ const { title, lead, need, chapters, closing, author, steps } = text.story;
           </div>
           <div>
             <h3>{{ chapter.title }}</h3>
-            <p>{{ chapter.text }}</p>
+            <p>
+              <template v-for="part in chapter.text.split(/(\{library\})/)" :key="part">
+                <text-link v-if="part === '{library}'" :href="SYSTEMINFORMATION_URL">
+                  <span v-text="LIBRARY"></span>
+                </text-link>
+                <span v-else v-text="part"></span>
+              </template>
+            </p>
           </div>
         </div>
         <p class="project-story-closing">

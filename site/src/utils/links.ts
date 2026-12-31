@@ -8,3 +8,4 @@ export const DEB_DOWNLOAD_URL = `${LATEST_RELEASE_URL}/download/Metrx-Linux.deb`
 export const APPIMAGE_DOWNLOAD_URL = `${LATEST_RELEASE_URL}/download/Metrx-Linux.AppImage`;
 export const MIROAR_URL = "https://github.com/StarbreakersNet/miroar";
 export const BASKUL_URL = "https://github.com/StarbreakersNet/baskul";
+export const SYSTEMINFORMATION_URL = "https://github.com/sebhildebrandt/systeminformation";

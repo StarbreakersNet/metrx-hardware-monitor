@@ -230,7 +230,7 @@
       },
       {
         "title": "The first charts",
-        "text": "I still needed a way to get the PC's readings. I found one after quite a bit of searching. What was left was to take them at a steady pace, and to draw charts in the spirit of Afterburner."
+        "text": "I still needed a way to get the PC's readings. After quite a bit of searching, I came across {library}. Without this library, Metrx wouldn't be what it is today. I could make my first charts, in the spirit of Afterburner."
       },
       {
         "title": "The move to Tauri",
