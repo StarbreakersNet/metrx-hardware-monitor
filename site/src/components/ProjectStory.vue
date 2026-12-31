@@ -61,38 +61,23 @@ const { title, lead, need, chapters, closing, author, steps } = text.story;
 @use "@/assets/mixins";
 @use "@/assets/variables";
 
+$drawing: 112px;
 $small-drawing: 84px;
 
 .project-story {
   @include mixins.section;
 
   background: #fff;
-
-  h2 {
-    font-size: max(clamp(38px, 5.4vw, 84px), min(4.4vw, 112px));
-  }
-
-  p {
-    font-size: clamp(20px, 1.25vw, 30px);
-
-    @media (max-width: variables.$narrow) {
-      font-size: 18px;
-    }
-  }
 }
 
 .project-story-page {
-  --trace: clamp(8px, 0.5vw, 12px);
-  --drawing: clamp(112px, 8vw, 190px);
-
-  width: min(100% - 2 * variables.$gutter, max(variables.$page-width, 88vw), 2200px);
-  margin-inline: auto;
+  @include mixins.page;
 }
 
 .project-story-thread {
-  --chip: clamp(88px, 5.6vw, 144px);
-  --indent: clamp(148px, 10.4vw, 260px);
-  --pad: clamp(28px, 1.75vw, 44px);
+  --chip: 88px;
+  --indent: 148px;
+  --trace: 8px;
 
   position: relative;
   display: grid;
@@ -155,7 +140,7 @@ $small-drawing: 84px;
 .project-story .project-story-lead {
   max-width: 20em;
   color: variables.$brand;
-  font: 700 clamp(26px, 3.4vw, 80px) / 1.12 variables.$title-font;
+  font: 700 clamp(26px, 3.7vw, 50px) / 1.12 variables.$title-font;
   letter-spacing: -0.03em;
 }
 
@@ -167,12 +152,12 @@ $small-drawing: 84px;
 .project-story-chapter {
   @include mixins.columns(5fr, 6fr);
 
-  gap: 22px clamp(28px, 5vw, 128px);
+  gap: 22px clamp(28px, 5vw, 72px);
   align-items: center;
 
   h3 {
     margin-bottom: 12px;
-    font-size: clamp(26px, 2.5vw, 60px);
+    font-size: clamp(26px, 2.7vw, 36px);
   }
 }
 
@@ -197,31 +182,31 @@ $small-drawing: 84px;
   }
 
   &::after {
-    left: calc(var(--chip) / 2 - var(--indent) - var(--pad) / 2);
-    width: var(--pad);
-    height: var(--pad);
-    border: calc(var(--pad) / 4) solid variables.$brand;
-    border-radius: 32%;
+    left: calc(var(--chip) / 2 - var(--indent) - 14px);
+    width: 28px;
+    height: 28px;
+    border: 7px solid variables.$brand;
+    border-radius: 9px;
     background: #fff;
   }
 }
 
 .project-story .project-story-closing {
-  font: 700 clamp(24px, 2.5vw, 60px) / 1.2 variables.$title-font;
+  font: 700 clamp(24px, 2.7vw, 36px) / 1.2 variables.$title-font;
   letter-spacing: -0.02em;
 }
 
 .project-story-author {
   display: block;
   margin-top: 12px;
-  font: 600 clamp(17px, 1.05vw, 24px) / 1.5 variables.$text-font;
+  font: 600 17px/1.5 variables.$text-font;
   letter-spacing: 0;
 }
 
 .project-story-steps {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0 clamp(20px, 2.6vw, 66px);
+  gap: 0 clamp(20px, 2.6vw, 40px);
 }
 
 .project-story-step {
@@ -233,41 +218,45 @@ $small-drawing: 84px;
   &:not(:last-child)::before {
     content: "";
     position: absolute;
-    top: calc(var(--drawing) * 5 / 14);
-    right: calc(-1 * clamp(20px, 2.6vw, 66px));
-    left: var(--drawing);
-    height: var(--trace);
+    top: 40px;
+    right: calc(-1 * clamp(20px, 2.6vw, 40px));
+    left: $drawing;
+    height: 8px;
     translate: 0 -50%;
     background: variables.$bright;
   }
 }
 
 .project-story-drawing {
-  width: var(--drawing);
+  width: $drawing;
   margin-bottom: 14px;
 }
 
 .project-story-date {
-  font: 700 clamp(21px, 1.4vw, 34px) / 1.2 variables.$title-font;
+  font: 700 21px/1.2 variables.$title-font;
   letter-spacing: -0.02em;
 }
 
 .project-story-event {
-  font-size: clamp(17px, 1.05vw, 25px);
+  font-size: 17px;
   line-height: 1.5;
 }
 
 @media (max-width: variables.$narrow) {
-  .project-story-page {
-    --trace: 6px;
-  }
-
   .project-story-thread {
     --chip: 44px;
     --indent: 64px;
-    --pad: 22px;
+    --trace: 6px;
 
     margin-top: 32px;
+  }
+
+  .project-story-picture::after {
+    left: calc(var(--chip) / 2 - var(--indent) - 11px);
+    width: 22px;
+    height: 22px;
+    border-width: 6px;
+    border-radius: 7px;
   }
 
   .project-story-steps {
