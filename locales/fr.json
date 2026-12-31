@@ -216,6 +216,7 @@
           "currentLoadSteal": "Vol (steal)",
           "currentLoadGuest": "Invité",
           "avgLoad": "Charge moyenne",
+          "pressure": "Attente du processeur (10 s)",
           "rawCurrentLoad": "Ticks totaux",
           "rawCurrentLoadIdle": "Ticks inactifs",
           "rawCurrentLoadUser": "Ticks utilisateur",
@@ -276,6 +277,7 @@
           "free": "Libre",
           "buffcache": "Cache et tampons",
           "reclaimable": "Récupérable",
+          "compressed": "Compressée",
           "buffers": "Tampons",
           "cached": "Cache",
           "slab": "Slab",
@@ -285,7 +287,8 @@
           "swapused": "Swap utilisé",
           "swapfree": "Swap libre",
           "swapin_sec": "Pages lues depuis le swap (/s)",
-          "swapout_sec": "Pages écrites dans le swap (/s)"
+          "swapout_sec": "Pages écrites dans le swap (/s)",
+          "pressure": "Attente de la mémoire (10 s)"
         },
         "time": {
           "current": "Date et heure",

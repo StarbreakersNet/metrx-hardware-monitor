@@ -2894,7 +2894,7 @@ __metadata:
     pinia-plugin-persistedstate: "npm:^4.7.1"
     prettier: "npm:^3.9.10"
     sass: "npm:^1.107.1"
-    systeminformation: "npm:6.2.1"
+    systeminformation: "npm:6.7.1"
     tailwindcss: "npm:^4.3.4"
     vite: "npm:^8.3.5"
     vite-plugin-vue-devtools: "npm:^8.2.1"
@@ -3488,12 +3488,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"systeminformation@npm:6.2.1":
-  version: 6.2.1
-  resolution: "systeminformation@npm:6.2.1"
+"systeminformation@npm:6.7.1":
+  version: 6.7.1
+  resolution: "systeminformation@npm:6.7.1"
   bin:
     systeminformation: dist/cli.js
-  checksum: 10c0/23e236efd06798f6d9f80af07729bdbd842d987089a5569835fc0c80508980aae2d1aa6954020f73a948f3a47bf8078be40bd9149d7a98a7fb031c9ebe41e584
+  checksum: 10c0/0395e7285e73193f6205187c820ad534e41e9d23d44f808097d83394faca25579256d7ea2647f32b140fa4603e5996d097c3992ebfbc8872089ed8806f23a5fb
   conditions: (os=darwin | os=linux | os=win32 | os=freebsd | os=openbsd | os=netbsd | os=sunos | os=android)
   languageName: node
   linkType: hard

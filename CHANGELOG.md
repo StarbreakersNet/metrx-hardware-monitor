@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- systeminformation upgraded from 6.2.1 to 6.7.1
+- On Linux, the processor speed on the Data page is now its base frequency instead of its clock at launch, when the system provides it
+
+### Added
+
+- Data page: compressed memory on Mac and Linux, and on Linux the share of time programs waited for the processor or the memory over the last 10 seconds
+
+### Fixed
+
+- The name of 11th generation and newer Intel processors no longer starts with "Gen Intel"
+
 ## [3.0.0] - 2026-12-31
 
 ### Changed
