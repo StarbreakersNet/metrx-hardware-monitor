@@ -7,6 +7,8 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-31
+
 ### Changements
 
 - Nouvelle apparence pour toute l'app, en turquoise, autour d'une puce avec un œil. Les thèmes clair et sombre la suivent tous les deux

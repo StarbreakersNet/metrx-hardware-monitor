@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-31
+
 ### Changed
 
 - New look for the whole app, in turquoise, around a chip with an eye. The light and dark themes both follow it

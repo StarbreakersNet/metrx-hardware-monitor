@@ -1,6 +1,6 @@
 # Seul endroit où la version de l'application est écrite : Tauri et le sidecar la lisent ici
 [workspace.package]
-version = "2.1.0"
+version = "3.0.0"
 
 [package]
 name = "metrx"
