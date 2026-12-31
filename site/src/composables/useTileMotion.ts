@@ -6,7 +6,7 @@ function tilesIn(grid: HTMLElement) {
   return [...grid.querySelectorAll<HTMLElement>("[data-tile]")];
 }
 
-/** Fait glisser les tuiles de leur ancienne place à la nouvelle, largeur comprise. */
+/** Fait glisser les tuiles de leur ancienne place à la nouvelle, taille comprise. */
 export function useTileMotion(gridRef: Readonly<Ref<HTMLElement | null>>, isReduced: Ref<boolean>) {
   async function rearrange(change: () => void, draggedKey?: string) {
     const grid = gridRef.value!;
@@ -37,8 +37,10 @@ export function useTileMotion(gridRef: Readonly<Ref<HTMLElement | null>>, isRedu
     }
     const dx = from.left - to.left;
     const dy = from.top - to.top;
-    if (Math.abs(dx) + Math.abs(dy) + Math.abs(from.width - to.width) > 1) {
-      const start = `translate(${dx}px, ${dy}px) scale(${from.width / to.width}, 1)`;
+    const resized = Math.abs(from.width - to.width) + Math.abs(from.height - to.height);
+    if (Math.abs(dx) + Math.abs(dy) + resized > 1) {
+      const scale = `scale(${from.width / to.width}, ${from.height / to.height})`;
+      const start = `translate(${dx}px, ${dy}px) ${scale}`;
       tile.animate(
         [
           { transformOrigin: "0 0", transform: start },

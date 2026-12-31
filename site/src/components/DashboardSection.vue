@@ -20,8 +20,23 @@ const COLUMN_CHOICES = [2, 3, 4];
 
 const { text } = useSite();
 const isReduced = useReducedMotion();
-const { hidden, columns, isMerged, isDark, shown, showcase, moveTo, toggleTile, setMerged } =
-  useTileBoard();
+const {
+  hidden,
+  columns,
+  wide,
+  isFitted,
+  isMerged,
+  isDark,
+  shown,
+  shownColumns,
+  spans,
+  narrowSpans,
+  showcase,
+  moveTo,
+  toggleTile,
+  toggleWidth,
+  setMerged,
+} = useTileBoard();
 
 const windowRef = useTemplateRef("windowRef");
 const gridRef = useTemplateRef("gridRef");
@@ -52,8 +67,8 @@ async function moveWithKeys(event: KeyboardEvent, key: TileKey) {
   const offsets: Record<string, number> = {
     ArrowLeft: -1,
     ArrowRight: 1,
-    ArrowUp: -columns.value,
-    ArrowDown: columns.value,
+    ArrowUp: -shownColumns.value,
+    ArrowDown: shownColumns.value,
   };
   const offset = offsets[event.key];
   if (offset) {
@@ -89,18 +104,21 @@ useAnimation(windowRef, ({ seconds }) => {
         <div
           ref="gridRef"
           class="dashboard-grid"
-          :style="{ '--columns': columns }"
+          :class="{ 'dashboard-grid--fitted': isFitted }"
           @pointerdown="grab($event)"
           @pointermove="move($event)"
           @pointerup="end()"
           @pointercancel="end()">
           <dashboard-tile
-            v-for="key in shown"
+            v-for="(key, index) in shown"
             :key="key"
             :tile="key"
             :time="time"
             :is-merged="isMerged && key === 'memory'"
+            :is-wide="wide.has(key)"
             :is-dragged="key === draggedKey"
+            :style="{ '--span': spans[index], '--narrow-span': narrowSpans[index] }"
+            @resize="change(() => toggleWidth(key))"
             @keydown="moveWithKeys($event, key)" />
           <p v-if="!shown.length" class="dashboard-empty">{{ text.dashboard.empty }}</p>
         </div>
@@ -119,6 +137,11 @@ useAnimation(windowRef, ({ seconds }) => {
             {{ choice }}
           </button>
         </div>
+        <action-button
+          tone="soft"
+          :labels="[text.dashboard.fit, text.dashboard.scroll]"
+          :current="Number(isFitted)"
+          @click="change(() => (isFitted = !isFitted))" />
         <action-button
           tone="soft"
           :labels="[text.dashboard.merge, text.dashboard.split]"
@@ -142,7 +165,7 @@ useAnimation(windowRef, ({ seconds }) => {
             class="dashboard-pick-eye"
             :lid="hidden.has(key) ? 1 : 0"
             :is-blinking="false" />
-          {{ text.dashboard.tiles[key] }}
+          {{ text.dashboard.tiles[key].part }} {{ text.dashboard.tiles[key].metric }}
         </button>
       </div>
     </div>
@@ -151,7 +174,10 @@ useAnimation(windowRef, ({ seconds }) => {
 
 <style lang="scss" scoped>
 @use "@/assets/mixins";
+@use "@/assets/tile-themes";
 @use "@/assets/variables";
+
+$window-height: 432px;
 
 .dashboard-section {
   @include mixins.section;
@@ -164,21 +190,12 @@ useAnimation(windowRef, ({ seconds }) => {
 }
 
 .dashboard-window {
-  --tile: #fff;
-  --tile-line: #{variables.$line};
-  --tile-soft: #{variables.$soft};
-  --tile-accent: #{variables.$brand};
-  --tile-warning: #b45309;
-  --tile-danger: #{variables.$red};
-  --window-line: var(--tile-line);
-  --brand-logo-chip: var(--tile-accent);
+  @include tile-themes.light;
 
   overflow: hidden;
   border: 1px solid var(--tile-line);
   border-radius: 26px;
-  background: variables.$window;
   box-shadow: 0 50px 90px -60px rgb(0 60 66 / 55%);
-  color: variables.$ink;
   transition:
     background 0.4s,
     color 0.4s,
@@ -186,26 +203,30 @@ useAnimation(windowRef, ({ seconds }) => {
 }
 
 .dashboard-window--dark {
-  --tile: #141c20;
-  --tile-line: #2a373d;
-  --tile-soft: #9db0b5;
-  --tile-accent: #{variables.$bright};
-  --tile-warning: #fbbf24;
-  --tile-danger: #f87171;
-  --window-square: #36474e;
-
-  background: #0b1013;
-  color: #e8f0f1;
+  @include tile-themes.dark;
 }
 
 .dashboard-grid {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 14px;
   align-content: start;
-  min-height: 400px;
+  height: auto;
+  min-height: $window-height;
   padding: 18px;
+}
+
+.dashboard-grid--fitted {
+  --tile-height: auto;
+
+  grid-auto-rows: minmax(0, 1fr);
+  align-content: stretch;
+  height: $window-height;
+}
+
+.dashboard-tile {
+  grid-column: span var(--span);
 }
 
 .dashboard-section .dashboard-empty {
@@ -306,9 +327,12 @@ useAnimation(windowRef, ({ seconds }) => {
 
 @media (max-width: variables.$narrow) {
   .dashboard-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 9px;
     padding: 10px;
+  }
+
+  .dashboard-tile {
+    grid-column: span var(--narrow-span);
   }
 
   .dashboard-columns {

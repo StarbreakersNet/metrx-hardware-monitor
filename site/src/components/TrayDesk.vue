@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from "vue";
 import ChipEye from "@/components/ChipEye.vue";
+import MetricTile from "@/components/MetricTile.vue";
 import WindowBar from "@/components/WindowBar.vue";
 import { useAnimation } from "@/composables/useAnimation";
 import { useSite } from "@/composables/useSite";
 import type { Gaze } from "@/utils/chip";
+import { sampleAt, sampleCurve, type TileKey } from "@/utils/dashboard/samples";
 
-const NBSP = "\u00a0";
 const DEMO_SECONDS = 2.3;
+const TILES: TileKey[] = ["gpuTemperature", "cpuUsage", "gpuFan"];
 
 const { text } = useSite();
 const deskRef = useTemplateRef("deskRef");
@@ -17,6 +19,7 @@ const isWindowOpen = ref(true);
 const startsOnLogin = ref(true);
 const opensMinimized = ref(true);
 const wander = ref(0);
+const tileTime = ref(14);
 const gaze = computed<Gaze>(() => (isMenuOpen.value ? [-0.7, 1] : [Math.sin(wander.value), 0.2]));
 
 let isTouched = false;
@@ -42,6 +45,7 @@ function quit() {
 
 useAnimation(deskRef, ({ seconds, time }) => {
   wander.value = time * 0.6;
+  tileTime.value += seconds;
   if (!isTouched && seconds) {
     untilNextStep -= seconds;
     if (untilNextStep < 0) {
@@ -95,27 +99,21 @@ useAnimation(deskRef, ({ seconds, time }) => {
     <div class="tray-window" :class="{ 'tray-window--away': !isWindowOpen }" aria-hidden="true">
       <window-bar />
       <div class="tray-tiles">
-        <svg class="tray-tile tray-tile--wide" viewBox="0 0 320 112">
-          <text x="18" y="40" font-size="28" v-text="`64${NBSP}°C`" />
-          <path
-            class="tray-tile-area"
-            d="M0 88C40 84 60 92 96 82S150 62 190 66 250 92 320 60V112H0z" />
-          <path class="tray-tile-line" d="M0 88C40 84 60 92 96 82S150 62 190 66 250 92 320 60" />
-        </svg>
-        <svg class="tray-tile" viewBox="0 0 150 86">
-          <text x="16" y="36" font-size="24" v-text="`96${NBSP}%`" />
-          <path class="tray-tile-line" d="M0 62H52C66 62 62 48 78 48H150" />
-        </svg>
-        <svg class="tray-tile" viewBox="0 0 150 86">
-          <text x="16" y="36" font-size="24" v-text="`58${NBSP}%`" />
-          <path class="tray-tile-line" d="M0 74H60C78 74 82 58 100 58H150" />
-        </svg>
+        <metric-tile
+          v-for="tile in TILES"
+          :key="tile"
+          class="tray-tile"
+          v-bind="text.dashboard.tiles[tile]"
+          :series="[
+            { key: tile, value: sampleAt(tile, tileTime), curve: sampleCurve(tile, tileTime) },
+          ]" />
       </div>
     </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
+@use "@/assets/tile-themes";
 @use "@/assets/variables";
 
 .tray-desk {
@@ -249,15 +247,15 @@ useAnimation(deskRef, ({ seconds, time }) => {
 }
 
 .tray-window {
+  @include tile-themes.light;
+
   position: absolute;
   right: 16%;
   bottom: -3%;
   left: 9%;
   overflow: hidden;
   border-radius: 20px;
-  background: #fff;
   box-shadow: 0 30px 60px -24px rgb(0 20 24 / 70%);
-  color: variables.$ink;
   transform-origin: 92% -90%;
   transition:
     transform 0.55s variables.$lid,
@@ -274,32 +272,15 @@ useAnimation(deskRef, ({ seconds, time }) => {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   padding: 14px;
-  background: variables.$window;
 }
 
 .tray-tile {
-  display: block;
-  width: 100%;
-  height: 86px;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px variables.$line;
-  fill: currentcolor;
-}
+  --tile-height: 96px;
 
-.tray-tile--wide {
-  grid-column: 1 / -1;
-  height: 112px;
-}
+  &:first-child {
+    --tile-height: 120px;
 
-.tray-tile-area {
-  fill: variables.$brand;
-  opacity: 0.13;
-}
-
-.tray-tile-line {
-  fill: none;
-  stroke: variables.$brand;
-  stroke-width: 3;
+    grid-column: 1 / -1;
+  }
 }
 </style>

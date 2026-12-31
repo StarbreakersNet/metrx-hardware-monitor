@@ -6,6 +6,7 @@
   "nav": {
     "label": "Main",
     "dashboard": "Dashboard",
+    "remote": "Two machines",
     "thresholds": "Thresholds",
     "data": "Data",
     "story": "Why",
@@ -58,6 +59,11 @@
   "units": {
     "gigabytes": "GB"
   },
+  "stats": {
+    "min": "min",
+    "average": "avg",
+    "max": "max"
+  },
   "readings": {
     "cpuTemperature": "Processor",
     "memory": "Memory",
@@ -68,27 +74,79 @@
   },
   "dashboard": {
     "title": "Arrange it like your desk",
-    "text": "Ten readings to choose from. Keep the ones that speak to you, move them around, merge two curves to compare them.",
+    "text": "Ten readings to choose from. Move them, enlarge them, merge two curves. And in dashboard mode, everything fits in the window.",
     "columns": "Columns",
     "merge": "Merge the memories",
     "split": "Split the memories",
     "dark": "Dark theme",
     "light": "Light theme",
     "shown": "Tiles shown",
-    "merged": "Memory and video",
+    "merged": "Memory",
     "empty": "You hid everything. The chip is taking a nap.",
     "move": "Move \"{name}\" with the arrow keys",
     "tiles": {
-      "cpuTemperature": "CPU temperature",
-      "gpuTemperature": "GPU temperature",
-      "memory": "Memory",
-      "cpuUsage": "CPU usage",
-      "gpuUsage": "GPU usage",
-      "gpuFan": "GPU fan",
-      "videoMemory": "Video memory",
-      "gpuPower": "GPU power",
-      "cpuClock": "CPU clock",
-      "gpuClock": "GPU clock"
+      "cpuTemperature": {
+        "part": "CPU",
+        "metric": "Temperature"
+      },
+      "gpuTemperature": {
+        "part": "GPU",
+        "metric": "Temperature"
+      },
+      "memory": {
+        "part": "RAM",
+        "metric": "Usage"
+      },
+      "cpuUsage": {
+        "part": "CPU",
+        "metric": "Usage"
+      },
+      "gpuUsage": {
+        "part": "GPU",
+        "metric": "Usage"
+      },
+      "gpuFan": {
+        "part": "GPU",
+        "metric": "Fans"
+      },
+      "videoMemory": {
+        "part": "GPU",
+        "metric": "Video memory"
+      },
+      "gpuPower": {
+        "part": "GPU",
+        "metric": "Power"
+      },
+      "cpuClock": {
+        "part": "CPU",
+        "metric": "Clock"
+      },
+      "gpuClock": {
+        "part": "GPU",
+        "metric": "Clock"
+      }
+    },
+    "fit": "Dashboard mode",
+    "scroll": "Scrolling mode",
+    "enlarge": "Widen \"{name}\"",
+    "shrink": "Narrow \"{name}\""
+  },
+  "remote": {
+    "title": "Game hiding everything? Look at the other screen",
+    "text": "Pair two Metrx with a code: the PC's readings show up on the Mac, next to its own. The link is encrypted and stays on your network.",
+    "drawing": "A PC shows a game in full screen. Next to it, Metrx on a Mac shows its own readings and those of the PC.",
+    "code": "Code to copy",
+    "enterCode": "Code shown by the other machine",
+    "link": "Pair the machines",
+    "unlink": "Separate the machines",
+    "turnOff": "Turn the PC off",
+    "turnOn": "Turn the PC back on",
+    "color": "PC colour",
+    "states": {
+      "linked": "The PC's tiles carry an icon in its colour.",
+      "off": "The PC is off: its tiles keep their place and their curve.",
+      "apart": "Each on its own. Sharing is off by default.",
+      "pairing": "The PC shows a code, copied on the Mac."
     }
   },
   "thresholds": {
@@ -136,13 +194,13 @@
       },
       "unavailable": {
         "title": "It says when it doesn't know",
-        "text": "Your hardware doesn't give a value? Metrx shows \"Unavailable\", not a false zero."
+        "text": "Your hardware doesn't give a value? Metrx says so, and never makes up a false zero."
       }
     }
   },
   "privacy": {
     "title": "Your readings stay home",
-    "text": "They stay on your computer. Metrx only contacts GitHub, to find out whether there is a new version.",
+    "text": "None of them goes on the Internet. The only place Metrx contacts there is GitHub, to find out whether there is a new version.",
     "cut": "Turn updates off",
     "restore": "Turn updates back on",
     "connected": "Only one wire goes out: updates.",
@@ -192,7 +250,7 @@
       },
       {
         "date": "12 May 2024",
-        "text": "Everything is rewritten with Vue 3. Metrx becomes a desktop app."
+        "text": "Everything is rewritten with Vue 3. Metrx becomes a desktop app."
       },
       {
         "date": "7 November 2026",
@@ -201,6 +259,10 @@
       {
         "date": "24 December 2026",
         "text": "Metrx 2.1 opens the Data page and merges curves."
+      },
+      {
+        "date": "31 December 2026",
+        "text": "Metrx 3.0 gets a new look, fits in a window without scrolling and shows another machine."
       }
     ]
   },
@@ -247,7 +309,11 @@
     "items": [
       {
         "question": "Why is a value \"Unavailable\"?",
-        "answer": "Your hardware or your system doesn't give it. Many laptops don't report their fan speed, for example. You can hide the tile."
+        "answer": "Your hardware or your system doesn't give it. Many laptops don't report their fan speed, for example. Its tile is hidden at first, and you can show it from the Probes page."
+      },
+      {
+        "question": "Do I need an account to see another machine?",
+        "answer": "No. The two Metrx talk to each other directly, on your local network. Sharing is off by default, and the other machine can only read the readings."
       },
       {
         "question": "Does Metrx slow the computer down?",

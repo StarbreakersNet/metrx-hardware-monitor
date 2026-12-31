@@ -27,7 +27,8 @@ export function useTileDrag(
     const target = event.target as HTMLElement;
     const tile = target.closest<HTMLElement>("[data-tile]");
     const canGrab = event.pointerType !== "touch" || target.closest("[data-grip]");
-    if (tile && canGrab && !event.button) {
+    const isOtherButton = target.closest("button:not([data-grip])");
+    if (tile && canGrab && !isOtherButton && !event.button) {
       const { left, top } = tile.getBoundingClientRect();
       drag = {
         tile,

@@ -6,6 +6,7 @@
   "nav": {
     "label": "Principale",
     "dashboard": "Tableau de bord",
+    "remote": "Deux machines",
     "thresholds": "Seuils",
     "data": "Données",
     "story": "Pourquoi",
@@ -58,6 +59,11 @@
   "units": {
     "gigabytes": "Go"
   },
+  "stats": {
+    "min": "min.",
+    "average": "moy.",
+    "max": "max."
+  },
   "readings": {
     "cpuTemperature": "Processeur",
     "memory": "Mémoire",
@@ -68,27 +74,79 @@
   },
   "dashboard": {
     "title": "Rangez-le comme votre bureau",
-    "text": "Dix mesures au choix. Gardez celles qui vous parlent, déplacez-les, fusionnez deux courbes pour les comparer.",
+    "text": "Dix mesures au choix. Déplacez-les, agrandissez-les, fusionnez deux courbes. Et avec le mode dashboard, tout tient dans la fenêtre.",
     "columns": "Colonnes",
     "merge": "Fusionner les mémoires",
     "split": "Séparer les mémoires",
     "dark": "Thème sombre",
     "light": "Thème clair",
     "shown": "Tuiles affichées",
-    "merged": "Mémoire et vidéo",
+    "merged": "Mémoire",
     "empty": "Vous avez tout masqué. La puce fait la sieste.",
     "move": "Déplacer « {name} », avec les flèches du clavier",
     "tiles": {
-      "cpuTemperature": "Température CPU",
-      "gpuTemperature": "Température GPU",
-      "memory": "Mémoire",
-      "cpuUsage": "Utilisation CPU",
-      "gpuUsage": "Utilisation GPU",
-      "gpuFan": "Ventilateur GPU",
-      "videoMemory": "Mémoire vidéo",
-      "gpuPower": "Puissance GPU",
-      "cpuClock": "Horloge CPU",
-      "gpuClock": "Horloge GPU"
+      "cpuTemperature": {
+        "part": "CPU",
+        "metric": "Température"
+      },
+      "gpuTemperature": {
+        "part": "GPU",
+        "metric": "Température"
+      },
+      "memory": {
+        "part": "RAM",
+        "metric": "Utilisation"
+      },
+      "cpuUsage": {
+        "part": "CPU",
+        "metric": "Utilisation"
+      },
+      "gpuUsage": {
+        "part": "GPU",
+        "metric": "Utilisation"
+      },
+      "gpuFan": {
+        "part": "GPU",
+        "metric": "Ventilateurs"
+      },
+      "videoMemory": {
+        "part": "GPU",
+        "metric": "Mémoire vidéo"
+      },
+      "gpuPower": {
+        "part": "GPU",
+        "metric": "Puissance"
+      },
+      "cpuClock": {
+        "part": "CPU",
+        "metric": "Horloge"
+      },
+      "gpuClock": {
+        "part": "GPU",
+        "metric": "Horloge"
+      }
+    },
+    "fit": "Mode dashboard",
+    "scroll": "Mode défilant",
+    "enlarge": "Élargir « {name} »",
+    "shrink": "Rétrécir « {name} »"
+  },
+  "remote": {
+    "title": "Le jeu cache tout ? Regardez l'autre écran",
+    "text": "Reliez deux Metrx avec un code : les mesures du PC s'affichent sur le Mac, à côté des siennes. Le lien est chiffré et reste sur votre réseau.",
+    "drawing": "Un PC affiche un jeu en plein écran. À côté, le Metrx d'un Mac montre ses mesures et celles du PC.",
+    "code": "Code à recopier",
+    "enterCode": "Code affiché par l'autre machine",
+    "link": "Relier les machines",
+    "unlink": "Séparer les machines",
+    "turnOff": "Éteindre le PC",
+    "turnOn": "Rallumer le PC",
+    "color": "Couleur du PC",
+    "states": {
+      "linked": "Les tuiles du PC portent une icône à sa couleur.",
+      "off": "Le PC est éteint : ses tuiles gardent leur place et leur courbe.",
+      "apart": "Chacun chez soi. Le partage est désactivé au départ.",
+      "pairing": "Le PC affiche un code, on le recopie sur le Mac."
     }
   },
   "thresholds": {
@@ -136,13 +194,13 @@
       },
       "unavailable": {
         "title": "Il dit quand il ne sait pas",
-        "text": "Votre matériel ne donne pas une valeur ? Metrx affiche « Non disponible », pas un faux zéro."
+        "text": "Votre matériel ne donne pas une valeur ? Metrx le dit, et n'invente pas un faux zéro."
       }
     }
   },
   "privacy": {
-    "title": "Vos mesures ne sortent pas",
-    "text": "Elles restent sur votre ordinateur. Metrx ne contacte que GitHub, pour savoir s'il existe une nouvelle version.",
+    "title": "Vos mesures restent chez vous",
+    "text": "Aucune ne part sur Internet. Metrx n'y contacte que GitHub, pour savoir s'il existe une nouvelle version.",
     "cut": "Couper les mises à jour",
     "restore": "Remettre les mises à jour",
     "connected": "Un seul fil sort : les mises à jour.",
@@ -192,7 +250,7 @@
       },
       {
         "date": "12 mai 2024",
-        "text": "Tout est réécrit avec Vue 3. Metrx devient une app de bureau."
+        "text": "Tout est réécrit avec Vue 3. Metrx devient une app de bureau."
       },
       {
         "date": "7 novembre 2026",
@@ -201,6 +259,10 @@
       {
         "date": "24 décembre 2026",
         "text": "Metrx 2.1 ouvre la page Données et fusionne les courbes."
+      },
+      {
+        "date": "31 décembre 2026",
+        "text": "Metrx 3.0 change d'allure, tient dans une fenêtre sans défiler et affiche une autre machine."
       }
     ]
   },
@@ -247,7 +309,11 @@
     "items": [
       {
         "question": "Pourquoi une valeur est-elle « Non disponible » ?",
-        "answer": "Votre matériel ou votre système ne la donne pas. Beaucoup de portables ne communiquent pas la vitesse de leur ventilateur, par exemple. Vous pouvez masquer la tuile."
+        "answer": "Votre matériel ou votre système ne la donne pas. Beaucoup de portables ne communiquent pas la vitesse de leur ventilateur, par exemple. Sa tuile est masquée au départ, et vous pouvez l'afficher depuis la page Sondes."
+      },
+      {
+        "question": "Faut-il un compte pour voir une autre machine ?",
+        "answer": "Non. Les deux Metrx se parlent directement, sur votre réseau local. Le partage est désactivé au départ, et l'autre machine peut seulement lire les mesures."
       },
       {
         "question": "Est-ce que Metrx ralentit l'ordinateur ?",

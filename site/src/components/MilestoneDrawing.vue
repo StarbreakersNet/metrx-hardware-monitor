@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const { step } = defineProps<{
-  /** 0 la première fenêtre, 1 l'app de bureau, 2 la version 2.0, 3 la page Données */
+  /** 0 la première fenêtre, 1 l'app de bureau, 2 la version 2.0, 3 la page Données, 4 la version 3.0 */
   step: number;
 }>();
 </script>
@@ -28,13 +28,20 @@ const { step } = defineProps<{
       <rect class="milestone-soft" x="60" y="52" width="42" height="17" rx="6" />
       <path class="milestone-curve milestone-curve--dark" d="M17 57l9-12 9 8 10-14" />
     </template>
-    <template v-else>
+    <template v-else-if="step === 3">
       <rect class="milestone-soft" x="10" y="28" width="26" height="7" rx="3" />
       <rect class="milestone-strong" x="10" y="44" width="38" height="7" rx="3" />
       <rect class="milestone-soft" x="10" y="60" width="22" height="7" rx="3" />
       <rect class="milestone-soft" x="66" y="28" width="36" height="7" rx="3" />
       <rect class="milestone-strong" x="78" y="44" width="24" height="7" rx="3" />
       <rect class="milestone-soft" x="72" y="60" width="30" height="7" rx="3" />
+    </template>
+    <template v-else>
+      <rect class="milestone-strong" x="10" y="27" width="56" height="18" rx="5" />
+      <rect class="milestone-soft" x="72" y="27" width="30" height="18" rx="5" />
+      <rect class="milestone-soft" x="10" y="51" width="30" height="18" rx="5" />
+      <rect class="milestone-remote" x="46" y="51" width="56" height="18" rx="5" />
+      <path class="milestone-waves" d="M69 55q-4 5 0 10M79 55q4 5 0 10M74 60h.01" />
     </template>
   </svg>
 </template>
@@ -68,6 +75,17 @@ const { step } = defineProps<{
 
 .milestone-bright {
   fill: variables.$bright;
+}
+
+.milestone-remote {
+  fill: #614afc;
+}
+
+.milestone-waves {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
 }
 
 .milestone-curve {

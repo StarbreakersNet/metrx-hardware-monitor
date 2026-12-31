@@ -12,6 +12,7 @@ const target = otherLocale(locale);
     <brand-logo class="site-nav-logo" is-on-dark />
     <nav class="site-nav-links" :aria-label="text.nav.label">
       <a class="site-nav-link site-nav-link--wide" href="#dashboard">{{ text.nav.dashboard }}</a>
+      <a class="site-nav-link site-nav-link--wide" href="#remote">{{ text.nav.remote }}</a>
       <a class="site-nav-link site-nav-link--wide" href="#thresholds">{{ text.nav.thresholds }}</a>
       <a class="site-nav-link site-nav-link--wide" href="#data">{{ text.nav.data }}</a>
       <a class="site-nav-link site-nav-link--wide" href="#story">{{ text.nav.story }}</a>
@@ -41,11 +42,13 @@ const target = otherLocale(locale);
 
 .site-nav-links {
   display: flex;
-  gap: 4px 26px;
+  gap: 4px clamp(14px, 2vw, 26px);
 }
 
 .site-nav-link {
   @include mixins.menu-link;
+
+  white-space: nowrap;
 }
 
 @media (max-width: variables.$narrow) {

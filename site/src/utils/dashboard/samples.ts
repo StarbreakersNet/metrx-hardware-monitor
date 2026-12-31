@@ -1,3 +1,4 @@
+import { curveOf } from "@/utils/dashboard/curve";
 import { clamp, ease, mix } from "@/utils/math";
 
 export type TileKey =
@@ -12,8 +13,11 @@ export type TileKey =
   | "cpuClock"
   | "gpuClock";
 
+export type SampleUnit = "°C" | "%" | "W" | "GHz" | "gigabytes";
+export type Level = "normal" | "warning" | "danger";
+
 interface Sample {
-  unit: "°C" | "%" | "W" | "GHz" | "gigabytes";
+  unit: SampleUnit;
   max: number;
   decimals: number;
   /** Au repos, en jeu, pendant un calcul */
@@ -66,9 +70,6 @@ export const SAMPLES: Record<TileKey, Sample> = {
 export const TILE_KEYS = Object.keys(SAMPLES) as TileKey[];
 
 const CYCLE_SECONDS = 42;
-const CURVE_HEIGHT = 84;
-const CURVE_SECONDS = 26;
-const CURVE_POINTS = 44;
 
 function wobble(rank: number, time: number) {
   return (
@@ -90,7 +91,7 @@ export function sampleAt(key: TileKey, time: number) {
   return clamp(base + tremor, 0, max);
 }
 
-export function levelOf(key: TileKey, value: number) {
+export function levelOf(key: TileKey, value: number): Level {
   const { thresholds } = SAMPLES[key];
   if (thresholds && value >= thresholds.danger) {
     return "danger";
@@ -98,14 +99,6 @@ export function levelOf(key: TileKey, value: number) {
   return thresholds && value >= thresholds.warning ? "warning" : "normal";
 }
 
-/** La courbe des dernières secondes, dans un dessin de 100 sur 84. */
 export function sampleCurve(key: TileKey, time: number) {
-  let path = "";
-  for (let point = 0; point <= CURVE_POINTS; point += 1) {
-    const part = point / CURVE_POINTS;
-    const value = sampleAt(key, time - (1 - part) * CURVE_SECONDS);
-    const y = CURVE_HEIGHT - 4 - (value / SAMPLES[key].max) * (CURVE_HEIGHT - 14);
-    path += `${point ? "L" : "M"}${(part * 100).toFixed(1)} ${y.toFixed(1)}`;
-  }
-  return path;
+  return curveOf(moment => sampleAt(key, moment), { top: SAMPLES[key].max, time });
 }

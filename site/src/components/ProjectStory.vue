@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ChapterDrawing from "@/components/ChapterDrawing.vue";
+import ChipEye from "@/components/ChipEye.vue";
 import MilestoneDrawing from "@/components/MilestoneDrawing.vue";
 import { useSite } from "@/composables/useSite";
 
@@ -10,20 +12,29 @@ const { title, lead, need, chapters, closing, author, steps } = text.story;
   <section id="story" class="project-story">
     <div class="project-story-page">
       <h2>{{ title }}</h2>
-      <div class="project-story-opening">
-        <p class="project-story-lead">{{ lead }}</p>
-        <p class="project-story-need">{{ need }}</p>
-      </div>
-      <div class="project-story-chapters">
-        <div v-for="chapter in chapters" :key="chapter.title" class="project-story-chapter">
-          <h3>{{ chapter.title }}</h3>
-          <p>{{ chapter.text }}</p>
+      <div class="project-story-thread">
+        <div class="project-story-opening">
+          <chip-eye class="project-story-chip" :gaze="[0.9, 0.2]" :lid="0.5" />
+          <p class="project-story-lead">{{ lead }}</p>
+          <p class="project-story-need">{{ need }}</p>
         </div>
+        <div
+          v-for="(chapter, index) in chapters"
+          :key="chapter.title"
+          class="project-story-chapter">
+          <div class="project-story-picture">
+            <chapter-drawing :chapter="index" />
+          </div>
+          <div>
+            <h3>{{ chapter.title }}</h3>
+            <p>{{ chapter.text }}</p>
+          </div>
+        </div>
+        <p class="project-story-closing">
+          {{ closing }}
+          <span class="project-story-author">{{ author }}</span>
+        </p>
       </div>
-      <p class="project-story-closing">
-        {{ closing }}
-        <span class="project-story-author">{{ author }}</span>
-      </p>
       <ol class="project-story-steps">
         <li v-for="(step, index) in steps" :key="step.date" class="project-story-step">
           <milestone-drawing class="project-story-drawing" :step="index" />
@@ -52,53 +63,139 @@ $small-drawing: 84px;
   @include mixins.page;
 }
 
-.project-story-opening {
+.project-story-thread {
+  --chip: 88px;
+  --indent: 148px;
+  --trace: 8px;
+
+  position: relative;
   display: grid;
-  gap: 20px;
-  margin-top: 40px;
+  gap: clamp(44px, 7vh, 72px);
+  margin-top: 52px;
+  padding: 0 0 clamp(56px, 9vh, 88px) var(--indent);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--chip) - 6px);
+    bottom: 0;
+    left: calc((var(--chip) - var(--trace)) / 2);
+    width: var(--trace);
+    background: variables.$line;
+  }
+
+  &::after {
+    background: variables.$bright;
+    transform-origin: top;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .project-story-thread::after {
+      animation: project-story-thread linear both;
+      animation-timeline: view(block 65% 35%);
+    }
+
+    .project-story-picture::before {
+      animation: project-story-branch linear both;
+      animation-timeline: view(block 65% 35%);
+      animation-range: cover 0% cover calc(100% + 90px);
+    }
+  }
+}
+
+@keyframes project-story-thread {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes project-story-branch {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.project-story-chip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--chip);
+  color: variables.$brand;
 }
 
 .project-story .project-story-lead {
-  max-width: 26em;
+  max-width: 20em;
   color: variables.$brand;
-  font: 700 clamp(24px, 2.7vw, 38px) / 1.2 variables.$title-font;
-  letter-spacing: -0.02em;
+  font: 700 clamp(26px, 3.7vw, 50px) / 1.12 variables.$title-font;
+  letter-spacing: -0.03em;
 }
 
 .project-story .project-story-need {
-  max-width: 40em;
-}
-
-.project-story-chapters {
-  margin-top: clamp(40px, 7vh, 64px);
-  border-bottom: 1px solid variables.$line;
+  max-width: 36em;
+  margin-top: 24px;
 }
 
 .project-story-chapter {
-  @include mixins.columns(4fr, 8fr);
+  @include mixins.columns(5fr, 6fr);
 
-  gap: 10px clamp(28px, 6vw, 96px);
-  align-items: baseline;
-  padding-block: 26px;
-  border-top: 1px solid variables.$line;
+  gap: 22px clamp(28px, 5vw, 72px);
+  align-items: center;
+
+  h3 {
+    margin-bottom: 12px;
+    font-size: clamp(26px, 2.7vw, 36px);
+  }
 }
 
-.project-story-closing {
-  margin-top: 32px;
+.project-story-picture {
+  position: relative;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  &::before {
+    right: 100%;
+    width: calc(var(--indent) - var(--chip) / 2);
+    height: var(--trace);
+    background: variables.$bright;
+    transform-origin: left;
+  }
+
+  &::after {
+    left: calc(var(--chip) / 2 - var(--indent) - 14px);
+    width: 28px;
+    height: 28px;
+    border: 7px solid variables.$brand;
+    border-radius: 9px;
+    background: #fff;
+  }
+}
+
+.project-story .project-story-closing {
+  font: 700 clamp(24px, 2.7vw, 36px) / 1.2 variables.$title-font;
+  letter-spacing: -0.02em;
 }
 
 .project-story-author {
   display: block;
-  margin-top: 4px;
-  font-size: 17px;
-  font-weight: 600;
+  margin-top: 12px;
+  font: 600 17px/1.5 variables.$text-font;
+  letter-spacing: 0;
 }
 
 .project-story-steps {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0 clamp(20px, 2.6vw, 40px);
-  margin-top: 56px;
 }
 
 .project-story-step {
@@ -111,11 +208,11 @@ $small-drawing: 84px;
     content: "";
     position: absolute;
     top: 40px;
-    right: calc(-1 * clamp(20px, 2.6vw, 40px) + 8px);
-    left: calc(#{$drawing} + 8px);
-    height: 3px;
-    border-radius: 3px;
-    background: variables.$line;
+    right: calc(-1 * clamp(20px, 2.6vw, 40px));
+    left: $drawing;
+    height: 8px;
+    translate: 0 -50%;
+    background: variables.$bright;
   }
 }
 
@@ -135,9 +232,24 @@ $small-drawing: 84px;
 }
 
 @media (max-width: variables.$narrow) {
+  .project-story-thread {
+    --chip: 44px;
+    --indent: 64px;
+    --trace: 6px;
+
+    margin-top: 32px;
+  }
+
+  .project-story-picture::after {
+    left: calc(var(--chip) / 2 - var(--indent) - 11px);
+    width: 22px;
+    height: 22px;
+    border-width: 6px;
+    border-radius: 7px;
+  }
+
   .project-story-steps {
     grid-template-columns: minmax(0, 1fr);
-    margin-top: 40px;
   }
 
   .project-story-step {
@@ -148,12 +260,13 @@ $small-drawing: 84px;
       padding-bottom: 36px;
 
       &::before {
-        top: 70px;
+        top: 59px;
         right: auto;
-        bottom: 6px;
-        left: 41px;
-        width: 3px;
+        bottom: 0;
+        left: 19px;
+        width: 6px;
         height: auto;
+        translate: none;
       }
     }
   }

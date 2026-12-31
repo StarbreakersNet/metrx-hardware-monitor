@@ -1,81 +1,72 @@
 <script setup lang="ts">
+import { IconArrowsHorizontal, IconGripVertical } from "@tabler/icons-vue";
 import { computed } from "vue";
+import MetricTile from "@/components/MetricTile.vue";
 import { useSite } from "@/composables/useSite";
-import { levelOf, sampleAt, sampleCurve, SAMPLES, type TileKey } from "@/utils/dashboard/samples";
-import { formatNumber } from "@/utils/typography";
+import { sampleAt, sampleCurve, type TileKey } from "@/utils/dashboard/samples";
 
-const NBSP = "\u00a0";
-
-const { tile, time, isMerged, isDragged } = defineProps<{
+const { tile, time, isMerged, isWide, isDragged } = defineProps<{
   tile: TileKey;
   time: number;
   /** Montre aussi la mémoire vidéo */
   isMerged: boolean;
+  isWide: boolean;
   isDragged: boolean;
 }>();
 
-const { locale, text } = useSite();
+const emit = defineEmits<{ resize: [] }>();
 
-const name = computed(() => (isMerged ? text.dashboard.merged : text.dashboard.tiles[tile]));
-const value = computed(() => sampleAt(tile, time));
-const curve = computed(() => sampleCurve(tile, time));
-const moveLabel = computed(() => text.dashboard.move.replace("{name}", name.value));
+const { text } = useSite();
 
-function format(key: TileKey, reading: number) {
-  const { unit, decimals } = SAMPLES[key];
-  const unitText = unit === "gigabytes" ? text.units.gigabytes : unit;
-  return `${formatNumber(reading, decimals, locale)}${NBSP}${unitText}`;
+const label = computed(() => {
+  const { part, metric } = text.dashboard.tiles[tile];
+  return isMerged ? { metric: text.dashboard.merged } : { part, metric };
+});
+const name = computed(() => [label.value.part, label.value.metric].filter(Boolean).join(" "));
+const keys = computed<TileKey[]>(() => (isMerged ? ["memory", "videoMemory"] : [tile]));
+const series = computed(() =>
+  keys.value.map(key => ({
+    key,
+    value: sampleAt(key, time),
+    curve: sampleCurve(key, time),
+  }))
+);
+
+function labelOf(action: string) {
+  return action.replace("{name}", name.value);
 }
 </script>
 
 <template>
-  <div class="dashboard-tile" :class="{ 'dashboard-tile--dragged': isDragged }" :data-tile="tile">
-    <small class="dashboard-tile-name">{{ name }}</small>
-    <div class="dashboard-tile-values">
-      <b
-        class="dashboard-tile-value"
-        :class="`dashboard-tile-value--${levelOf(tile, value)}`"
-        v-text="format(tile, value)"></b>
-      <b
-        v-if="isMerged"
-        class="dashboard-tile-value dashboard-tile-value--second"
-        v-text="format('videoMemory', sampleAt('videoMemory', time))"></b>
-    </div>
-    <button type="button" class="dashboard-tile-grip" data-grip :aria-label="moveLabel">
-      <svg class="dashboard-tile-grip-icon" viewBox="0 0 16 16" aria-hidden="true">
-        <rect x="2" y="2" width="4.5" height="4.5" rx="1.4" />
-        <rect x="9.5" y="2" width="4.5" height="4.5" rx="1.4" />
-        <rect x="2" y="9.5" width="4.5" height="4.5" rx="1.4" />
-        <rect x="9.5" y="9.5" width="4.5" height="4.5" rx="1.4" />
-      </svg>
-    </button>
-    <svg
-      class="dashboard-tile-chart"
-      viewBox="0 0 100 84"
-      preserveAspectRatio="none"
-      aria-hidden="true">
-      <path class="dashboard-tile-area" :d="`${curve}L100 84L0 84z`" />
-      <path class="dashboard-tile-line" :d="curve" />
-      <path
-        v-if="isMerged"
-        class="dashboard-tile-line dashboard-tile-line--second"
-        :d="sampleCurve('videoMemory', time)" />
-    </svg>
-  </div>
+  <metric-tile
+    class="dashboard-tile"
+    :class="{ 'dashboard-tile--dragged': isDragged }"
+    :data-tile="tile"
+    :series="series"
+    v-bind="label">
+    <span class="dashboard-tile-controls">
+      <button
+        type="button"
+        class="dashboard-tile-control dashboard-tile-control--size"
+        :aria-label="labelOf(isWide ? text.dashboard.shrink : text.dashboard.enlarge)"
+        @click="emit('resize')">
+        <icon-arrows-horizontal class="dashboard-tile-control-icon" />
+      </button>
+      <button
+        type="button"
+        class="dashboard-tile-control dashboard-tile-control--grip"
+        data-grip
+        :aria-label="labelOf(text.dashboard.move)">
+        <icon-grip-vertical class="dashboard-tile-control-icon" />
+      </button>
+    </span>
+  </metric-tile>
 </template>
 
 <style lang="scss" scoped>
-@use "@/assets/mixins";
 @use "@/assets/variables";
 
 .dashboard-tile {
-  position: relative;
-  height: 176px;
-  padding: 14px 16px 0;
-  overflow: hidden;
-  border: 1px solid var(--tile-line);
-  border-radius: 18px;
-  background: var(--tile);
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
@@ -89,109 +80,61 @@ function format(key: TileKey, reading: number) {
   cursor: grabbing;
 }
 
-.dashboard-tile-name {
-  display: block;
-  padding-right: 40px;
-  overflow: hidden;
-  color: var(--tile-soft);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.dashboard-tile-values {
-  display: flex;
-  gap: 16px;
-  align-items: baseline;
-}
-
-.dashboard-tile-value {
-  @include mixins.figure(30px);
-}
-
-.dashboard-tile-value--warning {
-  color: var(--tile-warning);
-}
-
-.dashboard-tile-value--danger {
-  color: var(--tile-danger);
-}
-
-.dashboard-tile-value--second {
-  color: var(--tile-soft);
-  font-size: 21px;
-}
-
-.dashboard-tile-grip {
+.dashboard-tile-controls {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  right: 6px;
+  bottom: 4px;
+  display: flex;
+  border-radius: 9px;
+  background: var(--tile);
+}
+
+@media (hover: hover) {
+  @container (max-height: 165px) {
+    .dashboard-tile-controls {
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .dashboard-tile:hover .dashboard-tile-controls,
+    .dashboard-tile-controls:focus-within {
+      opacity: 1;
+    }
+  }
+}
+
+.dashboard-tile-control {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 34px;
+  height: 34px;
   padding: 0;
+  border-radius: 9px;
   color: var(--tile-soft);
+  transition:
+    background 0.2s,
+    color 0.2s;
+
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in srgb, var(--tile-accent) 15%, transparent);
+      color: var(--tile-accent);
+    }
+  }
+
+  @media (pointer: coarse) {
+    width: 44px;
+    height: 40px;
+  }
+}
+
+.dashboard-tile-control--grip {
   cursor: grab;
   touch-action: none;
 }
 
-.dashboard-tile-grip-icon {
-  width: 16px;
-  fill: currentcolor;
-}
-
-.dashboard-tile-chart {
-  position: absolute;
-  inset: auto 0 0;
-  width: 100%;
-  height: 84px;
-  color: var(--tile-accent);
-}
-
-.dashboard-tile-area {
-  fill: currentcolor;
-  opacity: 0.13;
-}
-
-.dashboard-tile-line {
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.dashboard-tile-line--second {
-  stroke: var(--tile-soft);
-  stroke-dasharray: 2 5;
-  stroke-linecap: round;
-}
-
-@media (max-width: variables.$narrow) {
-  .dashboard-tile {
-    height: 148px;
-    padding: 11px 12px 0;
-    border-radius: 14px;
-  }
-
-  .dashboard-tile-name {
-    padding-right: 30px;
-    font-size: 13px;
-  }
-
-  .dashboard-tile-value {
-    font-size: 23px;
-  }
-
-  .dashboard-tile-value--second {
-    font-size: 16px;
-  }
-
-  .dashboard-tile-chart {
-    height: 66px;
-  }
+.dashboard-tile-control-icon {
+  width: 18px;
+  height: 18px;
 }
 </style>

@@ -135,8 +135,6 @@ $padding: clamp(24px, 4.4vw, 64px);
 
 .threshold-section {
   @include mixins.section;
-
-  padding-top: 0;
 }
 
 .threshold-gauge {

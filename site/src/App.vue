@@ -7,6 +7,7 @@ import FaqSection from "@/components/FaqSection.vue";
 import PrivacySection from "@/components/PrivacySection.vue";
 import ProjectStory from "@/components/ProjectStory.vue";
 import ReadingCompanion from "@/components/ReadingCompanion.vue";
+import RemoteSection from "@/components/RemoteSection.vue";
 import SiteFooter from "@/components/SiteFooter.vue";
 import StoryJourney from "@/components/StoryJourney.vue";
 import ThresholdSection from "@/components/ThresholdSection.vue";
@@ -27,6 +28,7 @@ providePlayback();
   <main>
     <story-journey />
     <dashboard-section />
+    <remote-section />
     <threshold-section />
     <data-section />
     <tray-section />
