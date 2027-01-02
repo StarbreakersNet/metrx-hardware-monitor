@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Changed
 
 - On Windows, Metrx uses much less processor time: the details of the GPU that do not change are kept instead of being read again with every reading. The load, temperature and other values stay live. Linux now works the same way, as Mac already did
+- Updates: the download is shown with a progress bar
+
+### Fixed
+
+- Updates: the progress also shows after an earlier download was interrupted. Before, only the icon was spinning
 
 ## [3.0.0] - 2026-12-31
 

@@ -8,13 +8,14 @@ import AppUtils, { delay, formatBytes } from "@/appUtils";
 import SButton from "@/components/c/sButton.vue";
 import SFlex from "@/components/c/sFlex.vue";
 import SPopover from "@/components/c/sPopover.vue";
+import UpdateProgress from "@/components/UpdateProgress.vue";
 import UpdateVersions from "@/components/UpdateVersions.vue";
 import AppIcon from "@/components/Utils/AppIcon.vue";
 import { getReleaseChannel } from "@/models/releaseChannels";
 import { useSystemStore } from "@/stores/system";
 import { useUserStore } from "@/stores/user";
 import { useMessage } from "naive-ui";
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
+import { computed, h, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 const user = useUserStore();
@@ -276,21 +277,8 @@ function onDownloadProgress(progress) {
   const isFirstEvent = !downloadProgress.active;
   downloadProgress.active = true;
 
-  if (silentUpdate.value) {
-    return;
-  }
-
-  const content = t("updater.downloading", {
-    transferred: downloadProgress.transferred,
-    total: downloadProgress.total,
-    percent: downloadProgress.percent,
-    speed: downloadProgress.bytesPerSecond,
-  });
-
-  if (isFirstEvent) {
-    createMessage("loading", content);
-  } else if (message) {
-    message.content = content;
+  if (isFirstEvent && !silentUpdate.value) {
+    createMessage("loading", () => h(UpdateProgress, { progress: downloadProgress }));
   }
 }
 
@@ -314,6 +302,7 @@ async function checkForUpdates(isSilent = false) {
   }
   silentUpdate.value = isSilent;
   lastCheckAt = Date.now();
+  downloadProgress.active = false;
   loaders.main.start();
 
   try {
