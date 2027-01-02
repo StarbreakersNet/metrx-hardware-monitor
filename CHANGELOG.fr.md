@@ -11,7 +11,7 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 - systeminformation passe de la 6.2.1 à la 6.7.1
 - Sous Linux, la vitesse du processeur sur la page Données est maintenant sa fréquence de base, et non plus son horloge au lancement, quand le système la donne
-- Sous Windows, Metrx utilise beaucoup moins le processeur : les infos du GPU qui ne changent pas sont gardées au lieu d'être relues à chaque mesure. La charge, la température et les autres valeurs restent en direct. Linux fonctionne maintenant de la même façon, comme le Mac le faisait déjà
+- Sous Windows, Metrx utilise beaucoup moins le processeur : les infos du GPU qui ne changent pas sont gardées au lieu d'être relues à chaque mesure. La charge, la température et les autres valeurs restent en direct
 - Mises à jour : le téléchargement s'affiche avec une barre de progression
 
 ### Corrections
