@@ -7,6 +7,10 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changements
+
+- Sous Windows, Metrx utilise beaucoup moins le processeur : les infos du GPU qui ne changent pas sont gardées au lieu d'être relues à chaque mesure. La charge, la température et les autres valeurs restent en direct
+
 ## [3.0.0] - 2026-12-31
 
 ### Changements
