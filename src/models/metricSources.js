@@ -79,6 +79,7 @@ export const STAT_SOURCES = [
       field("currentLoadSteal", "percent"),
       field("currentLoadGuest", "percent"),
       field("avgLoad", "number"),
+      field("pressure", "percent"),
       field("rawCurrentLoad", "count"),
       field("rawCurrentLoadIdle", "count"),
     ],
@@ -163,6 +164,7 @@ export const STAT_SOURCES = [
       field("free", "bytes"),
       field("buffcache", "bytes"),
       field("reclaimable", "bytes"),
+      field("compressed", "bytes"),
       field("buffers", "bytes"),
       field("cached", "bytes"),
       field("slab", "bytes"),
@@ -173,6 +175,7 @@ export const STAT_SOURCES = [
       field("swapfree", "bytes"),
       field("swapin_sec", "number"),
       field("swapout_sec", "number"),
+      field("pressure", "percent"),
     ],
   },
   {

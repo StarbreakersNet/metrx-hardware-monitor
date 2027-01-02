@@ -9,12 +9,22 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 ### Changements
 
+- systeminformation passe de la 6.2.1 à la 6.7.1
+- Sous Linux, la vitesse du processeur sur la page Données est maintenant sa fréquence de base, et non plus son horloge au lancement, quand le système la donne
 - Sous Windows, Metrx utilise beaucoup moins le processeur : les infos du GPU qui ne changent pas sont gardées au lieu d'être relues à chaque mesure. La charge, la température et les autres valeurs restent en direct. Linux fonctionne maintenant de la même façon, comme le Mac le faisait déjà
 - Mises à jour : le téléchargement s'affiche avec une barre de progression
 
 ### Corrections
 
 - Mises à jour : la progression s'affiche aussi quand un téléchargement précédent a été interrompu. Avant, seule l'icône tournait
+
+### Nouveautés
+
+- Page Données : la mémoire compressée sur Mac et Linux, et sous Linux la part du temps où les programmes ont attendu le processeur ou la mémoire pendant les 10 dernières secondes
+
+### Corrections
+
+- Le nom des processeurs Intel de 11e génération et plus récents ne commence plus par « Gen Intel »
 
 ## [3.0.0] - 2026-12-31
 

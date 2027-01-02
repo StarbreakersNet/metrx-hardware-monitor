@@ -9,12 +9,22 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
+- systeminformation upgraded from 6.2.1 to 6.7.1
+- On Linux, the processor speed on the Data page is now its base frequency instead of its clock at launch, when the system provides it
 - On Windows, Metrx uses much less processor time: the details of the GPU that do not change are kept instead of being read again with every reading. The load, temperature and other values stay live. Linux now works the same way, as Mac already did
 - Updates: the download is shown with a progress bar
 
 ### Fixed
 
 - Updates: the progress also shows after an earlier download was interrupted. Before, only the icon was spinning
+
+### Added
+
+- Data page: compressed memory on Mac and Linux, and on Linux the share of time programs waited for the processor or the memory over the last 10 seconds
+
+### Fixed
+
+- The name of 11th generation and newer Intel processors no longer starts with "Gen Intel"
 
 ## [3.0.0] - 2026-12-31
 

@@ -216,6 +216,7 @@
           "currentLoadSteal": "Steal",
           "currentLoadGuest": "Guest",
           "avgLoad": "Average load",
+          "pressure": "CPU pressure (10 s)",
           "rawCurrentLoad": "Total ticks",
           "rawCurrentLoadIdle": "Idle ticks",
           "rawCurrentLoadUser": "User ticks",
@@ -276,6 +277,7 @@
           "free": "Free",
           "buffcache": "Buffers and cache",
           "reclaimable": "Reclaimable",
+          "compressed": "Compressed",
           "buffers": "Buffers",
           "cached": "Cached",
           "slab": "Slab",
@@ -285,7 +287,8 @@
           "swapused": "Swap used",
           "swapfree": "Swap free",
           "swapin_sec": "Swap in (pages/s)",
-          "swapout_sec": "Swap out (pages/s)"
+          "swapout_sec": "Swap out (pages/s)",
+          "pressure": "Memory pressure (10 s)"
         },
         "time": {
           "current": "Date and time",
