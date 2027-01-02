@@ -21,6 +21,7 @@ import { createInterface } from "node:readline";
 import * as si from "systeminformation";
 import { getMacGpu, isAppleSilicon } from "./mac-gpu.js";
 import { getSharedMetrics, getSharedNodes } from "./shared-metrics.js";
+import { getWindowsGpu, isWindows } from "./windows-gpu.js";
 import siPackage from "systeminformation/package.json" with { type: "json" };
 
 const MIN_INTERVAL = 500;
@@ -32,6 +33,9 @@ const MIN_INTERVAL = 500;
 const observers = {};
 let timer = null;
 let collecting = false;
+
+/** Lecture du GPU propre à l'OS, quand celle de systeminformation relit tout à chaque appel */
+const readOwnGpu = (isAppleSilicon && getMacGpu) || (isWindows && getWindowsGpu) || null;
 
 function send(message) {
   process.stdout.write(JSON.stringify(message) + "\n");
@@ -47,16 +51,16 @@ function log(...args) {
  */
 async function get(valueObject = {}) {
   const { version, ...rest } = valueObject;
-  const readsMacGpu = isAppleSilicon && rest.gpu === "*";
+  const readsOwnGpu = readOwnGpu && rest.gpu === "*";
 
-  if (readsMacGpu) {
+  if (readsOwnGpu) {
     delete rest.gpu;
   }
 
-  const [data, macGpu] = await Promise.all([si.get(rest), readsMacGpu ? getMacGpu() : null]);
+  const [data, gpu] = await Promise.all([si.get(rest), readsOwnGpu ? readOwnGpu() : null]);
 
-  if (macGpu) {
-    data.gpu = macGpu;
+  if (gpu) {
+    data.gpu = gpu;
   }
 
   if (version !== undefined) {

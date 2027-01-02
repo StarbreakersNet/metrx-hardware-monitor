@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- On Windows, Metrx uses much less processor time: the details of the GPU that do not change are kept instead of being read again with every reading. The load, temperature and other values stay live
+
 ## [3.0.0] - 2026-12-31
 
 ### Changed
