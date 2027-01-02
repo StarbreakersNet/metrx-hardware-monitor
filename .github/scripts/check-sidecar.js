@@ -19,7 +19,7 @@ const REQUESTS = [
       currentLoad: "currentLoad",
       mem: "total, used",
       cpuTemperature: "main",
-      gpu: "vendor, model",
+      gpu: "*",
       version: "*",
     },
   },
