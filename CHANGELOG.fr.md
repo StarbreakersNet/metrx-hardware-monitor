@@ -9,6 +9,7 @@ et les numéros suivent le [Semantic Versioning](https://semver.org/).
 
 ### Changements
 
+- Sous Windows, Metrx utilise beaucoup moins le processeur : les infos du GPU qui ne changent pas sont gardées au lieu d'être relues à chaque mesure. La charge, la température et les autres valeurs restent en direct. Linux fonctionne maintenant de la même façon, comme le Mac le faisait déjà
 - Mises à jour : le téléchargement s'affiche avec une barre de progression
 
 ### Corrections

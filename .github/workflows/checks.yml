@@ -1,5 +1,5 @@
 # Lint, format, Clippy et tests Rust, build du front et du sidecar, qui est lancé pour vérifier
-# qu'il répond (Linux). Tourne :
+# qu'il répond (Linux). Le site de présentation (site/) a son propre job. Tourne :
 # - sur les pull requests vers main prêtes à être relues (pas en brouillon) et qui touchent autre
 #   chose que la documentation
 # - à chaque push sur main (main.yml), et à chaque release (release.yml) avant les builds par OS,
@@ -106,3 +106,39 @@ jobs:
       - name: Rust tests
         working-directory: src-tauri
         run: cargo test
+
+  site:
+    name: Website
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependency
+        run: yarn install --immutable
+
+      - name: ESLint
+        run: yarn eslint .
+
+      - name: Prettier
+        run: yarn prettier --check .
+
+      - name: Types
+        run: yarn type-check
+
+      - name: Tests
+        run: yarn test
+
+      - name: Build
+        run: yarn build

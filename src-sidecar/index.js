@@ -19,7 +19,7 @@
 import "./bun-compat.js";
 import { createInterface } from "node:readline";
 import * as si from "systeminformation";
-import { getMacGpu, isAppleSilicon } from "./mac-gpu.js";
+import { getGpus } from "./gpu.js";
 import { getSharedMetrics, getSharedNodes } from "./shared-metrics.js";
 import siPackage from "systeminformation/package.json" with { type: "json" };
 
@@ -47,16 +47,16 @@ function log(...args) {
  */
 async function get(valueObject = {}) {
   const { version, ...rest } = valueObject;
-  const readsMacGpu = isAppleSilicon && rest.gpu === "*";
+  const readsGpus = rest.gpu === "*";
 
-  if (readsMacGpu) {
+  if (readsGpus) {
     delete rest.gpu;
   }
 
-  const [data, macGpu] = await Promise.all([si.get(rest), readsMacGpu ? getMacGpu() : null]);
+  const [data, gpus] = await Promise.all([si.get(rest), readsGpus ? getGpus() : null]);
 
-  if (macGpu) {
-    data.gpu = macGpu;
+  if (gpus) {
+    data.gpu = gpus;
   }
 
   if (version !== undefined) {

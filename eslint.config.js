@@ -5,7 +5,8 @@ import globals from "globals";
 
 export default [
   {
-    ignores: ["dist/**", "src-tauri/**", "node_modules/**", ".yarn/**"],
+    // Le site a ses propres règles, dans site/
+    ignores: ["dist/**", "src-tauri/**", "node_modules/**", ".yarn/**", "site/**"],
   },
   js.configs.recommended,
   ...pluginVue.configs["flat/recommended"],
