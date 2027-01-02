@@ -19,7 +19,6 @@
 import "./bun-compat.js";
 import { createInterface } from "node:readline";
 import * as si from "systeminformation";
-import { getGpus } from "./gpu.js";
 import { getSharedMetrics, getSharedNodes } from "./shared-metrics.js";
 import siPackage from "systeminformation/package.json" with { type: "json" };
 
@@ -47,17 +46,7 @@ function log(...args) {
  */
 async function get(valueObject = {}) {
   const { version, ...rest } = valueObject;
-  const readsGpus = rest.gpu === "*";
-
-  if (readsGpus) {
-    delete rest.gpu;
-  }
-
-  const [data, gpus] = await Promise.all([si.get(rest), readsGpus ? getGpus() : null]);
-
-  if (gpus) {
-    data.gpu = gpus;
-  }
+  const data = await si.get(rest);
 
   if (version !== undefined) {
     data.version = siPackage.version;
